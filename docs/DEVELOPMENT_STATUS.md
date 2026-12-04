@@ -20,6 +20,7 @@
 - [ ] Run Expo lint/static checks and app bundle.
 - [ ] Build and test Android development client on user's physical device.
 - [ ] Exercise repository operations against Expo SQLite on Android and verify persistence after app restart.
+- [ ] Add repository-level integration tests for note and checklist mutations, ownership isolation, outbox coalescing, and Trash lifecycle.
 - [ ] Implement notes list/editor UI and connect it to the repository.
 - [ ] Implement local search and sorting UI.
 - [ ] Implement Google authentication and guest-to-account migration.
@@ -37,6 +38,6 @@ The app initializes SQLite before rendering routes. The notes route remains a pl
 Executed in a local Node.js 22.16 environment:
 
 - `npm test` — 9 tests passed, 0 failed.
-- `node --check` — passed for non-JSX database, repository, validation, and test modules.
+- `node --check` — passed for database initialization, migration, validation, and test modules.
 
-Not executed: dependency installation, Expo compatibility check, Expo bundling/native compilation, Android device tests, or iOS builds. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
+Not executed: dependency installation, Expo compatibility check, Expo bundling/native compilation, repository integration tests, Android device tests, or iOS builds. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
