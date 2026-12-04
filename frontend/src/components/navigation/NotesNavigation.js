@@ -37,8 +37,6 @@ export function NotesHeader({
   onMenuAction
 }) {
   const [menuVisible, setMenuVisible] = useState(false);
-  const isDark = theme.mode === "dark";
-
   const handleMenuAction = (action) => {
     setMenuVisible(false);
     onMenuAction(action);
@@ -150,8 +148,6 @@ export function GlassBottomBar({
   theme,
   blurTarget
 }) {
-  const isDark = theme.mode === "dark";
-
   const renderTab = (id, label, Icon) => {
     const isActive = activeTab === id;
 
