@@ -10,6 +10,7 @@ import {
   useColorScheme
 } from "react-native";
 import { BlurTargetView } from "expo-blur";
+import { Search as SearchIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 
@@ -141,7 +142,7 @@ export default function NotesScreen() {
                   }
                 ]}
               >
-                <Text style={[styles.searchGlyph, { color: theme.mutedIcon }]}>⌕</Text>
+                <SearchIcon size={19} color={theme.mutedIcon} strokeWidth={1.8} />
                 <TextInput
                   accessibilityLabel="Search notes"
                   value={searchQuery}
