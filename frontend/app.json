@@ -7,8 +7,18 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "ios": { "bundleIdentifier": "com.kashishnox.notenox", "supportsTablet": false },
-    "android": { "package": "com.kashishnox.notenox" },
-    "plugins": ["expo-router", "expo-sqlite", "expo-secure-store"]
+    "ios": {
+      "bundleIdentifier": "com.kashishnox.notenox",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.kashishnox.notenox"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      "expo-sqlite",
+      "expo-secure-store"
+    ]
   }
 }
