@@ -16,8 +16,8 @@
     "test": "node --test"
   },
   "dependencies": {
+    "@uginy/react-native-liquid-glass": "^1.2.6",
     "expo": "~58.1.1",
-    "expo-blur": "~58.0.6",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-dev-client": "~58.0.22",
