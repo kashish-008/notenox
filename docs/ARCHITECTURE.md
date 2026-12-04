@@ -1,6 +1,6 @@
 # Notenox — Technical Architecture
 
-**Status:** Architecture direction agreed; implementation details require verification.
+**Status:** Local persistence foundation implemented; cloud architecture remains planned.
 
 ## Boundaries
 
@@ -8,31 +8,41 @@
 - `backend/`: Supabase migrations, policies, and justified backend functions.
 - `docs/`: product and engineering documentation.
 
-A standalone Express/Node API is not part of the initial design. Do not add one without a concrete requirement.
+A standalone Express/Node API is not part of the initial design.
 
 ## Technology direction
 
-React Native, Expo, JavaScript, Expo Router, Hermes, `expo-sqlite`, Supabase PostgreSQL/Auth, Google identity provider, `expo-secure-store`, EAS Build, and Lucide React Native. Use Expo-compatible versions and `npx expo install` for native modules.
+React Native, Expo SDK 58, JavaScript, Expo Router, Hermes, `expo-sqlite`, Supabase PostgreSQL/Auth, Google identity provider, `expo-secure-store`, EAS Build, and Lucide React Native. Expo SDK 58 targets React Native 0.88 and React 19.3. Use Expo's installer to align native package versions.
 
 ## Layers
 
 1. **Presentation:** notes, editor, checklist, search, Trash, settings, account screens.
-2. **Application:** domain operations for notes, checklists, search, sorting, account lifecycle, backup, and sync coordination.
-3. **Local data:** SQLite is the primary working data store for notes, checklist items, pending sync operations, metadata, and local settings.
+2. **Application:** note/checklist operations, search, sorting, account lifecycle, backup, and sync coordination.
+3. **Local data:** SQLite stores notes, checklist items, pending sync operations, metadata, and local settings.
 4. **Cloud:** Supabase authentication, PostgreSQL, and RLS. Cloud availability is optional for core note-taking.
 
-## Data flow
+## Local persistence implementation
 
-A local note write and its pending sync operation must commit in one SQLite transaction. UI reads local data and does not wait for network. Sync uploads pending changes when authenticated connectivity exists. Downloaded cloud changes must not overwrite pending local edits. Advance a download cursor only after local application succeeds.
+- Database file: `notenox.db`.
+- Versioned schema migrations.
+- WAL mode and foreign-key enforcement.
+- Serialized repository access.
+- Transactional note/checklist changes and outbox snapshots.
+- UUIDs generated through `expo-crypto`.
+- Guest records use `account_id = NULL`.
 
-## Reliability requirements
+See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) for table definitions and deletion semantics.
 
-Stable UUIDs, idempotent operations, revision-based conflict detection, preservation of conflicting versions for user review, tombstones for synchronized deletions, account-scoped local data, strict cloud ownership, safe guest migration, and retryable sync. Never interpret an empty local database as permission to delete cloud data.
+## Synchronization boundary
+
+The local outbox stores note-level snapshots including checklist items. Pending operations for a note are coalesced while preserving the earliest pending base revision. A purge operation remains after the local note row is physically deleted.
+
+No sync worker is implemented. Queued changes are not cloud backups and must not be presented as synchronized.
 
 ## Authentication storage
 
-Use Supabase Auth with Google identity and secure session persistence. Before implementation, verify a supported storage adapter for actual Supabase session payloads on both platforms. Do not silently substitute unencrypted storage.
+Use Supabase Auth with Google identity and secure session persistence. Before implementation, verify a supported storage adapter for actual Supabase session payloads on both platforms.
 
 ## Platform verification
 
-Android physical-device testing is the available primary path. Keep iOS configured, but do not mark iOS verified until an actual iOS build and device/simulator test is completed.
+Android physical-device testing is the primary available path. Do not mark iOS verified until an actual iOS build and device/simulator test is completed.

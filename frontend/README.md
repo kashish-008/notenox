@@ -2,17 +2,26 @@
 
 The mobile client uses React Native, Expo, and Expo Router.
 
-## Responsibilities
-
-- Render notes, editor, checklist, search, Trash, and settings.
-- Access application data through repositories and services.
-- Remain usable without authentication or network access.
-- Coordinate optional Supabase sync without blocking local writes.
-
 ## Development
 
-Run `npm install`, then `npx expo start` from this directory. Use a development build on the physical Android device once native modules are configured. Native dependency versions must be aligned with the selected Expo SDK using `npx expo install`.
+Use Node.js 22.13 or newer with the Expo SDK 58 toolchain.
 
-## Current state
+From this directory:
 
-Only a minimal navigation shell and placeholder notes screen exist. Persistence, CRUD, auth, sync, backup, and finished UI are not implemented.
+```bash
+npm install
+npx expo install --check
+npm test
+npx expo start
+```
+
+Build an Expo development client for the physical Android device after installing native dependencies. Expo Go is not the target workflow for the complete app.
+
+## Current implementation
+
+- SQLite initialization and schema migrations.
+- Note and checklist repositories with transactional local writes.
+- A durable local sync outbox; no cloud worker yet.
+- Unit and SQLite schema tests.
+
+The notes screen remains a placeholder. The editor, search UI, Trash UI, authentication, cloud synchronization, and backup/export flows are not implemented.
