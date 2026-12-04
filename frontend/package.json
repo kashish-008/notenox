@@ -4,7 +4,9 @@
   "private": true,
   "type": "module",
   "main": "expo-router/entry",
-  "engines": { "node": ">=22.13.0" },
+  "engines": {
+    "node": ">=22.13.0"
+  },
   "scripts": {
     "start": "expo start",
     "android": "expo start --android",
@@ -14,7 +16,7 @@
     "test": "node --test"
   },
   "dependencies": {
-    "expo": "~58.0.0",
+    "expo": "~58.1.1",
     "expo-constants": "~58.0.16",
     "expo-crypto": "~58.0.9",
     "expo-dev-client": "~58.0.22",
