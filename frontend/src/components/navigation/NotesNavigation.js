@@ -89,6 +89,8 @@ function GlassSurface({
       ]}
     >
       {children}
+      <View pointerEvents="none" style={styles.fallbackTopReflection} />
+      <View pointerEvents="none" style={styles.fallbackLowerReflection} />
     </View>
   );
 }
@@ -285,6 +287,24 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.12,
     shadowRadius: 16,
     elevation: 8
+  },
+  fallbackTopReflection: {
+    position: "absolute",
+    top: 0,
+    left: 18,
+    right: 18,
+    height: 1.5,
+    borderRadius: 2,
+    backgroundColor: "rgba(255,255,255,0.42)"
+  },
+  fallbackLowerReflection: {
+    position: "absolute",
+    right: 1,
+    bottom: 8,
+    width: 1,
+    height: "42%",
+    borderRadius: 1,
+    backgroundColor: "rgba(255,255,255,0.12)"
   },
   header: {
     position: "absolute",
