@@ -92,8 +92,6 @@ export default function NotesScreen() {
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <StatusBar
         barStyle={theme.mode === "dark" ? "light-content" : "dark-content"}
-        backgroundColor="transparent"
-        translucent
       />
 
       <BlurTargetView ref={blurTarget} style={styles.blurTarget}>
