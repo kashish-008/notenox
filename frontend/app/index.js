@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Alert,
   ScrollView,
@@ -9,7 +9,6 @@ import {
   View,
   useColorScheme
 } from "react-native";
-import { BlurTargetView } from "expo-blur";
 import { Search as SearchIcon } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
@@ -23,13 +22,12 @@ const THEMES = {
     mutedIcon: "#777970",
     icon: "#34362F",
     activeIcon: "#242520",
-    blurTint: "light",
-    headerTint: "rgba(247,246,241,0.42)",
-    glassTint: "rgba(248,247,242,0.20)",
-    glassSurface: "rgba(255,255,255,0.34)",
-    glassBorder: "rgba(255,255,255,0.72)",
-    menuBackground: "rgba(250,249,245,0.96)",
-    menuBorder: "rgba(255,255,255,0.86)",
+    glassTintColor: "#F8F7F2",
+    glassOpacity: 0.18,
+    headerGlassSurface: "rgba(247,246,241,0.88)",
+    menuGlassSurface: "rgba(250,249,245,0.94)",
+    glassSurface: "rgba(248,247,242,0.78)",
+    glassBorder: "rgba(255,255,255,0.78)",
     controlBackground: "rgba(255,255,255,0.36)",
     controlBorder: "rgba(255,255,255,0.68)",
     controlPressed: "rgba(130,132,119,0.14)",
@@ -46,13 +44,12 @@ const THEMES = {
     mutedIcon: "#A4A59C",
     icon: "#F1F0E9",
     activeIcon: "#F1F0E9",
-    blurTint: "dark",
-    headerTint: "rgba(25,26,22,0.46)",
-    glassTint: "rgba(27,29,25,0.30)",
-    glassSurface: "rgba(47,49,43,0.56)",
-    glassBorder: "rgba(255,255,255,0.15)",
-    menuBackground: "rgba(37,39,33,0.97)",
-    menuBorder: "rgba(255,255,255,0.14)",
+    glassTintColor: "#34372F",
+    glassOpacity: 0.2,
+    headerGlassSurface: "rgba(25,26,22,0.9)",
+    menuGlassSurface: "rgba(37,39,33,0.95)",
+    glassSurface: "rgba(39,41,35,0.9)",
+    glassBorder: "rgba(255,255,255,0.18)",
     controlBackground: "rgba(255,255,255,0.08)",
     controlBorder: "rgba(255,255,255,0.12)",
     controlPressed: "rgba(255,255,255,0.12)",
@@ -73,7 +70,6 @@ const MENU_MESSAGES = {
 export default function NotesScreen() {
   const insets = useSafeAreaInsets();
   const systemScheme = useColorScheme();
-  const blurTarget = useRef(null);
   const [activeTab, setActiveTab] = useState("notes");
   const [searchQuery, setSearchQuery] = useState("");
 
@@ -95,78 +91,75 @@ export default function NotesScreen() {
         barStyle={theme.mode === "dark" ? "light-content" : "dark-content"}
       />
 
-      <BlurTargetView ref={blurTarget} style={styles.blurTarget}>
-        <ScrollView
-          contentContainerStyle={[
-            styles.scrollContent,
-            {
-              paddingTop: insets.top + 88,
-              paddingBottom: Math.max(insets.bottom, 12) + 112,
-              paddingHorizontal: 24
-            }
-          ]}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-        >
-          {activeTab === "notes" ? (
-            <View style={styles.emptyState}>
-              <View
-                style={[
-                  styles.emptyIcon,
-                  { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
-                ]}
-              >
-                <Text style={[styles.emptyGlyph, { color: theme.secondaryText }]}>✳</Text>
-              </View>
-              <Text style={[styles.emptyTitle, { color: theme.text }]}>
-                A little room to think.
-              </Text>
-              <Text style={[styles.emptyDescription, { color: theme.secondaryText }]}>
-                Your notes will live here. Start with one thought, a list, or anything worth keeping.
-              </Text>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: insets.top + 88,
+            paddingBottom: Math.max(insets.bottom, 12) + 112,
+            paddingHorizontal: 24
+          }
+        ]}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        {activeTab === "notes" ? (
+          <View style={styles.emptyState}>
+            <View
+              style={[
+                styles.emptyIcon,
+                { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
+              ]}
+            >
+              <Text style={[styles.emptyGlyph, { color: theme.secondaryText }]}>✳</Text>
             </View>
-          ) : (
-            <View style={styles.searchContent}>
-              <Text style={[styles.searchHeading, { color: theme.text }]}>
-                Find a note
-              </Text>
-              <Text style={[styles.searchDescription, { color: theme.secondaryText }]}>
-                Search your titles, writing, and checklists.
-              </Text>
-              <View
-                style={[
-                  styles.searchField,
-                  {
-                    backgroundColor: theme.glassSurface,
-                    borderColor: theme.glassBorder
-                  }
-                ]}
-              >
-                <SearchIcon size={19} color={theme.mutedIcon} strokeWidth={1.8} />
-                <TextInput
-                  accessibilityLabel="Search notes"
-                  value={searchQuery}
-                  onChangeText={setSearchQuery}
-                  placeholder="Search notes"
-                  placeholderTextColor={theme.secondaryText}
-                  selectionColor={theme.text}
-                  style={[styles.searchInput, { color: theme.text }]}
-                  returnKeyType="search"
-                />
-              </View>
-              <Text style={[styles.searchHint, { color: theme.secondaryText }]}>
-                Search will connect to your local notes in a later step.
-              </Text>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>
+              A little room to think.
+            </Text>
+            <Text style={[styles.emptyDescription, { color: theme.secondaryText }]}>
+              Your notes will live here. Start with one thought, a list, or anything worth keeping.
+            </Text>
+          </View>
+        ) : (
+          <View style={styles.searchContent}>
+            <Text style={[styles.searchHeading, { color: theme.text }]}>
+              Find a note
+            </Text>
+            <Text style={[styles.searchDescription, { color: theme.secondaryText }]}>
+              Search your titles, writing, and checklists.
+            </Text>
+            <View
+              style={[
+                styles.searchField,
+                {
+                  backgroundColor: theme.glassSurface,
+                  borderColor: theme.glassBorder
+                }
+              ]}
+            >
+              <SearchIcon size={19} color={theme.mutedIcon} strokeWidth={1.8} />
+              <TextInput
+                accessibilityLabel="Search notes"
+                value={searchQuery}
+                onChangeText={setSearchQuery}
+                placeholder="Search notes"
+                placeholderTextColor={theme.secondaryText}
+                selectionColor={theme.text}
+                style={[styles.searchInput, { color: theme.text }]}
+                returnKeyType="search"
+              />
             </View>
-          )}
-        </ScrollView>
-      </BlurTargetView>
+            <Text style={[styles.searchHint, { color: theme.secondaryText }]}>
+              Search will connect to your local notes in a later step.
+            </Text>
+          </View>
+        )}
+      </ScrollView>
 
       <NotesHeader
         title={title}
         topInset={insets.top}
         theme={theme}
-        blurTarget={blurTarget}
         onMenuAction={handleMenuAction}
       />
 
@@ -176,7 +169,6 @@ export default function NotesScreen() {
         onCreateNote={handleCreateNote}
         bottomInset={insets.bottom}
         theme={theme}
-        blurTarget={blurTarget}
       />
     </View>
   );
@@ -185,9 +177,6 @@ export default function NotesScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1
-  },
-  blurTarget: {
-    ...StyleSheet.absoluteFillObject
   },
   scrollContent: {
     flexGrow: 1
@@ -247,11 +236,6 @@ const styles = StyleSheet.create({
     borderWidth: StyleSheet.hairlineWidth,
     flexDirection: "row",
     alignItems: "center"
-  },
-  searchGlyph: {
-    fontSize: 26,
-    lineHeight: 30,
-    marginRight: 10
   },
   searchInput: {
     flex: 1,
