@@ -6,7 +6,7 @@ import {
   Text,
   View
 } from "react-native";
-import { BlurView } from "expo-blur";
+import { LiquidGlassView } from "@uginy/react-native-liquid-glass";
 import {
   ArrowUpDown,
   ListChecks,
@@ -25,15 +25,78 @@ const MENU_ITEMS = [
   { id: "settings", label: "Settings", Icon: Settings2 }
 ];
 
-function getBlurMethod() {
-  return Platform.OS === "android" ? "dimezisBlurViewSdk31Plus" : undefined;
+function supportsLiquidGlass() {
+  if (Platform.OS === "android") {
+    return Number(Platform.Version) >= 33;
+  }
+
+  if (Platform.OS === "ios") {
+    return Number.parseInt(String(Platform.Version), 10) >= 15;
+  }
+
+  return false;
+}
+
+function GlassSurface({
+  children,
+  theme,
+  style,
+  radius = 20,
+  fallbackBackgroundColor
+}) {
+  const surfaceStyle = [
+    styles.glassSurface,
+    { borderRadius: radius },
+    style
+  ];
+
+  if (supportsLiquidGlass()) {
+    return (
+      <LiquidGlassView
+        blurRadius={0}
+        refractionStrength={0.035}
+        ior={1.16}
+        chromaticAberration={0}
+        magnification={1.02}
+        tintColor={theme.glassTintColor}
+        glassOpacity={theme.glassOpacity}
+        edgeGlowIntensity={0.16}
+        fresnelPower={3}
+        glareIntensity={0.12}
+        borderIntensity={0.2}
+        edgeWidth={1.4}
+        iridescence={0}
+        noiseIntensity={0}
+        shadowOpacity={0}
+        cornerRadius={radius}
+        style={surfaceStyle}
+      >
+        {children}
+      </LiquidGlassView>
+    );
+  }
+
+  return (
+    <View
+      style={[
+        surfaceStyle,
+        {
+          backgroundColor: fallbackBackgroundColor ?? theme.glassSurface,
+          borderColor: theme.glassBorder,
+          borderWidth: StyleSheet.hairlineWidth
+        },
+        styles.fallbackGlass
+      ]}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function NotesHeader({
   title,
   topInset,
   theme,
-  blurTarget,
   onMenuAction
 }) {
   const [menuVisible, setMenuVisible] = useState(false);
@@ -45,19 +108,11 @@ export function NotesHeader({
   return (
     <>
       <View style={[styles.header, { height: topInset + 62 }]}>
-        <BlurView
-          blurTarget={blurTarget}
-          blurMethod={getBlurMethod()}
-          intensity={72}
-          tint={theme.blurTint}
+        <GlassSurface
+          theme={theme}
+          radius={0}
+          fallbackBackgroundColor={theme.headerGlassSurface}
           style={StyleSheet.absoluteFill}
-        />
-        <View
-          pointerEvents="none"
-          style={[
-            StyleSheet.absoluteFill,
-            { backgroundColor: theme.headerTint }
-          ]}
         />
 
         <View style={[styles.headerContent, { paddingTop: topInset }]}>
@@ -101,15 +156,11 @@ export function NotesHeader({
             style={StyleSheet.absoluteFill}
           />
 
-          <View
-            style={[
-              styles.menu,
-              {
-                top: topInset + 68,
-                backgroundColor: theme.menuBackground,
-                borderColor: theme.menuBorder
-              }
-            ]}
+          <GlassSurface
+            theme={theme}
+            radius={17}
+            fallbackBackgroundColor={theme.menuGlassSurface}
+            style={[styles.menu, { top: topInset + 68 }]}
           >
             {MENU_ITEMS.map(({ id, label, Icon }, index) => (
               <Pressable
@@ -133,7 +184,7 @@ export function NotesHeader({
                 </Text>
               </Pressable>
             ))}
-          </View>
+          </GlassSurface>
         </View>
       ) : null}
     </>
@@ -145,8 +196,7 @@ export function GlassBottomBar({
   onTabChange,
   onCreateNote,
   bottomInset,
-  theme,
-  blurTarget
+  theme
 }) {
   const renderTab = (id, label, Icon) => {
     const isActive = activeTab === id;
@@ -192,30 +242,14 @@ export function GlassBottomBar({
         { bottom: Math.max(bottomInset, 10) + 10 }
       ]}
     >
-      <BlurView
-        blurTarget={blurTarget}
-        blurMethod={getBlurMethod()}
-        intensity={82}
-        tint={theme.blurTint}
+      <GlassSurface
+        theme={theme}
+        radius={36}
+        fallbackBackgroundColor={theme.glassSurface}
         style={StyleSheet.absoluteFill}
       />
-      <View
-        pointerEvents="none"
-        style={[
-          StyleSheet.absoluteFill,
-          { backgroundColor: theme.glassTint }
-        ]}
-      />
 
-      <View
-        style={[
-          styles.bottomContent,
-          {
-            backgroundColor: theme.glassSurface,
-            borderColor: theme.glassBorder
-          }
-        ]}
-      >
+      <View style={styles.bottomContent}>
         {renderTab("notes", "Notes", NotebookText)}
 
         <Pressable
@@ -240,6 +274,18 @@ export function GlassBottomBar({
 }
 
 const styles = StyleSheet.create({
+  glassSurface: {
+    overflow: "hidden",
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: "transparent"
+  },
+  fallbackGlass: {
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 7 },
+    shadowOpacity: 0.12,
+    shadowRadius: 16,
+    elevation: 8
+  },
   header: {
     position: "absolute",
     top: 0,
@@ -278,8 +324,6 @@ const styles = StyleSheet.create({
     right: 18,
     width: 206,
     paddingVertical: 5,
-    borderRadius: 17,
-    borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
     elevation: 12,
     shadowColor: "#000000",
@@ -305,8 +349,6 @@ const styles = StyleSheet.create({
     height: 70,
     borderRadius: 36,
     overflow: "hidden",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "rgba(255,255,255,0.48)",
     elevation: 12,
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 7 },
@@ -317,8 +359,6 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingHorizontal: 8,
     paddingVertical: 7,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderRadius: 36,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between"
