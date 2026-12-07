@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, CalendarClock, Cloud,
-  Archive, ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, Bell, CalendarClock, Check, Cloud,
+  Archive, ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, Bell, CalendarClock, Cloud,
   Copy, Grid2X2, List, Lock, MoreVertical, NotebookText, Pin, Plus, Palette, Search, Send,
   Settings2, Trash2, X
 } from "lucide-react-native";
