@@ -131,7 +131,7 @@ export function GlassBottomBar({ activeTab, onTabChange, onCreateNote, bottomIns
 }
 
 const styles = StyleSheet.create({
-  header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, justifyContent: "flex-end" },
+  header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, justifyContent: "flex-end", shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 7, elevation: 2 },
   headerContent: { height: 62, paddingHorizontal: 22, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   brand: { fontSize: 23, fontWeight: "700", letterSpacing: -0.8 },
   menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
