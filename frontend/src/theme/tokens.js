@@ -1,22 +1,28 @@
 export const NOTE_COLORS = [
-  { id: "sage", light: "#DCE8D9", dark: "#435746" },
-  { id: "sand", light: "#F0E4CE", dark: "#65563F" },
-  { id: "rose", light: "#F0D9D7", dark: "#684747" },
-  { id: "blue", light: "#D9E6EF", dark: "#40596A" },
-  { id: "lavender", light: "#E5DFF0", dark: "#554C6B" },
-  { id: "peach", light: "#F2DFD0", dark: "#6A5142" },
-  { id: "mint", light: "#D8E9E2", dark: "#405F54" },
-  { id: "slate", light: "#DFE3E7", dark: "#4D5964" }
+  { id: "yellow", light: { surface: "#FFF8B8", accent: "#E7C943" }, dark: { surface: "#45401F", accent: "#D5B83E" } },
+  { id: "lavender", light: { surface: "#E9EAFE", accent: "#287BC1" }, dark: { surface: "#30364A", accent: "#6EA9DF" } },
+  { id: "pink", light: { surface: "#FCE8EA", accent: "#E34C55" }, dark: { surface: "#482D34", accent: "#D96B75" } },
+  { id: "peach", light: { surface: "#FFEBD9", accent: "#F09A25" }, dark: { surface: "#493729", accent: "#D99036" } },
+  { id: "green", light: { surface: "#E5F1DF", accent: "#63965A" }, dark: { surface: "#2F4030", accent: "#82B878" } },
+  { id: "blue", light: { surface: "#E2F0F7", accent: "#388EB8" }, dark: { surface: "#293D49", accent: "#69AFCF" } }
 ];
 
 export function getRandomNoteColor() {
   return NOTE_COLORS[Math.floor(Math.random() * NOTE_COLORS.length)].id;
 }
 
-export function getNoteColor(color, mode = "light") {
+export function getNoteColors(color, mode = "light") {
   const token = NOTE_COLORS.find((item) => item.id === color);
-  if (!token) return mode === "dark" ? "#3A3B35" : "#E7E5DE";
-  return mode === "dark" ? token.dark : token.light;
+  if (!token) {
+    return mode === "dark"
+      ? { surface: "#30312C", accent: "#85867F" }
+      : { surface: "#ECEBE5", accent: "#A5A49B" };
+  }
+  return token[mode] || token.light;
+}
+
+export function getNoteColor(color, mode = "light") {
+  return getNoteColors(color, mode).accent;
 }
 
 export const APP_THEMES = {
