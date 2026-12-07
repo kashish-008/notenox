@@ -147,7 +147,12 @@ function MenuItem({ item, index, theme, onPress }) {
   );
 }
 
-export function NotesHeader({ title, topInset, theme, onMenuAction }) {
+export function NotesHeader({
+  title,
+  topInset,
+  theme,
+  onMenuAction
+}) {
   const [menuVisible, setMenuVisible] = useState(false);
   const [menuMounted, setMenuMounted] = useState(false);
   const menuProgress = useRef(new Animated.Value(0)).current;
@@ -161,7 +166,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
         toValue: 1,
         duration: reduceMotion ? 0 : 190,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
+        useNativeDriver: true
       }).start();
       return;
     }
@@ -171,7 +176,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
         toValue: 0,
         duration: reduceMotion ? 0 : 135,
         easing: Easing.in(Easing.quad),
-        useNativeDriver: true,
+        useNativeDriver: true
       }).start(({ finished }) => {
         if (finished) setMenuMounted(false);
       });
@@ -199,16 +204,16 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
       {
         translateY: menuProgress.interpolate({
           inputRange: [0, 1],
-          outputRange: [-7, 0],
-        }),
+          outputRange: [-7, 0]
+        })
       },
       {
         scale: menuProgress.interpolate({
           inputRange: [0, 1],
-          outputRange: [0.96, 1],
-        }),
-      },
-    ],
+          outputRange: [0.96, 1]
+        })
+      }
+    ]
   };
 
   return (
@@ -236,15 +241,15 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
               if (reduceMotion) return;
               Animated.spring(menuButtonScale, {
                 toValue: 0.93,
-                ...SPRING,
+                ...SPRING
               }).start();
             }}
             onPressOut={() => {
               Animated.spring(menuButtonScale, {
                 toValue: 1,
-                ...SPRING,
+                ...SPRING
               }).start();
-            }}
+            }
           >
             <Animated.View
               style={[
@@ -254,8 +259,8 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
                     ? theme.controlPressed
                     : theme.controlBackground,
                   borderColor: theme.controlBorder,
-                  transform: [{ scale: menuButtonScale }],
-                },
+                  transform: [{ scale: menuButtonScale }]
+                }
               ]}
             >
               <MoreHorizontal size={22} color={theme.icon} strokeWidth={2} />
@@ -269,7 +274,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
         />
       </View>
 
-      {menuMounted ? (
+      {menuVisible ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Animated.View
             pointerEvents={menuVisible ? "auto" : "none"}
@@ -287,7 +292,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
             style={[
               styles.menuPosition,
               { top: topInset + 68 },
-              menuAnimatedStyle,
+              menuAnimatedStyle
             ]}
             pointerEvents={menuVisible ? "auto" : "none"}
           >
@@ -314,6 +319,8 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
     </>
   );
 }
+
+
 
 function NavigationTab({ label, Icon, active, onPress, theme, reduceMotion }) {
   const selectionProgress = useRef(new Animated.Value(active ? 1 : 0)).current;
@@ -532,9 +539,11 @@ const styles = StyleSheet.create({
     width: 218,
   },
   menu: {
-    width: "100%",
+    position: "absolute",
+    right: 18,
+    width: 206,
     paddingVertical: 5,
-    overflow: "hidden",
+    overflow: "hidden"
   },
   menuItem: {
     minHeight: 47,
