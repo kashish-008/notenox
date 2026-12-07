@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   Alert, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text,
   TextInput, View, useColorScheme
@@ -43,6 +43,7 @@ export default function NotesScreen() {
   const [sortBy, setSortBy] = useState("recent");
   const [selectedNoteIds, setSelectedNoteIds] = useState([]);
   const [colorPickerVisible, setColorPickerVisible] = useState(false);
+  const longPressTriggered = useRef(false);
 
   const theme = systemScheme === "dark" ? APP_THEMES.dark : APP_THEMES.light;
   const title = activeTab === "notes" ? "Notes" : "Search";
@@ -185,10 +186,18 @@ export default function NotesScreen() {
                   accessibilityLabel={note.title || "Untitled note"}
                   accessibilityState={{ selected: selectedNoteIds.includes(note.id) }}
                   delayLongPress={450}
+                  onPressIn={() => { longPressTriggered.current = false; }}
                   onLongPress={() => {
+                    longPressTriggered.current = true;
                     if (!selectedNoteIds.includes(note.id)) setSelectedNoteIds(current => [...current, note.id]);
                   }}
-                  onPress={() => selectionMode ? toggleNoteSelection(note.id) : openNote(note.id)}
+                  onPress={() => {
+                    if (longPressTriggered.current) {
+                      longPressTriggered.current = false;
+                      return;
+                    }
+                    selectionMode ? toggleNoteSelection(note.id) : openNote(note.id);
+                  }}
                   style={({ pressed }) => {
                     const colors = getNoteColors(note.color, theme.mode);
                     return [
@@ -294,7 +303,7 @@ export default function NotesScreen() {
         onRequestClose={() => setColorPickerVisible(false)}
       >
         <Pressable style={styles.colorModalBackdrop} onPress={() => setColorPickerVisible(false)}>
-          <Pressable style={[styles.colorModal, { backgroundColor: theme.surface, borderColor: theme.glassBorder }]} onPress={() => {}}>
+          <View style={[styles.colorModal, { backgroundColor: theme.surface, borderColor: theme.glassBorder }]}>
             <View style={styles.colorModalHeader}>
               <View>
                 <Text style={[styles.colorModalTitle, { color: theme.text }]}>Note color</Text>
@@ -321,7 +330,7 @@ export default function NotesScreen() {
                 );
               })}
             </View>
-          </Pressable>
+          </View>
         </Pressable>
       </Modal>
     </View>
