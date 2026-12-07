@@ -67,7 +67,6 @@ export default function NotesScreen() {
         if (active) setNotes(items);
       } catch {
         if (active) Alert.alert("Couldn't load notes", "Your local notes could not be loaded. Please try again.");
-      } finally {
       }
     })();
     return () => { active = false; };
@@ -76,11 +75,11 @@ export default function NotesScreen() {
   const handleMenuAction = useCallback(async (action, value) => {
     try {
       if (action === "view") {
-        setViewMode(value);
         await setAppSetting("notes.viewMode", value);
+        setViewMode(value);
       } else if (action === "sort") {
-        setSortBy(value);
         await setAppSetting("notes.sortBy", value);
+        setSortBy(value);
         await refreshNotes(value);
       } else if (action === "sync") {
         Alert.alert("Connect an account", "Google account linking and cloud sync are coming in a future update. Your notes remain saved on this device.");
