@@ -1,221 +1,84 @@
 import { useEffect, useRef, useState } from "react";
+import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  AccessibilityInfo,
-  Animated,
-  Platform,
-  Pressable,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
-import { LiquidGlassView } from "@uginy/react-native-liquid-glass";
-import {
-  ArrowUpDown,
-  ListChecks,
-  MoreHorizontal,
-  NotebookText,
-  Plus,
-  Search,
-  Settings2,
-  Trash2,
+  ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, CalendarClock, Cloud,
+  Grid2X2, List, MoreVertical, NotebookText, Plus, Search, Settings2
 } from "lucide-react-native";
 
-const MENU_ITEMS = [
-  { id: "sort", label: "Sort notes", Icon: ArrowUpDown },
-  { id: "select", label: "Select notes", Icon: ListChecks },
-  { id: "trash", label: "Trash", Icon: Trash2 },
-  { id: "settings", label: "Settings", Icon: Settings2 },
+const SPRING = { damping: 18, stiffness: 220, mass: 0.7, useNativeDriver: true };
+const SORTS = [
+  { id: "recent", label: "Recently modified", Icon: ArrowDownWideNarrow },
+  { id: "created", label: "Recently created", Icon: CalendarClock },
+  { id: "oldestModified", label: "Oldest modified", Icon: ArrowUpDown },
+  { id: "oldestCreated", label: "Oldest created", Icon: CalendarClock },
+  { id: "alphabetical", label: "Title A–Z", Icon: ArrowDownAZ }
 ];
 
-const SPRING = {
-  damping: 18,
-  stiffness: 220,
-  mass: 0.7,
-  useNativeDriver: true,
-};
-
 function useReducedMotion() {
-  const [reducedMotion, setReducedMotion] = useState(false);
-
+  const [reduced, setReduced] = useState(false);
   useEffect(() => {
     let mounted = true;
-
-    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
-      if (mounted) setReducedMotion(Boolean(enabled));
+    AccessibilityInfo.isReduceMotionEnabled().then(value => {
+      if (mounted) setReduced(Boolean(value));
     });
-
-    const subscription = AccessibilityInfo.addEventListener(
-      "reduceMotionChanged",
-      setReducedMotion,
-    );
-
-    return () => {
-      mounted = false;
-      subscription?.remove();
-    };
+    const subscription = AccessibilityInfo.addEventListener("reduceMotionChanged", setReduced);
+    return () => { mounted = false; subscription?.remove(); };
   }, []);
-
-  return reducedMotion;
+  return reduced;
 }
 
-function supportsLiquidGlass() {
-  if (Platform.OS === "android") return Number(Platform.Version) >= 33;
-  if (Platform.OS === "ios") {
-    return Number.parseInt(String(Platform.Version), 10) >= 15;
-  }
-  return false;
-}
-
-function GlassSurface({
-  children,
-  theme,
-  style,
-  radius = 20,
-  fallbackBackgroundColor,
-  material = "standard",
-}) {
-  const surfaceStyle = [styles.glassSurface, { borderRadius: radius }, style];
-
-  if (supportsLiquidGlass()) {
-    const isMenu = material === "menu";
-
-    return (
-      <LiquidGlassView
-        blurRadius={0}
-        refractionStrength={isMenu ? 0.028 : 0.035}
-        ior={1.16}
-        chromaticAberration={0}
-        magnification={1.015}
-        tintColor={theme.glassTintColor}
-        glassOpacity={theme.glassOpacity}
-        edgeGlowIntensity={isMenu ? 0.2 : 0.16}
-        fresnelPower={3}
-        glareIntensity={0.12}
-        borderIntensity={isMenu ? 0.24 : 0.2}
-        edgeWidth={isMenu ? 1.6 : 1.4}
-        iridescence={0}
-        noiseIntensity={0}
-        shadowOpacity={0}
-        cornerRadius={radius}
-        style={surfaceStyle}
-      >
-        {children}
-      </LiquidGlassView>
-    );
-  }
-
-  return (
-    <View
-      style={[
-        surfaceStyle,
-        {
-          backgroundColor: fallbackBackgroundColor ?? theme.glassSurface,
-          borderColor: theme.glassBorder,
-          borderWidth: StyleSheet.hairlineWidth,
-        },
-        styles.fallbackGlass,
-      ]}
-    >
-      {children}
-      <View pointerEvents="none" style={styles.fallbackTopReflection} />
-      <View pointerEvents="none" style={styles.fallbackLowerReflection} />
-    </View>
-  );
-}
-
-export function NotesHeader({
-  title,
-  topInset,
-  theme,
-  onMenuAction
-}) {
+export function NotesHeader({ topInset, theme, onMenuAction, viewMode, sortBy }) {
   const [menuVisible, setMenuVisible] = useState(false);
-  const handleMenuAction = (action) => {
-    setMenuVisible(false);
-    onMenuAction(action);
-  };
+  const [submenu, setSubmenu] = useState(null);
+  const close = () => { setMenuVisible(false); setSubmenu(null); };
+  const choose = (action, value) => { close(); onMenuAction(action, value); };
+  const rows = submenu === "sort"
+    ? SORTS.map(item => ({ ...item, selected: item.id === sortBy, action: () => choose("sort", item.id) }))
+    : submenu === "view"
+      ? [
+          { id: "list", label: "List", Icon: List, selected: viewMode === "list", action: () => choose("view", "list") },
+          { id: "grid", label: "Grid", Icon: Grid2X2, selected: viewMode === "grid", action: () => choose("view", "grid") }
+        ]
+      : [
+          { id: "view", label: "View", Icon: Grid2X2, action: () => setSubmenu("view") },
+          { id: "sort", label: "Sort", Icon: ArrowUpDown, action: () => setSubmenu("sort") },
+          { id: "sync", label: "Sync", Icon: Cloud, action: () => choose("sync") },
+          { id: "settings", label: "Settings", Icon: Settings2, action: () => choose("settings") }
+        ];
 
   return (
     <>
-      <View style={[styles.header, { height: topInset + 62 }]}>
-        <GlassSurface
-          theme={theme}
-          radius={0}
-          fallbackBackgroundColor={theme.headerGlassSurface}
-          style={StyleSheet.absoluteFill}
-        />
-
-        <View style={[styles.headerContent, { paddingTop: topInset }]}>
-          <Text style={[styles.headerTitle, { color: theme.text }]}>
-            {title}
-          </Text>
-
+      <View style={[styles.header, { height: topInset + 62, paddingTop: topInset, backgroundColor: theme.header }]}>
+        <View style={styles.headerContent}>
+          <Text style={styles.brand}><Text style={{ color: theme.accent }}>Note</Text><Text style={{ color: "#171815" }}>nox</Text></Text>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Open menu"
             accessibilityState={{ expanded: menuVisible }}
-            hitSlop={8}
-            onPress={() => setMenuVisible((visible) => !visible)}
-            style={({ pressed }) => [
-              styles.menuButton,
-              {
-                backgroundColor: menuVisible
-                  ? theme.controlPressed
-                  : theme.controlBackground,
-                borderColor: theme.controlBorder,
-                opacity: pressed ? 0.76 : 1
-              }
-            ]}
+            hitSlop={12}
+            onPress={() => { setMenuVisible(value => !value); setSubmenu(null); }}
+            style={({ pressed }) => [styles.menuButton, { opacity: pressed ? 0.55 : 1 }]}
           >
-            <MoreHorizontal size={22} color={theme.icon} strokeWidth={2} />
+            <MoreVertical size={22} color="#242520" strokeWidth={2} />
           </Pressable>
         </View>
-
-        <View
-          pointerEvents="none"
-          style={[styles.headerBottomLine, { backgroundColor: theme.hairline }]}
-        />
+        <View style={styles.headerShade} />
       </View>
-
       {menuVisible ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Close menu"
-            onPress={() => setMenuVisible(false)}
-            style={StyleSheet.absoluteFill}
-          />
-
-          <View
-            style={[
-              styles.menu,
-              {
-                top: topInset + 68,
-                backgroundColor: theme.menuBackground,
-                borderColor: theme.menuBorder
-              }
-            ]}
-          >
-            {MENU_ITEMS.map(({ id, label, Icon }, index) => (
-              <Pressable
-                key={id}
-                accessibilityRole="button"
-                onPress={() => handleMenuAction(id)}
-                style={({ pressed }) => [
-                  styles.menuItem,
-                  {
-                    backgroundColor: pressed
-                      ? theme.controlPressed
-                      : "transparent",
-                    borderBottomWidth: index === MENU_ITEMS.length - 1 ? 0 : StyleSheet.hairlineWidth,
-                    borderBottomColor: theme.hairline
-                  }
-                ]}
-              >
-                <Icon size={17} color={theme.icon} strokeWidth={1.8} />
-                <Text style={[styles.menuLabel, { color: theme.text }]}>
-                  {label}
-                </Text>
+          <Pressable accessibilityLabel="Close menu" onPress={close} style={StyleSheet.absoluteFill} />
+          <View style={[styles.menu, { top: topInset + 68, backgroundColor: "#FFFDF9", borderColor: theme.menuBorder }]}>
+            {submenu ? (
+              <Pressable onPress={() => setSubmenu(null)} style={styles.menuBack}>
+                <Text style={styles.menuBackText}>‹  {submenu === "sort" ? "Sort" : "View"}</Text>
+              </Pressable>
+            ) : null}
+            {rows.map(({ id, label, Icon, selected, action }) => (
+              <Pressable key={id} accessibilityRole="button" onPress={action}
+                style={({ pressed }) => [styles.menuItem, { backgroundColor: pressed ? "rgba(35,36,30,0.07)" : "transparent" }]}>
+                <Icon size={17} color="#292A25" strokeWidth={1.8} />
+                <Text style={styles.menuLabel}>{label}</Text>
+                {selected ? <View style={styles.selectedMark} /> : null}
               </Pressable>
             ))}
           </View>
@@ -225,297 +88,66 @@ export function NotesHeader({
   );
 }
 
-
-
 function NavigationTab({ label, Icon, active, onPress, theme, reduceMotion }) {
-  const selectionProgress = useRef(new Animated.Value(active ? 1 : 0)).current;
-  const pressScale = useRef(new Animated.Value(1)).current;
-
+  const selection = useRef(new Animated.Value(active ? 1 : 0)).current;
+  const scale = useRef(new Animated.Value(1)).current;
   useEffect(() => {
-    if (reduceMotion) {
-      selectionProgress.setValue(active ? 1 : 0);
-      return;
-    }
-
-    Animated.spring(selectionProgress, {
-      toValue: active ? 1 : 0,
-      damping: 20,
-      stiffness: 210,
-      mass: 0.75,
-      useNativeDriver: true,
-    }).start();
-  }, [active, reduceMotion, selectionProgress]);
-
-  const animatePress = (pressed) => {
-    Animated.spring(pressScale, {
-      toValue: pressed && !reduceMotion ? 0.96 : 1,
-      ...SPRING,
-    }).start();
-  };
-
+    if (reduceMotion) { selection.setValue(active ? 1 : 0); return; }
+    Animated.spring(selection, { toValue: active ? 1 : 0, damping: 20, stiffness: 210, useNativeDriver: true }).start();
+  }, [active, reduceMotion, selection]);
+  const animate = pressed => Animated.spring(scale, { toValue: pressed && !reduceMotion ? 0.96 : 1, ...SPRING }).start();
   return (
-    <Pressable
-      accessibilityRole="tab"
-      accessibilityLabel={label}
-      accessibilityState={{ selected: active }}
-      onPress={onPress}
-      onPressIn={() => animatePress(true)}
-      onPressOut={() => animatePress(false)}
-      style={styles.tabPressable}
-    >
-      <Animated.View
-        pointerEvents="none"
-        style={[
-          styles.tabSelection,
-          {
-            backgroundColor: theme.activeTabBackground,
-            opacity: selectionProgress,
-            transform: [
-              {
-                scale: selectionProgress.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0.88, 1],
-                }),
-              },
-            ],
-          },
-        ]}
-      />
-      <Animated.View
-        style={[styles.tabContent, { transform: [{ scale: pressScale }] }]}
-      >
-        <Icon
-          size={19}
-          color={active ? theme.activeIcon : theme.mutedIcon}
-          strokeWidth={active ? 2.1 : 1.8}
-        />
-        <Text
-          style={[
-            styles.tabLabel,
-            { color: active ? theme.activeIcon : theme.mutedIcon },
-          ]}
-        >
-          {label}
-        </Text>
+    <Pressable accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: active }}
+      onPress={onPress} onPressIn={() => animate(true)} onPressOut={() => animate(false)} style={styles.tabPressable}>
+      <Animated.View pointerEvents="none" style={[styles.tabSelection, { backgroundColor: theme.activeTabBackground, opacity: selection }]} />
+      <Animated.View style={[styles.tabContent, { transform: [{ scale }] }]}>
+        <Icon size={19} color={active ? theme.activeIcon : theme.mutedIcon} strokeWidth={active ? 2.1 : 1.8} />
+        <Text style={[styles.tabLabel, { color: active ? theme.activeIcon : theme.mutedIcon }]}>{label}</Text>
       </Animated.View>
     </Pressable>
   );
 }
 
-export function GlassBottomBar({
-  activeTab,
-  onTabChange,
-  onCreateNote,
-  bottomInset,
-  theme,
-}) {
+export function GlassBottomBar({ activeTab, onTabChange, onCreateNote, bottomInset, theme }) {
   const createScale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
-
-  const animateCreatePress = (pressed) => {
-    Animated.spring(createScale, {
-      toValue: pressed && !reduceMotion ? 0.92 : 1,
-      ...SPRING,
-    }).start();
-  };
-
+  const animateCreate = pressed => Animated.spring(createScale, {
+    toValue: pressed && !reduceMotion ? 0.92 : 1, ...SPRING
+  }).start();
   return (
-    <View
-      style={[styles.bottomDock, { bottom: Math.max(bottomInset, 10) + 10 }]}
-    >
-      <GlassSurface
-        theme={theme}
-        radius={36}
-        fallbackBackgroundColor={theme.glassSurface}
-        style={StyleSheet.absoluteFill}
-      />
-
+    <View style={[styles.bottomDock, { bottom: Math.max(bottomInset, 10) + 10, backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }]}>
       <View style={styles.bottomContent}>
-        <NavigationTab
-          label="Notes"
-          Icon={NotebookText}
-          active={activeTab === "notes"}
-          onPress={() => onTabChange("notes")}
-          theme={theme}
-          reduceMotion={reduceMotion}
-        />
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Create a new note"
-          onPress={onCreateNote}
-          onPressIn={() => animateCreatePress(true)}
-          onPressOut={() => animateCreatePress(false)}
-          style={styles.createButtonPressable}
-        >
-          <Animated.View
-            style={[
-              styles.createButton,
-              {
-                backgroundColor: theme.createButton,
-                transform: [{ scale: createScale }],
-              },
-            ]}
-          >
+        <NavigationTab label="Notes" Icon={NotebookText} active={activeTab === "notes"} onPress={() => onTabChange("notes")} theme={theme} reduceMotion={reduceMotion} />
+        <Pressable accessibilityRole="button" accessibilityLabel="Create a new note" onPress={onCreateNote}
+          onPressIn={() => animateCreate(true)} onPressOut={() => animateCreate(false)} style={styles.createButtonPressable}>
+          <Animated.View style={[styles.createButton, { backgroundColor: theme.createButton, transform: [{ scale: createScale }] }]}>
             <Plus size={23} color={theme.createButtonIcon} strokeWidth={2} />
           </Animated.View>
         </Pressable>
-
-        <NavigationTab
-          label="Search"
-          Icon={Search}
-          active={activeTab === "search"}
-          onPress={() => onTabChange("search")}
-          theme={theme}
-          reduceMotion={reduceMotion}
-        />
+        <NavigationTab label="Search" Icon={Search} active={activeTab === "search"} onPress={() => onTabChange("search")} theme={theme} reduceMotion={reduceMotion} />
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  glassSurface: {
-    overflow: "hidden",
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "transparent",
-  },
-  fallbackGlass: {
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.07,
-    shadowRadius: 10,
-    elevation: 3,
-  },
-  fallbackTopReflection: {
-    position: "absolute",
-    top: 0,
-    left: 18,
-    right: 18,
-    height: 1.5,
-    borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.48)",
-  },
-  fallbackLowerReflection: {
-    position: "absolute",
-    right: 1,
-    bottom: 8,
-    width: 1,
-    height: "42%",
-    borderRadius: 1,
-    backgroundColor: "rgba(255,255,255,0.14)",
-  },
-  header: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    zIndex: 20,
-    overflow: "hidden",
-  },
-  headerContent: {
-    flex: 1,
-    paddingHorizontal: 22,
-    paddingBottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: "600",
-    letterSpacing: -0.45,
-  },
-  menuButton: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  headerBottomLine: {
-    height: StyleSheet.hairlineWidth,
-    width: "100%",
-  },
-  menu: {
-    position: "absolute",
-    right: 18,
-    width: 206,
-    paddingVertical: 5,
-    borderRadius: 17,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: "hidden",
-    elevation: 12,
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 8 },
-    shadowOpacity: 0.13,
-    shadowRadius: 18
-  },
-  menuItem: {
-    minHeight: 45,
-    paddingHorizontal: 15,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12
-  },
-  menuLabel: {
-    fontSize: 14,
-    fontWeight: "500",
-  },
-  bottomDock: {
-    position: "absolute",
-    alignSelf: "center",
-    width: 258,
-    height: 70,
-    borderRadius: 36,
-    overflow: "hidden",
-  },
-  bottomContent: {
-    flex: 1,
-    paddingHorizontal: 8,
-    paddingVertical: 7,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  tabPressable: {
-    width: 83,
-    height: 54,
-    borderRadius: 28,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  tabSelection: {
-    ...StyleSheet.absoluteFillObject,
-    borderRadius: 28,
-  },
-  tabContent: {
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 3,
-  },
-  tabLabel: {
-    fontSize: 10,
-    fontWeight: "600",
-    letterSpacing: 0.1,
-  },
-  createButtonPressable: {
-    width: 46,
-    height: 46,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  createButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
-    alignItems: "center",
-    justifyContent: "center",
-    shadowColor: "#000000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 2,
-  },
+  header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, justifyContent: "flex-end" },
+  headerContent: { height: 62, paddingHorizontal: 22, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brand: { fontSize: 23, fontWeight: "750", letterSpacing: -0.8 },
+  menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
+  headerShade: { height: 1, backgroundColor: "rgba(30,31,26,0.08)" },
+  menu: { position: "absolute", right: 18, minWidth: 208, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
+  menuBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(35,36,30,0.10)" },
+  menuBackText: { color: "#77786F", fontSize: 12, fontWeight: "600" },
+  menuItem: { minHeight: 44, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 12 },
+  menuLabel: { flex: 1, color: "#292A25", fontSize: 14, fontWeight: "500" },
+  selectedMark: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C66E4F" },
+  bottomDock: { position: "absolute", alignSelf: "center", width: 258, height: 70, borderRadius: 36, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, shadowColor: "#000", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 5 },
+  bottomContent: { flex: 1, paddingHorizontal: 8, paddingVertical: 7, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  tabPressable: { width: 83, height: 54, borderRadius: 28, alignItems: "center", justifyContent: "center" },
+  tabSelection: { ...StyleSheet.absoluteFillObject, borderRadius: 28 },
+  tabContent: { alignItems: "center", justifyContent: "center", gap: 3 },
+  tabLabel: { fontSize: 10, fontWeight: "600", letterSpacing: 0.1 },
+  createButtonPressable: { width: 46, height: 46, alignItems: "center", justifyContent: "center" },
+  createButton: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center", shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4, elevation: 2 }
 });
