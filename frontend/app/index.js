@@ -127,7 +127,9 @@ export default function NotesScreen() {
 
   const applyNoteColor = useCallback(async colorId => {
     try {
-      await Promise.all(selectedNoteIds.map(noteId => updateNote(noteId, { color: colorId })));
+      for (const noteId of selectedNoteIds) {
+        await updateNote(noteId, { color: colorId });
+      }
       await refreshNotes();
       setColorPickerVisible(false);
     } catch {
@@ -302,7 +304,8 @@ export default function NotesScreen() {
         animationType="fade"
         onRequestClose={() => setColorPickerVisible(false)}
       >
-        <Pressable style={styles.colorModalBackdrop} onPress={() => setColorPickerVisible(false)}>
+        <View style={styles.colorModalBackdrop}>
+          <Pressable accessibilityLabel="Close color picker" onPress={() => setColorPickerVisible(false)} style={StyleSheet.absoluteFill} />
           <View style={[styles.colorModal, { backgroundColor: theme.surface, borderColor: theme.glassBorder }]}>
             <View style={styles.colorModalHeader}>
               <View>
@@ -331,7 +334,7 @@ export default function NotesScreen() {
               })}
             </View>
           </View>
-        </Pressable>
+        </View>
       </Modal>
     </View>
   );
