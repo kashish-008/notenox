@@ -134,12 +134,12 @@ export default function NotesScreen() {
                     height: viewMode === "grid" ? 4 : 38,
                     borderRadius: 4
                   }]} />
-                  <View style={styles.noteRowContent}>
+                  <View style={viewMode === "grid" ? styles.gridNoteContent : styles.noteRowContent}>
                     <Text numberOfLines={viewMode === "grid" ? 3 : 1} style={[styles.noteTitle, { color: theme.text }]}>
                       {note.title || "Untitled note"}
                     </Text>
                   </View>
-                  <Text style={[styles.noteDate, { color: theme.secondaryText }]}>
+                  <Text style={[styles.noteDate, viewMode === "grid" && styles.gridNoteDate, { color: theme.secondaryText }]}>
                     {formatNoteDate(note.updatedAt)}
                   </Text>
                 </Pressable>
@@ -199,10 +199,12 @@ const styles = StyleSheet.create({
   },
   noteGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 4 },
   gridNote: {
-    width: "48%", minHeight: 116, borderRadius: 14, overflow: "hidden",
+    width: "47%", minHeight: 116, borderRadius: 14, overflow: "hidden",
     paddingBottom: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(120,120,110,0.12)"
   },
   noteColorStrip: { flexShrink: 0 },
+  gridNoteContent: { flex: 1, paddingHorizontal: 12, paddingTop: 12 },
+  gridNoteDate: { alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12 },
   noteRowContent: { flex: 1, minWidth: 0, paddingRight: 6 },
   noteTitle: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
   noteDate: { fontSize: 11, flexShrink: 0, alignSelf: "center" },
