@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
   menuLabel: { flex: 1, color: "#292A25", fontSize: 14, fontWeight: "500" },
   selectedMark: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C66E4F" },
   bottomDock: { position: "absolute", alignSelf: "center", width: 258, height: 70, borderRadius: 36, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, shadowColor: "#000", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 5 },
-  selectionBottomDock: { width: 344, height: 72 },
+  selectionBottomDock: { width: "94%", maxWidth: 360, height: 72 },
   selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 8 },
   selectionAction: { flex: 1, height: 58, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 18 },
   selectionActionLabel: { fontSize: 10, fontWeight: "600", letterSpacing: -0.1 },
