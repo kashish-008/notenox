@@ -41,7 +41,6 @@ export default function NotesScreen() {
   const [notes, setNotes] = useState([]);
   const [viewMode, setViewMode] = useState("list");
   const [sortBy, setSortBy] = useState("recent");
-  const [preferencesLoaded, setPreferencesLoaded] = useState(false);
 
   const theme = systemScheme === "dark" ? APP_THEMES.dark : APP_THEMES.light;
   const title = activeTab === "notes" ? "Notes" : "Search";
@@ -69,7 +68,6 @@ export default function NotesScreen() {
       } catch {
         if (active) Alert.alert("Couldn't load notes", "Your local notes could not be loaded. Please try again.");
       } finally {
-        if (active) setPreferencesLoaded(true);
       }
     })();
     return () => { active = false; };
@@ -208,10 +206,6 @@ const styles = StyleSheet.create({
   noteRowContent: { flex: 1, minWidth: 0, paddingRight: 6 },
   noteTitle: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
   noteDate: { fontSize: 11, flexShrink: 0, alignSelf: "center" },
-  gridNote: {
-    width: "48%", minHeight: 116, borderRadius: 14, overflow: "hidden",
-    paddingBottom: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(120,120,110,0.12)"
-  },
   emptyState: { flex: 1, minHeight: 430, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   emptyIcon: { width: 66, height: 66, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", marginBottom: 24 },
   emptyGlyph: { fontSize: 29, fontWeight: "300" },
