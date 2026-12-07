@@ -36,6 +36,8 @@ test("reordering must contain every active item once", () => {
 test("sort SQL comes only from a fixed whitelist", () => {
   assert.match(getNoteSortClause("recent"), /updated_at DESC/);
   assert.match(getNoteSortClause("created"), /created_at DESC/);
+  assert.match(getNoteSortClause("oldestModified"), /updated_at ASC/);
+  assert.match(getNoteSortClause("oldestCreated"), /created_at ASC/);
   assert.match(getNoteSortClause("alphabetical"), /COLLATE NOCASE ASC/);
   assert.throws(() => getNoteSortClause("updated_at; DROP TABLE notes"));
 });
