@@ -6,8 +6,8 @@ export function normalizeOptionalTitle(title) {
 }
 
 export function validateTextBody(body) {
-  if (typeof body !== "string" || body.trim().length === 0) {
-    throw new Error("A text note must contain a body.");
+  if (typeof body !== "string") {
+    throw new TypeError("Note body must be a string.");
   }
   return body;
 }
