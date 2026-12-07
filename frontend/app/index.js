@@ -8,7 +8,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { createTextNote, listNotes } from "../src/features/notes/noteRepository.js";
 import { getAppSetting, setAppSetting } from "../src/features/settings/appSettingsRepository.js";
-import { getNoteColor, getRandomNoteColor, APP_THEMES } from "../src/theme/tokens.js";
+import { getNoteColors, getRandomNoteColor, APP_THEMES } from "../src/theme/tokens.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 
 const SORT_LABELS = {
@@ -122,16 +122,19 @@ export default function NotesScreen() {
                   accessibilityRole="button"
                   accessibilityLabel={note.title || "Untitled note"}
                   onPress={() => openNote(note.id)}
-                  style={({ pressed }) => [
-                    viewMode === "grid" ? styles.gridNote : styles.noteRow,
-                    { backgroundColor: viewMode === "grid" ? theme.surface : "transparent", opacity: pressed ? 0.72 : 1 }
-                  ]}
+                  style={({ pressed }) => {
+                    const colors = getNoteColors(note.color, theme.mode);
+                    return [
+                      viewMode === "grid" ? styles.gridNote : styles.noteRow,
+                      { backgroundColor: colors.surface, opacity: pressed ? 0.78 : 1 }
+                    ];
+                  }}
                 >
                   <View style={[styles.noteColorStrip, {
-                    backgroundColor: getNoteColor(note.color, theme.mode),
-                    width: viewMode === "grid" ? "100%" : 4,
-                    height: viewMode === "grid" ? 4 : 38,
-                    borderRadius: 4
+                    backgroundColor: getNoteColors(note.color, theme.mode).accent,
+                    width: viewMode === "grid" ? "100%" : 5,
+                    height: viewMode === "grid" ? 5 : "100%",
+                    borderRadius: viewMode === "grid" ? 0 : 5
                   }]} />
                   <View style={viewMode === "grid" ? styles.gridNoteContent : styles.noteRowContent}>
                     <Text numberOfLines={viewMode === "grid" ? 3 : 1} style={[styles.noteTitle, { color: theme.text }]}>
@@ -192,21 +195,21 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   noteList: { paddingTop: 4 },
   noteRow: {
-    minHeight: 66, paddingVertical: 13, paddingHorizontal: 4,
-    flexDirection: "row", alignItems: "center", gap: 13,
-    borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(120,120,110,0.18)"
+    minHeight: 72, marginBottom: 10, borderRadius: 14, overflow: "hidden",
+    flexDirection: "row", alignItems: "stretch",
+    borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
   noteGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 4 },
   gridNote: {
     width: "47%", minHeight: 116, borderRadius: 14, overflow: "hidden",
-    paddingBottom: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(120,120,110,0.12)"
+    paddingBottom: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
   noteColorStrip: { flexShrink: 0 },
   gridNoteContent: { flex: 1, paddingHorizontal: 12, paddingTop: 12 },
   gridNoteDate: { alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12 },
-  noteRowContent: { flex: 1, minWidth: 0, paddingRight: 6 },
+  noteRowContent: { flex: 1, minWidth: 0, paddingHorizontal: 13, paddingVertical: 14, justifyContent: "center" },
   noteTitle: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
-  noteDate: { fontSize: 11, flexShrink: 0, alignSelf: "center" },
+  noteDate: { fontSize: 12, flexShrink: 0, alignSelf: "center", paddingRight: 14 },
   emptyState: { flex: 1, minHeight: 430, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   emptyIcon: { width: 66, height: 66, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", marginBottom: 24 },
   emptyGlyph: { fontSize: 29, fontWeight: "300" },
