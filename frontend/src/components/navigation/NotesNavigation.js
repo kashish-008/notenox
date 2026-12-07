@@ -7,7 +7,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
 import { LiquidGlassView } from "@uginy/react-native-liquid-glass";
 import {
@@ -18,21 +18,21 @@ import {
   Plus,
   Search,
   Settings2,
-  Trash2
+  Trash2,
 } from "lucide-react-native";
 
 const MENU_ITEMS = [
   { id: "sort", label: "Sort notes", Icon: ArrowUpDown },
   { id: "select", label: "Select notes", Icon: ListChecks },
   { id: "trash", label: "Trash", Icon: Trash2 },
-  { id: "settings", label: "Settings", Icon: Settings2 }
+  { id: "settings", label: "Settings", Icon: Settings2 },
 ];
 
 const SPRING = {
   damping: 18,
   stiffness: 220,
   mass: 0.7,
-  useNativeDriver: true
+  useNativeDriver: true,
 };
 
 function useReducedMotion() {
@@ -47,7 +47,7 @@ function useReducedMotion() {
 
     const subscription = AccessibilityInfo.addEventListener(
       "reduceMotionChanged",
-      setReducedMotion
+      setReducedMotion,
     );
 
     return () => {
@@ -73,13 +73,9 @@ function GlassSurface({
   style,
   radius = 20,
   fallbackBackgroundColor,
-  material = "standard"
+  material = "standard",
 }) {
-  const surfaceStyle = [
-    styles.glassSurface,
-    { borderRadius: radius },
-    style
-  ];
+  const surfaceStyle = [styles.glassSurface, { borderRadius: radius }, style];
 
   if (supportsLiquidGlass()) {
     const isMenu = material === "menu";
@@ -116,9 +112,9 @@ function GlassSurface({
         {
           backgroundColor: fallbackBackgroundColor ?? theme.glassSurface,
           borderColor: theme.glassBorder,
-          borderWidth: StyleSheet.hairlineWidth
+          borderWidth: StyleSheet.hairlineWidth,
         },
-        styles.fallbackGlass
+        styles.fallbackGlass,
       ]}
     >
       {children}
@@ -141,8 +137,8 @@ function MenuItem({ item, index, theme, onPress }) {
           backgroundColor: pressed ? theme.controlPressed : "transparent",
           borderBottomWidth:
             index === MENU_ITEMS.length - 1 ? 0 : StyleSheet.hairlineWidth,
-          borderBottomColor: theme.hairline
-        }
+          borderBottomColor: theme.hairline,
+        },
       ]}
     >
       <Icon size={18} color={theme.icon} strokeWidth={1.8} />
@@ -165,7 +161,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
         toValue: 1,
         duration: reduceMotion ? 0 : 190,
         easing: Easing.out(Easing.cubic),
-        useNativeDriver: true
+        useNativeDriver: true,
       }).start();
       return;
     }
@@ -175,7 +171,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
         toValue: 0,
         duration: reduceMotion ? 0 : 135,
         easing: Easing.in(Easing.quad),
-        useNativeDriver: true
+        useNativeDriver: true,
       }).start(({ finished }) => {
         if (finished) setMenuMounted(false);
       });
@@ -203,16 +199,16 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
       {
         translateY: menuProgress.interpolate({
           inputRange: [0, 1],
-          outputRange: [-7, 0]
-        })
+          outputRange: [-7, 0],
+        }),
       },
       {
         scale: menuProgress.interpolate({
           inputRange: [0, 1],
-          outputRange: [0.96, 1]
-        })
-      }
-    ]
+          outputRange: [0.96, 1],
+        }),
+      },
+    ],
   };
 
   return (
@@ -240,15 +236,15 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
               if (reduceMotion) return;
               Animated.spring(menuButtonScale, {
                 toValue: 0.93,
-                ...SPRING
+                ...SPRING,
               }).start();
             }}
             onPressOut={() => {
               Animated.spring(menuButtonScale, {
                 toValue: 1,
-                ...SPRING
+                ...SPRING,
               }).start();
-            }
+            }}
           >
             <Animated.View
               style={[
@@ -258,8 +254,8 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
                     ? theme.controlPressed
                     : theme.controlBackground,
                   borderColor: theme.controlBorder,
-                  transform: [{ scale: menuButtonScale }]
-                }
+                  transform: [{ scale: menuButtonScale }],
+                },
               ]}
             >
               <MoreHorizontal size={22} color={theme.icon} strokeWidth={2} />
@@ -269,10 +265,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
 
         <View
           pointerEvents="none"
-          style={[
-            styles.headerBottomLine,
-            { backgroundColor: theme.hairline }
-          ]}
+          style={[styles.headerBottomLine, { backgroundColor: theme.hairline }]}
         />
       </View>
 
@@ -294,7 +287,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
             style={[
               styles.menuPosition,
               { top: topInset + 68 },
-              menuAnimatedStyle
+              menuAnimatedStyle,
             ]}
             pointerEvents={menuVisible ? "auto" : "none"}
           >
@@ -322,14 +315,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
   );
 }
 
-function NavigationTab({
-  label,
-  Icon,
-  active,
-  onPress,
-  theme,
-  reduceMotion
-}) {
+function NavigationTab({ label, Icon, active, onPress, theme, reduceMotion }) {
   const selectionProgress = useRef(new Animated.Value(active ? 1 : 0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
@@ -344,14 +330,14 @@ function NavigationTab({
       damping: 20,
       stiffness: 210,
       mass: 0.75,
-      useNativeDriver: true
+      useNativeDriver: true,
     }).start();
   }, [active, reduceMotion, selectionProgress]);
 
   const animatePress = (pressed) => {
     Animated.spring(pressScale, {
       toValue: pressed && !reduceMotion ? 0.96 : 1,
-      ...SPRING
+      ...SPRING,
     }).start();
   };
 
@@ -376,18 +362,15 @@ function NavigationTab({
               {
                 scale: selectionProgress.interpolate({
                   inputRange: [0, 1],
-                  outputRange: [0.88, 1]
-                })
-              }
-            ]
-          }
+                  outputRange: [0.88, 1],
+                }),
+              },
+            ],
+          },
         ]}
       />
       <Animated.View
-        style={[
-          styles.tabContent,
-          { transform: [{ scale: pressScale }] }
-        ]}
+        style={[styles.tabContent, { transform: [{ scale: pressScale }] }]}
       >
         <Icon
           size={19}
@@ -397,7 +380,7 @@ function NavigationTab({
         <Text
           style={[
             styles.tabLabel,
-            { color: active ? theme.activeIcon : theme.mutedIcon }
+            { color: active ? theme.activeIcon : theme.mutedIcon },
           ]}
         >
           {label}
@@ -412,7 +395,7 @@ export function GlassBottomBar({
   onTabChange,
   onCreateNote,
   bottomInset,
-  theme
+  theme,
 }) {
   const createScale = useRef(new Animated.Value(1)).current;
   const reduceMotion = useReducedMotion();
@@ -420,16 +403,13 @@ export function GlassBottomBar({
   const animateCreatePress = (pressed) => {
     Animated.spring(createScale, {
       toValue: pressed && !reduceMotion ? 0.92 : 1,
-      ...SPRING
+      ...SPRING,
     }).start();
   };
 
   return (
     <View
-      style={[
-        styles.bottomDock,
-        { bottom: Math.max(bottomInset, 10) + 10 }
-      ]}
+      style={[styles.bottomDock, { bottom: Math.max(bottomInset, 10) + 10 }]}
     >
       <GlassSurface
         theme={theme}
@@ -461,8 +441,8 @@ export function GlassBottomBar({
               styles.createButton,
               {
                 backgroundColor: theme.createButton,
-                transform: [{ scale: createScale }]
-              }
+                transform: [{ scale: createScale }],
+              },
             ]}
           >
             <Plus size={23} color={theme.createButtonIcon} strokeWidth={2} />
@@ -486,14 +466,14 @@ const styles = StyleSheet.create({
   glassSurface: {
     overflow: "hidden",
     borderWidth: StyleSheet.hairlineWidth,
-    borderColor: "transparent"
+    borderColor: "transparent",
   },
   fallbackGlass: {
     shadowColor: "#000000",
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.07,
     shadowRadius: 10,
-    elevation: 3
+    elevation: 3,
   },
   fallbackTopReflection: {
     position: "absolute",
@@ -502,7 +482,7 @@ const styles = StyleSheet.create({
     right: 18,
     height: 1.5,
     borderRadius: 2,
-    backgroundColor: "rgba(255,255,255,0.48)"
+    backgroundColor: "rgba(255,255,255,0.48)",
   },
   fallbackLowerReflection: {
     position: "absolute",
@@ -511,7 +491,7 @@ const styles = StyleSheet.create({
     width: 1,
     height: "42%",
     borderRadius: 1,
-    backgroundColor: "rgba(255,255,255,0.14)"
+    backgroundColor: "rgba(255,255,255,0.14)",
   },
   header: {
     position: "absolute",
@@ -519,7 +499,7 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     zIndex: 20,
-    overflow: "hidden"
+    overflow: "hidden",
   },
   headerContent: {
     flex: 1,
@@ -527,12 +507,12 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between"
+    justifyContent: "space-between",
   },
   headerTitle: {
     fontSize: 22,
     fontWeight: "600",
-    letterSpacing: -0.45
+    letterSpacing: -0.45,
   },
   menuButton: {
     width: 40,
@@ -540,32 +520,32 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     borderWidth: StyleSheet.hairlineWidth,
     alignItems: "center",
-    justifyContent: "center"
+    justifyContent: "center",
   },
   headerBottomLine: {
     height: StyleSheet.hairlineWidth,
-    width: "100%"
+    width: "100%",
   },
   menuPosition: {
     position: "absolute",
     right: 18,
-    width: 218
+    width: 218,
   },
   menu: {
     width: "100%",
     paddingVertical: 5,
-    overflow: "hidden"
+    overflow: "hidden",
   },
   menuItem: {
     minHeight: 47,
     paddingHorizontal: 16,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12
+    gap: 12,
   },
   menuLabel: {
     fontSize: 14,
-    fontWeight: "500"
+    fontWeight: "500",
   },
   bottomDock: {
     position: "absolute",
@@ -573,7 +553,7 @@ const styles = StyleSheet.create({
     width: 258,
     height: 70,
     borderRadius: 36,
-    overflow: "hidden"
+    overflow: "hidden",
   },
   bottomContent: {
     flex: 1,
@@ -581,34 +561,34 @@ const styles = StyleSheet.create({
     paddingVertical: 7,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between"
+    justifyContent: "space-between",
   },
   tabPressable: {
     width: 83,
     height: 54,
     borderRadius: 28,
     alignItems: "center",
-    justifyContent: "center"
+    justifyContent: "center",
   },
   tabSelection: {
     ...StyleSheet.absoluteFillObject,
-    borderRadius: 28
+    borderRadius: 28,
   },
   tabContent: {
     alignItems: "center",
     justifyContent: "center",
-    gap: 3
+    gap: 3,
   },
   tabLabel: {
     fontSize: 10,
     fontWeight: "600",
-    letterSpacing: 0.1
+    letterSpacing: 0.1,
   },
   createButtonPressable: {
     width: 46,
     height: 46,
     alignItems: "center",
-    justifyContent: "center"
+    justifyContent: "center",
   },
   createButton: {
     width: 46,
@@ -620,6 +600,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 4,
-    elevation: 2
-  }
+    elevation: 2,
+  },
 });
