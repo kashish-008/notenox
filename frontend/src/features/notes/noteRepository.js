@@ -1,5 +1,6 @@
 import * as Crypto from "expo-crypto";
 import { withDatabase, withDatabaseTransaction } from "../../database/database.js";
+import { getRandomNoteColor } from "../../theme/tokens.js";
 import {
   getNoteSortClause,
   normalizeOptionalTitle,
@@ -144,7 +145,7 @@ async function getNoteWithChecklist(database, noteId, accountId) {
 export async function createTextNote({
   title = null,
   body = "",
-  color = "default",
+  color = getRandomNoteColor(),
   accountId = null
 } = {}) {
   const noteId = id();
@@ -172,7 +173,7 @@ export async function createTextNote({
 
 export async function createChecklistNote({
   title = null,
-  color = "default",
+  color = getRandomNoteColor(),
   accountId = null
 } = {}) {
   const noteId = id();
