@@ -160,9 +160,7 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
 
   useEffect(() => {
     if (menuVisible) {
-      setMenuMounted(true);
       menuProgress.setValue(0);
-
       Animated.timing(menuProgress, {
         toValue: 1,
         duration: reduceMotion ? 0 : 190,
@@ -184,7 +182,15 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
     }
   }, [menuVisible, menuMounted, menuProgress, reduceMotion]);
 
-  const toggleMenu = () => setMenuVisible((visible) => !visible);
+  const toggleMenu = () => {
+    if (menuVisible) {
+      setMenuVisible(false);
+      return;
+    }
+
+    setMenuMounted(true);
+    setMenuVisible(true);
+  };
 
   const handleMenuAction = (action) => {
     setMenuVisible(false);
@@ -315,11 +321,23 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
   );
 }
 
-function NavigationTab({ id, label, Icon, active, onPress, theme }) {
+function NavigationTab({
+  label,
+  Icon,
+  active,
+  onPress,
+  theme,
+  reduceMotion
+}) {
   const selectionProgress = useRef(new Animated.Value(active ? 1 : 0)).current;
   const pressScale = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
+    if (reduceMotion) {
+      selectionProgress.setValue(active ? 1 : 0);
+      return;
+    }
+
     Animated.spring(selectionProgress, {
       toValue: active ? 1 : 0,
       damping: 20,
@@ -327,7 +345,14 @@ function NavigationTab({ id, label, Icon, active, onPress, theme }) {
       mass: 0.75,
       useNativeDriver: true
     }).start();
-  }, [active, selectionProgress]);
+  }, [active, reduceMotion, selectionProgress]);
+
+  const animatePress = (pressed) => {
+    Animated.spring(pressScale, {
+      toValue: pressed && !reduceMotion ? 0.96 : 1,
+      ...SPRING
+    }).start();
+  };
 
   return (
     <Pressable
@@ -335,18 +360,8 @@ function NavigationTab({ id, label, Icon, active, onPress, theme }) {
       accessibilityLabel={label}
       accessibilityState={{ selected: active }}
       onPress={onPress}
-      onPressIn={() =>
-        Animated.spring(pressScale, {
-          toValue: 0.96,
-          ...SPRING
-        }).start()
-      }
-      onPressOut={() =>
-        Animated.spring(pressScale, {
-          toValue: 1,
-          ...SPRING
-        }).start()
-      }
+      onPressIn={() => animatePress(true)}
+      onPressOut={() => animatePress(false)}
       style={styles.tabPressable}
     >
       <Animated.View
@@ -399,10 +414,11 @@ export function GlassBottomBar({
   theme
 }) {
   const createScale = useRef(new Animated.Value(1)).current;
+  const reduceMotion = useReducedMotion();
 
   const animateCreatePress = (pressed) => {
     Animated.spring(createScale, {
-      toValue: pressed ? 0.92 : 1,
+      toValue: pressed && !reduceMotion ? 0.92 : 1,
       ...SPRING
     }).start();
   };
@@ -423,12 +439,12 @@ export function GlassBottomBar({
 
       <View style={styles.bottomContent}>
         <NavigationTab
-          id="notes"
           label="Notes"
           Icon={NotebookText}
           active={activeTab === "notes"}
           onPress={() => onTabChange("notes")}
           theme={theme}
+          reduceMotion={reduceMotion}
         />
 
         <Pressable
@@ -453,12 +469,12 @@ export function GlassBottomBar({
         </Pressable>
 
         <NavigationTab
-          id="search"
           label="Search"
           Icon={Search}
           active={activeTab === "search"}
           onPress={() => onTabChange("search")}
           theme={theme}
+          reduceMotion={reduceMotion}
         />
       </View>
     </View>
