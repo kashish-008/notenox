@@ -48,7 +48,7 @@ export function NotesHeader({ topInset, theme, onMenuAction, viewMode, sortBy })
 
   return (
     <>
-      <View style={[styles.header, { height: topInset + 62, paddingTop: topInset, backgroundColor: theme.header }]}>
+      <View style={[styles.header, { height: topInset + 62, backgroundColor: theme.header }]}>
         <View style={styles.headerContent}>
           <Text style={styles.brand}><Text style={{ color: theme.accent }}>Note</Text><Text style={{ color: "#171815" }}>nox</Text></Text>
           <Pressable
@@ -132,8 +132,8 @@ export function GlassBottomBar({ activeTab, onTabChange, onCreateNote, bottomIns
 
 const styles = StyleSheet.create({
   header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, justifyContent: "flex-end" },
-  headerContent: { height: 62, paddingHorizontal: 22, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  brand: { fontSize: 23, fontWeight: "750", letterSpacing: -0.8 },
+  headerContent: { flex: 1, paddingTop: 0, paddingHorizontal: 22, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  brand: { fontSize: 23, fontWeight: "700", letterSpacing: -0.8 },
   menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
   headerShade: { height: 1, backgroundColor: "rgba(30,31,26,0.08)" },
   menu: { position: "absolute", right: 18, minWidth: 208, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
