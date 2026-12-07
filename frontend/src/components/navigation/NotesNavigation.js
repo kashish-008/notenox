@@ -249,7 +249,7 @@ export function NotesHeader({
                 toValue: 1,
                 ...SPRING
               }).start();
-            }
+            }}
           >
             <Animated.View
               style={[
