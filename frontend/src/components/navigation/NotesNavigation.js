@@ -236,17 +236,18 @@ export function NotesHeader({ title, topInset, theme, onMenuAction }) {
             accessibilityState={{ expanded: menuVisible }}
             hitSlop={8}
             onPress={toggleMenu}
-            onPressIn={() =>
+            onPressIn={() => {
+              if (reduceMotion) return;
               Animated.spring(menuButtonScale, {
                 toValue: 0.93,
                 ...SPRING
-              }).start()
-            }
-            onPressOut={() =>
+              }).start();
+            }}
+            onPressOut={() => {
               Animated.spring(menuButtonScale, {
                 toValue: 1,
                 ...SPRING
-              }).start()
+              }).start();
             }
           >
             <Animated.View
