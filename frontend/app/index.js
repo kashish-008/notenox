@@ -1,14 +1,14 @@
 import { useCallback, useState } from "react";
 import {
-  Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text,
+  Alert, Modal, Pressable, ScrollView, StatusBar, StyleSheet, Text,
   TextInput, View, useColorScheme
 } from "react-native";
-import { Search as SearchIcon } from "lucide-react-native";
+import { Check, Search as SearchIcon } from "lucide-react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { createTextNote, listNotes } from "../src/features/notes/noteRepository.js";
+import { createTextNote, listNotes, updateNote } from "../src/features/notes/noteRepository.js";
 import { getAppSetting, setAppSetting } from "../src/features/settings/appSettingsRepository.js";
-import { getNoteColors, getRandomNoteColor, APP_THEMES } from "../src/theme/tokens.js";
+import { NOTE_COLORS, getNoteColors, getRandomNoteColor, APP_THEMES } from "../src/theme/tokens.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 
 const SORT_LABELS = {
@@ -41,9 +41,12 @@ export default function NotesScreen() {
   const [notes, setNotes] = useState([]);
   const [viewMode, setViewMode] = useState("list");
   const [sortBy, setSortBy] = useState("recent");
+  const [selectedNoteIds, setSelectedNoteIds] = useState([]);
+  const [colorPickerVisible, setColorPickerVisible] = useState(false);
 
   const theme = systemScheme === "dark" ? APP_THEMES.dark : APP_THEMES.light;
   const title = activeTab === "notes" ? "Notes" : "Search";
+  const selectionMode = selectedNoteIds.length > 0;
 
   const refreshNotes = useCallback(async (sort = sortBy) => {
     const items = await listNotes({ sortBy: sort });
@@ -71,6 +74,65 @@ export default function NotesScreen() {
     })();
     return () => { active = false; };
   }, []));
+
+  const toggleNoteSelection = useCallback(noteId => {
+    setSelectedNoteIds(current => current.includes(noteId)
+      ? current.filter(id => id !== noteId)
+      : [...current, noteId]);
+  }, []);
+
+  const clearSelection = useCallback(() => setSelectedNoteIds([]), []);
+
+  const toggleSelectAll = useCallback(() => {
+    if (notes.length > 0 && selectedNoteIds.length === notes.length) {
+      clearSelection();
+      return;
+    }
+    setSelectedNoteIds(notes.map(note => note.id));
+  }, [clearSelection, notes, selectedNoteIds.length]);
+
+  const handleSelectionMenuAction = useCallback(action => {
+    const labels = {
+      duplicate: "Duplicate note",
+      pin: "Pin",
+      send: "Send",
+      lock: "Lock"
+    };
+    Alert.alert(labels[action] || "Coming soon", "This action will be available in a future update.");
+  }, []);
+
+  const handleSelectionAction = useCallback(action => {
+    if (action === "color") {
+      setColorPickerVisible(true);
+      return;
+    }
+    if (action === "delete") {
+      Alert.alert(
+        "Delete selected notes?",
+        "Delete will be available in a future update. No notes will be changed right now.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Continue", style: "destructive", onPress: () => Alert.alert("Coming soon", "Note deletion from selection will be added in a future update.") }
+        ]
+      );
+      return;
+    }
+    const messages = {
+      archive: "Archiving notes will be available in a future update.",
+      reminder: "Reminders will be available in a future update."
+    };
+    Alert.alert("Coming soon", messages[action] || "This action will be available in a future update.");
+  }, []);
+
+  const applyNoteColor = useCallback(async colorId => {
+    try {
+      await Promise.all(selectedNoteIds.map(noteId => updateNote(noteId, { color: colorId })));
+      await refreshNotes();
+      setColorPickerVisible(false);
+    } catch {
+      Alert.alert("Couldn't update color", "The selected notes could not be recolored. Please try again.");
+    }
+  }, [refreshNotes, selectedNoteIds]);
 
   const handleMenuAction = useCallback(async (action, value) => {
     try {
@@ -121,12 +183,19 @@ export default function NotesScreen() {
                   key={note.id}
                   accessibilityRole="button"
                   accessibilityLabel={note.title || "Untitled note"}
-                  onPress={() => openNote(note.id)}
+                  accessibilityState={{ selected: selectedNoteIds.includes(note.id) }}
+                  delayLongPress={450}
+                  onLongPress={() => {
+                    if (!selectedNoteIds.includes(note.id)) setSelectedNoteIds(current => [...current, note.id]);
+                  }}
+                  onPress={() => selectionMode ? toggleNoteSelection(note.id) : openNote(note.id)}
                   style={({ pressed }) => {
                     const colors = getNoteColors(note.color, theme.mode);
                     return [
                       viewMode === "grid" ? styles.gridNote : styles.noteRow,
-                      { backgroundColor: colors.surface, opacity: pressed ? 0.78 : 1 }
+                      { backgroundColor: colors.surface, opacity: pressed ? 0.78 : 1,
+                        borderColor: selectedNoteIds.includes(note.id) ? theme.accent : "rgba(70,70,60,0.08)",
+                        borderWidth: selectedNoteIds.includes(note.id) ? 1.5 : StyleSheet.hairlineWidth }
                     ];
                   }}
                 >
@@ -141,9 +210,20 @@ export default function NotesScreen() {
                       {note.title || "Untitled note"}
                     </Text>
                   </View>
-                  <Text style={[styles.noteDate, viewMode === "grid" && styles.gridNoteDate, { color: theme.secondaryText }]}>
-                    {formatNoteDate(note.updatedAt)}
-                  </Text>
+                  {selectionMode ? (
+                    <View style={[
+                      styles.selectionCheckbox,
+                      viewMode === "grid" ? styles.gridSelectionCheckbox : styles.listSelectionCheckbox,
+                      { backgroundColor: selectedNoteIds.includes(note.id) ? theme.accent : "rgba(255,255,255,0.72)",
+                        borderColor: selectedNoteIds.includes(note.id) ? theme.accent : theme.secondaryText }
+                    ]}>
+                      {selectedNoteIds.includes(note.id) ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
+                    </View>
+                  ) : (
+                    <Text style={[styles.noteDate, viewMode === "grid" && styles.gridNoteDate, { color: theme.secondaryText }]}>
+                      {formatNoteDate(note.updatedAt)}
+                    </Text>
+                  )}
                 </Pressable>
               ))}
             </View>
@@ -184,8 +264,66 @@ export default function NotesScreen() {
         )}
       </ScrollView>
 
-      <NotesHeader topInset={insets.top} theme={theme} onMenuAction={handleMenuAction} viewMode={viewMode} sortBy={sortBy} />
-      <GlassBottomBar activeTab={activeTab} onTabChange={setActiveTab} onCreateNote={handleCreateNote} bottomInset={insets.bottom} theme={theme} />
+      <NotesHeader
+        topInset={insets.top}
+        theme={theme}
+        onMenuAction={handleMenuAction}
+        viewMode={viewMode}
+        sortBy={sortBy}
+        selectionMode={selectionMode}
+        selectedCount={selectedNoteIds.length}
+        totalCount={notes.length}
+        onExitSelection={clearSelection}
+        onToggleAll={toggleSelectAll}
+        onSelectionMenuAction={handleSelectionMenuAction}
+      />
+      <GlassBottomBar
+        activeTab={activeTab}
+        onTabChange={tab => { setActiveTab(tab); clearSelection(); }}
+        onCreateNote={handleCreateNote}
+        bottomInset={insets.bottom}
+        theme={theme}
+        selectionMode={selectionMode}
+        selectedCount={selectedNoteIds.length}
+        onSelectionAction={handleSelectionAction}
+      />
+      <Modal
+        visible={colorPickerVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setColorPickerVisible(false)}
+      >
+        <Pressable style={styles.colorModalBackdrop} onPress={() => setColorPickerVisible(false)}>
+          <Pressable style={[styles.colorModal, { backgroundColor: theme.surface, borderColor: theme.glassBorder }]} onPress={() => {}}>
+            <View style={styles.colorModalHeader}>
+              <View>
+                <Text style={[styles.colorModalTitle, { color: theme.text }]}>Note color</Text>
+                <Text style={[styles.colorModalDescription, { color: theme.secondaryText }]}>Apply to {selectedNoteIds.length} {selectedNoteIds.length === 1 ? "note" : "notes"}</Text>
+              </View>
+              <Pressable accessibilityRole="button" accessibilityLabel="Close color picker" onPress={() => setColorPickerVisible(false)} style={styles.colorModalClose}>
+                <Text style={[styles.colorModalCloseText, { color: theme.secondaryText }]}>×</Text>
+              </Pressable>
+            </View>
+            <View style={styles.colorOptions}>
+              {NOTE_COLORS.map(color => {
+                const colors = getNoteColors(color.id, theme.mode);
+                return (
+                  <Pressable
+                    key={color.id}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Apply ${color.id} note color`}
+                    onPress={() => applyNoteColor(color.id)}
+                    style={({ pressed }) => [styles.colorOption, { backgroundColor: colors.surface, borderColor: colors.accent, opacity: pressed ? 0.65 : 1 }]}
+                  >
+                    <View style={[styles.colorOptionSwatch, { backgroundColor: colors.accent }]} />
+                    <Text style={[styles.colorOptionLabel, { color: theme.text }]}>{color.id.charAt(0).toUpperCase() + color.id.slice(1)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -210,6 +348,20 @@ const styles = StyleSheet.create({
   noteRowContent: { flex: 1, minWidth: 0, paddingHorizontal: 13, paddingVertical: 14, justifyContent: "center" },
   noteTitle: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
   noteDate: { fontSize: 12, flexShrink: 0, alignSelf: "center", paddingRight: 14 },
+  selectionCheckbox: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  listSelectionCheckbox: { alignSelf: "center", marginHorizontal: 14 },
+  gridSelectionCheckbox: { position: "absolute", top: 12, right: 12 },
+  colorModalBackdrop: { flex: 1, backgroundColor: "rgba(15,16,13,0.34)", justifyContent: "flex-end", padding: 14 },
+  colorModal: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 20, paddingBottom: 24 },
+  colorModalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  colorModalTitle: { fontSize: 18, fontWeight: "700", letterSpacing: -0.3 },
+  colorModalDescription: { marginTop: 4, fontSize: 12 },
+  colorModalClose: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(120,120,110,0.10)" },
+  colorModalCloseText: { fontSize: 24, lineHeight: 27, fontWeight: "300" },
+  colorOptions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  colorOption: { width: "48%", minHeight: 54, borderRadius: 14, borderWidth: 1, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 10 },
+  colorOptionSwatch: { width: 16, height: 16, borderRadius: 8 },
+  colorOptionLabel: { fontSize: 13, fontWeight: "600" },
   emptyState: { flex: 1, minHeight: 430, alignItems: "center", justifyContent: "center", paddingHorizontal: 12 },
   emptyIcon: { width: 66, height: 66, borderRadius: 22, borderWidth: StyleSheet.hairlineWidth, alignItems: "center", justifyContent: "center", marginBottom: 24 },
   emptyGlyph: { fontSize: 29, fontWeight: "300" },
