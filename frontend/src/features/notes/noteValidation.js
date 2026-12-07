@@ -6,9 +6,7 @@ export function normalizeOptionalTitle(title) {
 }
 
 export function validateTextBody(body) {
-  if (typeof body !== "string") {
-    throw new TypeError("Note body must be a string.");
-  }
+  if (typeof body !== "string") throw new TypeError("Note body must be a string.");
   return body;
 }
 
@@ -30,9 +28,7 @@ export function validateChecklistOrder(currentIds, nextIds) {
     next.size !== nextIds.length ||
     current.size !== next.size ||
     [...current].some((id) => !next.has(id))
-  ) {
-    throw new Error("Reordered items must contain every active item exactly once.");
-  }
+  ) throw new Error("Reordered items must contain every active item exactly once.");
   return nextIds;
 }
 
@@ -40,6 +36,8 @@ export function getNoteSortClause(sortBy = "recent") {
   const clauses = {
     recent: "updated_at DESC, created_at DESC",
     created: "created_at DESC, updated_at DESC",
+    oldestModified: "updated_at ASC, created_at ASC",
+    oldestCreated: "created_at ASC, updated_at ASC",
     alphabetical: "COALESCE(title, '') COLLATE NOCASE ASC, updated_at DESC"
   };
   if (!Object.hasOwn(clauses, sortBy)) throw new Error("Unsupported note sorting option.");
