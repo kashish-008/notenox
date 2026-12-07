@@ -143,7 +143,7 @@ async function getNoteWithChecklist(database, noteId, accountId) {
 
 export async function createTextNote({
   title = null,
-  body,
+  body = "",
   color = "default",
   accountId = null
 } = {}) {
