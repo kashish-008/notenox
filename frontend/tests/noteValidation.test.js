@@ -15,10 +15,10 @@ test("optional title normalizes blanks and rejects non-strings", () => {
   assert.throws(() => normalizeOptionalTitle(42), TypeError);
 });
 
-test("text body is required and preserves line breaks", () => {
+test("text body accepts an empty draft and preserves line breaks", () => {
+  assert.equal(validateTextBody(""), "");
   assert.equal(validateTextBody("First\nSecond"), "First\nSecond");
-  assert.throws(() => validateTextBody("  "), /must contain a body/);
-  assert.throws(() => validateTextBody(null), /must contain a body/);
+  assert.throws(() => validateTextBody(null), TypeError);
 });
 
 test("checklist item content cannot be blank", () => {
