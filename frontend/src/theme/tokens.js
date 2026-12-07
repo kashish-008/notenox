@@ -4,7 +4,11 @@ export const NOTE_COLORS = [
   { id: "pink", light: { surface: "#FCE8EA", accent: "#E34C55" }, dark: { surface: "#482D34", accent: "#D96B75" } },
   { id: "peach", light: { surface: "#FFEBD9", accent: "#F09A25" }, dark: { surface: "#493729", accent: "#D99036" } },
   { id: "green", light: { surface: "#E5F1DF", accent: "#63965A" }, dark: { surface: "#2F4030", accent: "#82B878" } },
-  { id: "blue", light: { surface: "#E2F0F7", accent: "#388EB8" }, dark: { surface: "#293D49", accent: "#69AFCF" } }
+  { id: "blue", light: { surface: "#E2F0F7", accent: "#388EB8" }, dark: { surface: "#293D49", accent: "#69AFCF" } },
+  { id: "mint", light: { surface: "#DDF2E8", accent: "#55A77E" }, dark: { surface: "#294137", accent: "#78C49B" } },
+  { id: "aqua", light: { surface: "#DDF1F2", accent: "#479DA3" }, dark: { surface: "#294044", accent: "#70B9BE" } },
+  { id: "sand", light: { surface: "#F3E9D8", accent: "#B58B55" }, dark: { surface: "#453B2D", accent: "#D0A66D" } },
+  { id: "coral", light: { surface: "#F7E1D9", accent: "#D47D68" }, dark: { surface: "#49332F", accent: "#E29A84" } }
 ];
 
 export function getRandomNoteColor() {
