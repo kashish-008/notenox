@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 import {
   Alert,
+  Pressable,
   ScrollView,
   StatusBar,
   StyleSheet,
@@ -10,7 +11,9 @@ import {
   useColorScheme
 } from "react-native";
 import { Search as SearchIcon } from "lucide-react-native";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { createTextNote, listNotes } from "../src/features/notes/noteRepository.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 
 const THEMES = {
@@ -64,6 +67,12 @@ const THEMES = {
   }
 };
 
+function formatNoteDate(value) {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+}
+
 const MENU_MESSAGES = {
   sort: ["Sort notes", "Sorting options will be added in the next step."],
   select: ["Select notes", "Note selection will be added when we build note actions."],
@@ -73,9 +82,25 @@ const MENU_MESSAGES = {
 
 export default function NotesScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const systemScheme = useColorScheme();
   const [activeTab, setActiveTab] = useState("notes");
   const [searchQuery, setSearchQuery] = useState("");
+  const [notes, setNotes] = useState([]);
+
+  useFocusEffect(useCallback(() => {
+    let isActive = true;
+    listNotes()
+      .then((items) => {
+        if (isActive) setNotes(items);
+      })
+      .catch(() => {
+        if (isActive) Alert.alert("Couldn't load notes", "Your local notes could not be loaded. Please try again.");
+      });
+    return () => {
+      isActive = false;
+    };
+  }, []));
 
   const theme = systemScheme === "dark" ? THEMES.dark : THEMES.light;
   const title = activeTab === "notes" ? "Notes" : "Search";
@@ -85,9 +110,14 @@ export default function NotesScreen() {
     if (message) Alert.alert(message[0], message[1]);
   }, []);
 
-  const handleCreateNote = useCallback(() => {
-    Alert.alert("New note", "We'll build the note editor next. Your existing notes and local database are untouched.");
-  }, []);
+  const handleCreateNote = useCallback(async () => {
+    try {
+      const noteId = await createTextNote({ body: "" });
+      router.push({ pathname: "/note/[id]", params: { id: noteId } });
+    } catch {
+      Alert.alert("Couldn't create note", "The note could not be created on this device. Please try again.");
+    }
+  }, [router]);
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
@@ -108,22 +138,48 @@ export default function NotesScreen() {
         showsVerticalScrollIndicator={false}
       >
         {activeTab === "notes" ? (
-          <View style={styles.emptyState}>
-            <View
-              style={[
-                styles.emptyIcon,
-                { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
-              ]}
-            >
-              <Text style={[styles.emptyGlyph, { color: theme.secondaryText }]}>✳</Text>
+          notes.length ? (
+            <View style={styles.noteList}>
+              {notes.map((note) => (
+                <Pressable
+                  key={note.id}
+                  accessibilityRole="button"
+                  accessibilityLabel={note.title || "Untitled note"}
+                  onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })}
+                  style={({ pressed }) => [styles.noteRow, { opacity: pressed ? 0.62 : 1 }]}
+                >
+                  <View style={styles.noteRowContent}>
+                    <Text numberOfLines={1} style={[styles.noteTitle, { color: theme.text }]}>
+                      {note.title || "Untitled note"}
+                    </Text>
+                    <Text numberOfLines={2} style={[styles.notePreview, { color: theme.secondaryText }]}>
+                      {note.body || (note.type === "checklist" ? "Checklist" : "No additional text")}
+                    </Text>
+                  </View>
+                  <Text style={[styles.noteDate, { color: theme.secondaryText }]}>
+                    {formatNoteDate(note.updatedAt)}
+                  </Text>
+                </Pressable>
+              ))}
             </View>
-            <Text style={[styles.emptyTitle, { color: theme.text }]}>
-              A little room to think.
-            </Text>
-            <Text style={[styles.emptyDescription, { color: theme.secondaryText }]}>
-              Your notes will live here. Start with one thought, a list, or anything worth keeping.
-            </Text>
-          </View>
+          ) : (
+            <View style={styles.emptyState}>
+              <View
+                style={[
+                  styles.emptyIcon,
+                  { backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
+                ]}
+              >
+                <Text style={[styles.emptyGlyph, { color: theme.secondaryText }]}>✳</Text>
+              </View>
+              <Text style={[styles.emptyTitle, { color: theme.text }]}>
+                A little room to think.
+              </Text>
+              <Text style={[styles.emptyDescription, { color: theme.secondaryText }]}>
+                Your notes will live here. Start with one thought, a list, or anything worth keeping.
+              </Text>
+            </View>
+          )
         ) : (
           <View style={styles.searchContent}>
             <Text style={[styles.searchHeading, { color: theme.text }]}>
@@ -184,6 +240,36 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1
+  },
+  noteList: {
+    paddingTop: 4
+  },
+  noteRow: {
+    minHeight: 82,
+    paddingVertical: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "rgba(120,120,110,0.18)"
+  },
+  noteRowContent: {
+    flex: 1,
+    paddingRight: 16
+  },
+  noteTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    letterSpacing: -0.2
+  },
+  notePreview: {
+    marginTop: 5,
+    fontSize: 13,
+    lineHeight: 18
+  },
+  noteDate: {
+    fontSize: 11,
+    alignSelf: "flex-start",
+    paddingTop: 3
   },
   emptyState: {
     flex: 1,
