@@ -186,11 +186,15 @@ export function NotesHeader({
             style={StyleSheet.absoluteFill}
           />
 
-          <GlassSurface
-            theme={theme}
-            radius={17}
-            fallbackBackgroundColor={theme.menuGlassSurface}
-            style={[styles.menu, { top: topInset + 68 }]}
+          <View
+            style={[
+              styles.menu,
+              {
+                top: topInset + 68,
+                backgroundColor: theme.menuBackground,
+                borderColor: theme.menuBorder
+              }
+            ]}
           >
             {MENU_ITEMS.map(({ id, label, Icon }, index) => (
               <Pressable
@@ -214,7 +218,7 @@ export function NotesHeader({
                 </Text>
               </Pressable>
             ))}
-          </GlassSurface>
+          </View>
         </View>
       ) : null}
     </>
@@ -439,6 +443,8 @@ const styles = StyleSheet.create({
     right: 18,
     width: 206,
     paddingVertical: 5,
+    borderRadius: 17,
+    borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
     elevation: 12,
     shadowColor: "#000000",
@@ -447,11 +453,11 @@ const styles = StyleSheet.create({
     shadowRadius: 18
   },
   menuItem: {
-    minHeight: 47,
-    paddingHorizontal: 16,
+    minHeight: 45,
+    paddingHorizontal: 15,
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
+    gap: 12
   },
   menuLabel: {
     fontSize: 14,
