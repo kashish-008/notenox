@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import {
   AccessibilityInfo,
   Animated,
-  Easing,
   Platform,
   Pressable,
   StyleSheet,
@@ -124,29 +123,6 @@ function GlassSurface({
   );
 }
 
-function MenuItem({ item, index, theme, onPress }) {
-  const { Icon, label } = item;
-
-  return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.menuItem,
-        {
-          backgroundColor: pressed ? theme.controlPressed : "transparent",
-          borderBottomWidth:
-            index === MENU_ITEMS.length - 1 ? 0 : StyleSheet.hairlineWidth,
-          borderBottomColor: theme.hairline,
-        },
-      ]}
-    >
-      <Icon size={18} color={theme.icon} strokeWidth={1.8} />
-      <Text style={[styles.menuLabel, { color: theme.text }]}>{label}</Text>
-    </Pressable>
-  );
-}
-
 export function NotesHeader({
   title,
   topInset,
@@ -154,66 +130,9 @@ export function NotesHeader({
   onMenuAction
 }) {
   const [menuVisible, setMenuVisible] = useState(false);
-  const [menuMounted, setMenuMounted] = useState(false);
-  const menuProgress = useRef(new Animated.Value(0)).current;
-  const menuButtonScale = useRef(new Animated.Value(1)).current;
-  const reduceMotion = useReducedMotion();
-
-  useEffect(() => {
-    if (menuVisible) {
-      menuProgress.setValue(0);
-      Animated.timing(menuProgress, {
-        toValue: 1,
-        duration: reduceMotion ? 0 : 190,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true
-      }).start();
-      return;
-    }
-
-    if (menuMounted) {
-      Animated.timing(menuProgress, {
-        toValue: 0,
-        duration: reduceMotion ? 0 : 135,
-        easing: Easing.in(Easing.quad),
-        useNativeDriver: true
-      }).start(({ finished }) => {
-        if (finished) setMenuMounted(false);
-      });
-    }
-  }, [menuVisible, menuMounted, menuProgress, reduceMotion]);
-
-  const toggleMenu = () => {
-    if (menuVisible) {
-      setMenuVisible(false);
-      return;
-    }
-
-    setMenuMounted(true);
-    setMenuVisible(true);
-  };
-
   const handleMenuAction = (action) => {
     setMenuVisible(false);
     onMenuAction(action);
-  };
-
-  const menuAnimatedStyle = {
-    opacity: menuProgress,
-    transform: [
-      {
-        translateY: menuProgress.interpolate({
-          inputRange: [0, 1],
-          outputRange: [-7, 0]
-        })
-      },
-      {
-        scale: menuProgress.interpolate({
-          inputRange: [0, 1],
-          outputRange: [0.96, 1]
-        })
-      }
-    ]
   };
 
   return (
@@ -236,35 +155,19 @@ export function NotesHeader({
             accessibilityLabel="Open menu"
             accessibilityState={{ expanded: menuVisible }}
             hitSlop={8}
-            onPress={toggleMenu}
-            onPressIn={() => {
-              if (reduceMotion) return;
-              Animated.spring(menuButtonScale, {
-                toValue: 0.93,
-                ...SPRING
-              }).start();
-            }}
-            onPressOut={() => {
-              Animated.spring(menuButtonScale, {
-                toValue: 1,
-                ...SPRING
-              }).start();
-            }}
+            onPress={() => setMenuVisible((visible) => !visible)}
+            style={({ pressed }) => [
+              styles.menuButton,
+              {
+                backgroundColor: menuVisible
+                  ? theme.controlPressed
+                  : theme.controlBackground,
+                borderColor: theme.controlBorder,
+                opacity: pressed ? 0.76 : 1
+              }
+            ]}
           >
-            <Animated.View
-              style={[
-                styles.menuButton,
-                {
-                  backgroundColor: menuVisible
-                    ? theme.controlPressed
-                    : theme.controlBackground,
-                  borderColor: theme.controlBorder,
-                  transform: [{ scale: menuButtonScale }]
-                }
-              ]}
-            >
-              <MoreHorizontal size={22} color={theme.icon} strokeWidth={2} />
-            </Animated.View>
+            <MoreHorizontal size={22} color={theme.icon} strokeWidth={2} />
           </Pressable>
         </View>
 
@@ -276,44 +179,42 @@ export function NotesHeader({
 
       {menuVisible ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <Animated.View
-            pointerEvents={menuVisible ? "auto" : "none"}
-            style={[StyleSheet.absoluteFill, { opacity: menuProgress }]}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Close menu"
-              onPress={() => setMenuVisible(false)}
-              style={StyleSheet.absoluteFill}
-            />
-          </Animated.View>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Close menu"
+            onPress={() => setMenuVisible(false)}
+            style={StyleSheet.absoluteFill}
+          />
 
-          <Animated.View
-            style={[
-              styles.menuPosition,
-              { top: topInset + 68 },
-              menuAnimatedStyle
-            ]}
-            pointerEvents={menuVisible ? "auto" : "none"}
+          <GlassSurface
+            theme={theme}
+            radius={17}
+            fallbackBackgroundColor={theme.menuGlassSurface}
+            style={[styles.menu, { top: topInset + 68 }]}
           >
-            <GlassSurface
-              theme={theme}
-              radius={19}
-              material="menu"
-              fallbackBackgroundColor={theme.menuGlassSurface}
-              style={styles.menu}
-            >
-              {MENU_ITEMS.map((item, index) => (
-                <MenuItem
-                  key={item.id}
-                  item={item}
-                  index={index}
-                  theme={theme}
-                  onPress={() => handleMenuAction(item.id)}
-                />
-              ))}
-            </GlassSurface>
-          </Animated.View>
+            {MENU_ITEMS.map(({ id, label, Icon }, index) => (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                onPress={() => handleMenuAction(id)}
+                style={({ pressed }) => [
+                  styles.menuItem,
+                  {
+                    backgroundColor: pressed
+                      ? theme.controlPressed
+                      : "transparent",
+                    borderBottomWidth: index === MENU_ITEMS.length - 1 ? 0 : StyleSheet.hairlineWidth,
+                    borderBottomColor: theme.hairline
+                  }
+                ]}
+              >
+                <Icon size={17} color={theme.icon} strokeWidth={1.8} />
+                <Text style={[styles.menuLabel, { color: theme.text }]}>
+                  {label}
+                </Text>
+              </Pressable>
+            ))}
+          </GlassSurface>
         </View>
       ) : null}
     </>
@@ -533,17 +434,17 @@ const styles = StyleSheet.create({
     height: StyleSheet.hairlineWidth,
     width: "100%",
   },
-  menuPosition: {
-    position: "absolute",
-    right: 18,
-    width: 218,
-  },
   menu: {
     position: "absolute",
     right: 18,
     width: 206,
     paddingVertical: 5,
-    overflow: "hidden"
+    overflow: "hidden",
+    elevation: 12,
+    shadowColor: "#000000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.13,
+    shadowRadius: 18
   },
   menuItem: {
     minHeight: 47,
