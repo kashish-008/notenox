@@ -173,7 +173,7 @@ export default function NotesScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: insets.top + 82, paddingBottom: Math.max(insets.bottom, 12) + 112, paddingHorizontal: 20 }
+          { paddingTop: insets.top + 72, paddingBottom: Math.max(insets.bottom, 12) + 112, paddingHorizontal: 10 }
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
