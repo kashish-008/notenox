@@ -37,27 +37,19 @@ export function NotesHeader({
   const [submenu, setSubmenu] = useState(null);
   const close = () => { setMenuVisible(false); setSubmenu(null); };
   const choose = (action, value) => { close(); onMenuAction(action, value); };
-  const selectionMenuDisabled = selectionMode && selectedCount > 2;
-  const rows = selectionMode
-    ? [
-        { id: "duplicate", label: "Duplicate note", Icon: Copy, action: () => { close(); onSelectionMenuAction("duplicate"); } },
-        { id: "pin", label: "Pin", Icon: Pin, action: () => { close(); onSelectionMenuAction("pin"); } },
-        { id: "send", label: "Send", Icon: Send, action: () => { close(); onSelectionMenuAction("send"); } },
-        { id: "lock", label: "Lock", Icon: Lock, action: () => { close(); onSelectionMenuAction("lock"); } }
-      ]
-    : submenu === "sort"
-      ? SORTS.map(item => ({ ...item, selected: item.id === sortBy, action: () => choose("sort", item.id) }))
-      : submenu === "view"
-        ? [
-            { id: "list", label: "List", Icon: List, selected: viewMode === "list", action: () => choose("view", "list") },
-            { id: "grid", label: "Grid", Icon: Grid2X2, selected: viewMode === "grid", action: () => choose("view", "grid") }
-          ]
-        : [
-            { id: "view", label: "View", Icon: Grid2X2, action: () => setSubmenu("view") },
-            { id: "sort", label: "Sort", Icon: ArrowUpDown, action: () => setSubmenu("sort") },
-            { id: "sync", label: "Sync", Icon: Cloud, action: () => choose("sync") },
-            { id: "settings", label: "Settings", Icon: Settings2, action: () => choose("settings") }
-          ];
+  const rows = submenu === "sort"
+    ? SORTS.map(item => ({ ...item, selected: item.id === sortBy, action: () => choose("sort", item.id) }))
+    : submenu === "view"
+      ? [
+          { id: "list", label: "List", Icon: List, selected: viewMode === "list", action: () => choose("view", "list") },
+          { id: "grid", label: "Grid", Icon: Grid2X2, selected: viewMode === "grid", action: () => choose("view", "grid") }
+        ]
+      : [
+          { id: "view", label: "View", Icon: Grid2X2, action: () => setSubmenu("view") },
+          { id: "sort", label: "Sort", Icon: ArrowUpDown, action: () => setSubmenu("sort") },
+          { id: "sync", label: "Sync", Icon: Cloud, action: () => choose("sync") },
+          { id: "settings", label: "Settings", Icon: Settings2, action: () => choose("settings") }
+        ];
 
   return (
     <>
@@ -77,21 +69,22 @@ export function NotesHeader({
           ) : (
             <Text style={styles.brand}><Text style={{ color: theme.accent }}>Note</Text><Text style={{ color: "#171815" }}>nox</Text></Text>
           )}
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={selectionMode ? "Selection actions" : "Open menu"}
-            accessibilityState={{ expanded: menuVisible, disabled: selectionMenuDisabled }}
-            disabled={selectionMenuDisabled}
-            hitSlop={12}
-            onPress={() => { setMenuVisible(value => !value); setSubmenu(null); }}
-            style={({ pressed }) => [styles.menuButton, { opacity: selectionMenuDisabled ? 0.3 : pressed ? 0.55 : 1 }]}
-          >
-            <MoreVertical size={22} color="#242520" strokeWidth={2} />
-          </Pressable>
+          {!selectionMode ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Open menu"
+              accessibilityState={{ expanded: menuVisible }}
+              hitSlop={12}
+              onPress={() => { setMenuVisible(value => !value); setSubmenu(null); }}
+              style={({ pressed }) => [styles.menuButton, { opacity: pressed ? 0.55 : 1 }]}
+            >
+              <MoreVertical size={22} color="#242520" strokeWidth={2} />
+            </Pressable>
+          ) : null}
         </View>
         <View style={styles.headerShade} />
       </View>
-      {menuVisible && !selectionMenuDisabled ? (
+      {menuVisible && !selectionMode ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Pressable accessibilityLabel="Close menu" onPress={close} style={StyleSheet.absoluteFill} />
           <View style={[styles.menu, { top: topInset + 68, backgroundColor: "#FFFDF9", borderColor: theme.menuBorder }]}>
@@ -140,41 +133,81 @@ export function GlassBottomBar({
   selectionMode = false, selectedCount = 0, onSelectionAction
 }) {
   const createScale = useRef(new Animated.Value(1)).current;
+  const [moreMenuVisible, setMoreMenuVisible] = useState(false);
   const reduceMotion = useReducedMotion();
   const animateCreate = pressed => Animated.spring(createScale, {
     toValue: pressed && !reduceMotion ? 0.92 : 1, ...SPRING
   }).start();
+
+  useEffect(() => {
+    if (!selectionMode) setMoreMenuVisible(false);
+  }, [selectionMode]);
 
   if (selectionMode) {
     const actions = [
       { id: "archive", label: "Archive", Icon: Archive },
       { id: "delete", label: "Delete", Icon: Trash2, destructive: true },
       { id: "color", label: "Color", Icon: Palette },
+      { id: "more", label: "More", Icon: MoreVertical, isMore: true },
       { id: "reminder", label: "Reminder", Icon: Bell, disabled: selectedCount > 2 }
     ];
+    const moreActions = [
+      { id: "duplicate", label: "Duplicate note", Icon: Copy },
+      { id: "pin", label: "Pin", Icon: Pin },
+      { id: "send", label: "Send", Icon: Send },
+      { id: "lock", label: "Lock", Icon: Lock }
+    ];
+    const dockBottom = Math.max(bottomInset, 10) + 10;
     return (
-      <View style={[
-        styles.bottomDock,
-        styles.selectionBottomDock,
-        { bottom: Math.max(bottomInset, 10) + 10, backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
-      ]}>
-        <View style={styles.selectionBottomContent}>
-          {actions.map(({ id, label, Icon, destructive, disabled }) => (
-            <Pressable
-              key={id}
-              accessibilityRole="button"
-              accessibilityLabel={label}
-              accessibilityState={{ disabled: Boolean(disabled) }}
-              disabled={disabled}
-              onPress={() => onSelectionAction(id)}
-              style={({ pressed }) => [styles.selectionAction, { opacity: disabled ? 0.32 : pressed ? 0.58 : 1 }]}
-            >
-              <Icon size={19} color={destructive ? "#C35D51" : theme.icon} strokeWidth={1.9} />
-              <Text style={[styles.selectionActionLabel, { color: destructive ? "#C35D51" : theme.text }]}>{label}</Text>
-            </Pressable>
-          ))}
+      <>
+        <View style={[
+          styles.bottomDock,
+          styles.selectionBottomDock,
+          { bottom: dockBottom, backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
+        ]}>
+          <View style={styles.selectionBottomContent}>
+            {actions.map(({ id, label, Icon, destructive, disabled, isMore }) => (
+              <Pressable
+                key={id}
+                accessibilityRole="button"
+                accessibilityLabel={isMore ? "More selection actions" : label}
+                accessibilityState={{ disabled: Boolean(disabled), expanded: isMore ? moreMenuVisible : undefined }}
+                disabled={disabled}
+                onPress={() => isMore ? setMoreMenuVisible(value => !value) : onSelectionAction(id)}
+                style={({ pressed }) => [styles.selectionAction, { opacity: disabled ? 0.32 : pressed ? 0.58 : 1 }]}
+              >
+                <Icon size={19} color={destructive ? "#C35D51" : theme.icon} strokeWidth={1.9} />
+                <Text style={[styles.selectionActionLabel, { color: destructive ? "#C35D51" : theme.text }]}>{label}</Text>
+              </Pressable>
+            ))}
+          </View>
         </View>
-      </View>
+        {moreMenuVisible ? (
+          <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
+            <Pressable accessibilityLabel="Close more actions" onPress={() => setMoreMenuVisible(false)} style={StyleSheet.absoluteFill} />
+            <View style={[
+              styles.selectionMoreMenu,
+              { bottom: dockBottom + 82, backgroundColor: "#FFFDF9", borderColor: theme.menuBorder }
+            ]}>
+              {moreActions.map(({ id, label, Icon }) => (
+                <Pressable
+                  key={id}
+                  accessibilityRole="button"
+                  onPress={() => {
+                    setMoreMenuVisible(false);
+                    onSelectionAction("more");
+                    onSelectionAction(id);
+                  }}
+                  style={({ pressed }) => [styles.menuItem, { backgroundColor: pressed ? "rgba(35,36,30,0.07)" : "transparent" }]}
+                >
+                  <Icon size={17} color="#292A25" strokeWidth={1.8} />
+                  <Text style={styles.menuLabel}>{label}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        ) : null}
+      </>
     );
   }
 
@@ -212,8 +245,9 @@ const styles = StyleSheet.create({
   selectedMark: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C66E4F" },
   bottomDock: { position: "absolute", alignSelf: "center", width: 258, height: 70, borderRadius: 36, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, shadowColor: "#000", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 5 },
   selectionBottomDock: { width: "94%", maxWidth: 360, height: 72 },
-  selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 8 },
-  selectionAction: { flex: 1, height: 58, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 18 },
+  selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 5 },
+  selectionAction: { flex: 1, minWidth: 0, height: 58, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 18 },
+  selectionMoreMenu: { position: "absolute", right: 18, minWidth: 190, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
   selectionActionLabel: { fontSize: 10, fontWeight: "600", letterSpacing: -0.1 },
   bottomContent: { flex: 1, paddingHorizontal: 8, paddingVertical: 7, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   tabPressable: { width: 83, height: 54, borderRadius: 28, alignItems: "center", justifyContent: "center" },
