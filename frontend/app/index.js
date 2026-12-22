@@ -173,7 +173,7 @@ export default function NotesScreen() {
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: insets.top + 72, paddingBottom: Math.max(insets.bottom, 12) + 112, paddingHorizontal: 10 }
+          { paddingTop: insets.top + 72, paddingBottom: Math.max(insets.bottom, 12) + 112, paddingHorizontal: 8 }
         ]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   noteList: { paddingTop: 4, marginHorizontal: -4 },
   noteRow: {
-    minHeight: 72, marginBottom: 6, borderRadius: 14, overflow: "hidden",
+    minHeight: 72, marginBottom: 4, borderRadius: 14, overflow: "hidden",
     flexDirection: "row", alignItems: "stretch",
     borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
