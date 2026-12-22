@@ -19,7 +19,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
   ArrowLeft, Check, Ellipsis, Palette, Pencil, Search, Share2,
-  Bell, Lock, Archive, Trash2, ListChecks
+  Bell, Lock, Archive, Trash2
 } from "lucide-react-native";
 import { getNoteById, updateNote, deleteNote } from "../../src/features/notes/noteRepository.js";
 import {
