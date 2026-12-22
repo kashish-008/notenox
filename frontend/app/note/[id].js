@@ -113,7 +113,7 @@ export default function NoteEditorScreen() {
   }, [noteId, router]);
 
   const persistDraft = useCallback((draft) => {
-    if (!loadedRef.current || !note) return Promise.resolve();
+    if (!loadedRef.current) return Promise.resolve();
     if (draft.title === lastSavedRef.current.title && draft.body === lastSavedRef.current.body) {
       return saveQueueRef.current;
     }
@@ -129,7 +129,7 @@ export default function NoteEditorScreen() {
     saveQueueRef.current = write;
     write.catch(() => { if (mountedRef.current) setSaveStatus("Couldn't save"); });
     return write;
-  }, [isChecklist, note, noteId]);
+  }, [isChecklist, noteId]);
 
   useEffect(() => {
     mountedRef.current = true;
