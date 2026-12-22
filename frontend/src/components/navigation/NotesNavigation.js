@@ -87,7 +87,7 @@ export function NotesHeader({
       {menuVisible && !selectionMode ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
           <Pressable accessibilityLabel="Close menu" onPress={close} style={StyleSheet.absoluteFill} />
-          <View style={[styles.menu, { top: topInset + 68, backgroundColor: "#FFFDF9", borderColor: theme.menuBorder }]}>
+          <View style={[styles.menu, { top: topInset + 68, width: submenu === "sort" ? 190 : submenu === "view" ? 136 : 156, backgroundColor: "#FFFDF9", borderColor: theme.menuBorder }]}>
             {submenu && !selectionMode ? (
               <Pressable onPress={() => setSubmenu(null)} style={styles.menuBack}>
                 <Text style={styles.menuBackText}>‹  {submenu === "sort" ? "Sort" : "View"}</Text>
@@ -237,7 +237,7 @@ const styles = StyleSheet.create({
   brand: { fontSize: 28, fontWeight: "700", letterSpacing: -0.9 },
   menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
   headerShade: { height: 1, backgroundColor: "rgba(30,31,26,0.08)" },
-  menu: { position: "absolute", right: 18, minWidth: 208, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
+  menu: { position: "absolute", right: 18, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
   menuBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(35,36,30,0.10)" },
   menuBackText: { color: "#77786F", fontSize: 12, fontWeight: "600" },
   menuItem: { minHeight: 44, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 12 },
