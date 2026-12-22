@@ -117,9 +117,13 @@ export default function NoteEditorScreen() {
     loadNote();
     return () => {
       mountedRef.current = false;
-      if (timerRef.current) clearTimeout(timerRef.current);
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        if (loadedRef.current) persistDraft(latestDraftRef.current).catch(() => undefined);
+      }
     };
-  }, [loadNote]);
+  }, [loadNote, persistDraft]);
 
   const persistDraft = useCallback((draft) => {
     if (!loadedRef.current || !note) return Promise.resolve();
@@ -293,7 +297,7 @@ export default function NoteEditorScreen() {
       <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={noteSurface} />
       <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : "height"}>
         <View style={[styles.toolbar, { paddingTop: insets.top + 5, backgroundColor: theme.toolbar }]}>
-          <Pressable accessibilityRole="button" accessibilityLabel={editing ? "Save and return to view" : "Back to notes"} onPress={handleBack} style={styles.toolbarButton}>
+          <Pressable accessibilityRole="button" accessibilityLabel={editing ? "Save and return to view" : "Back to notes"} onPress={editing ? saveAndReturnToView : handleBack} style={styles.toolbarButton}>
             {editing ? <Check size={23} color={theme.text} strokeWidth={2.1} /> : <ArrowLeft size={22} color={theme.text} strokeWidth={1.9} />}
           </Pressable>
 
