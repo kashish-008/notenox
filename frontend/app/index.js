@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   noteList: { paddingTop: 4, marginHorizontal: -4 },
   noteRow: {
-    minHeight: 72, marginBottom: 4, borderRadius: 14, overflow: "hidden",
+    minHeight: 72, marginBottom: 4, borderRadius: 4, overflow: "hidden",
     flexDirection: "row", alignItems: "stretch",
     borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
