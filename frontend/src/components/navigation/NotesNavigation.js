@@ -148,8 +148,8 @@ export function GlassBottomBar({
       { id: "archive", label: "Archive", Icon: Archive },
       { id: "delete", label: "Delete", Icon: Trash2, destructive: true },
       { id: "color", label: "Color", Icon: Palette },
-      { id: "more", label: "More", Icon: MoreVertical, isMore: true },
-      { id: "reminder", label: "Reminder", Icon: Bell, disabled: selectedCount > 2 }
+      { id: "reminder", label: "Reminder", Icon: Bell, disabled: selectedCount > 2 },
+      { id: "more", label: "More", Icon: MoreVertical, isMore: true }
     ];
     const moreActions = [
       { id: "duplicate", label: "Duplicate note", Icon: Copy },
