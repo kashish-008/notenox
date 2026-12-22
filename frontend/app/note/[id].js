@@ -53,6 +53,7 @@ export default function NoteEditorScreen() {
   const [note, setNote] = useState(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [editorBody, setEditorBody] = useState("");
   const [checklistItems, setChecklistItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState(false);
@@ -91,6 +92,7 @@ export default function NoteEditorScreen() {
       setNote(value);
       setTitle(draft.title);
       setBody(draft.body);
+      setEditorBody(draft.body);
       setChecklistItems(value.checklistItems || []);
       latestDraftRef.current = draft;
       lastSavedRef.current = draft;
@@ -173,8 +175,9 @@ export default function NoteEditorScreen() {
 
   const enterEditMode = useCallback(async () => {
     if (completed || loading) return;
+    setEditorBody(body);
     setEditing(true);
-  }, [completed, loading]);
+  }, [body, completed, loading]);
 
   const handleContentTap = useCallback(() => {
     if (editing || completed || loading) return;
@@ -381,8 +384,9 @@ export default function NoteEditorScreen() {
                 key="note-body-editor"
                 ref={bodyInputRef}
                 accessibilityLabel="Note body"
-                defaultValue={body}
+                value={editorBody}
                 onChangeText={value => {
+                  setEditorBody(value);
                   setBody(value);
                   scheduleSave({ title, body: value });
                 }}
