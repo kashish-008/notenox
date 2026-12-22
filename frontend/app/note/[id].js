@@ -112,19 +112,6 @@ export default function NoteEditorScreen() {
     }
   }, [noteId, router]);
 
-  useEffect(() => {
-    mountedRef.current = true;
-    loadNote();
-    return () => {
-      mountedRef.current = false;
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-        if (loadedRef.current) persistDraft(latestDraftRef.current).catch(() => undefined);
-      }
-    };
-  }, [loadNote, persistDraft]);
-
   const persistDraft = useCallback((draft) => {
     if (!loadedRef.current || !note) return Promise.resolve();
     if (draft.title === lastSavedRef.current.title && draft.body === lastSavedRef.current.body) {
@@ -143,6 +130,19 @@ export default function NoteEditorScreen() {
     write.catch(() => { if (mountedRef.current) setSaveStatus("Couldn't save"); });
     return write;
   }, [isChecklist, note, noteId]);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    loadNote();
+    return () => {
+      mountedRef.current = false;
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+        timerRef.current = null;
+        if (loadedRef.current) persistDraft(latestDraftRef.current).catch(() => undefined);
+      }
+    };
+  }, [loadNote, persistDraft]);
 
   const scheduleSave = useCallback((draft) => {
     latestDraftRef.current = draft;
@@ -273,7 +273,7 @@ export default function NoteEditorScreen() {
     } catch {
       Alert.alert("Couldn't update item", "The checklist item could not be saved.");
     }
-  }, []);
+  }, [noteId]);
 
   const addItem = useCallback(async () => {
     try {
