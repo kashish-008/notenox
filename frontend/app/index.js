@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   noteList: { paddingTop: 0, marginHorizontal: -4 },
   noteRow: {
-    minHeight: 62,
+    minHeight: 64,
     marginBottom: 4,
     borderRadius: 2,
     overflow: "hidden",
@@ -626,7 +626,7 @@ const styles = StyleSheet.create({
     alignSelf: "center",
     paddingRight: 14,
   },
-  listNoteTitle: { fontSize: 18 },
+  listNoteTitle: { fontSize: 20 },
   listNoteDate: { fontSize: 14 },
   selectionCheckbox: {
     width: 22,
