@@ -349,7 +349,7 @@ const styles = StyleSheet.create({
     flexDirection: "row", alignItems: "stretch",
     borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
-  noteGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 0 },
+  noteGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, paddingTop: 0 },
   gridNote: {
     width: "47%", minHeight: 116, borderRadius: 4, overflow: "hidden",
     paddingBottom: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
