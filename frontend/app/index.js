@@ -343,9 +343,9 @@ export default function NotesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: { flexGrow: 1 },
-  noteList: { paddingTop: 4 },
+  noteList: { paddingTop: 4, marginHorizontal: -4 },
   noteRow: {
-    minHeight: 72, marginBottom: 10, borderRadius: 14, overflow: "hidden",
+    minHeight: 72, marginBottom: 6, borderRadius: 14, overflow: "hidden",
     flexDirection: "row", alignItems: "stretch",
     borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
@@ -358,7 +358,7 @@ const styles = StyleSheet.create({
   gridNoteContent: { flex: 1, paddingHorizontal: 12, paddingTop: 12 },
   gridNoteDate: { alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12 },
   noteRowContent: { flex: 1, minWidth: 0, paddingHorizontal: 13, paddingVertical: 14, justifyContent: "center" },
-  noteTitle: { fontSize: 15, fontWeight: "600", letterSpacing: -0.2 },
+  noteTitle: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2 },
   noteDate: { fontSize: 12, flexShrink: 0, alignSelf: "center", paddingRight: 14 },
   selectionCheckbox: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   listSelectionCheckbox: { alignSelf: "center", marginHorizontal: 14 },
