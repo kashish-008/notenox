@@ -30,12 +30,13 @@
 - [ ] Implement Google authentication and guest-to-account migration.
 - [ ] Implement cloud sync worker, retries, revision checks, and conflict handling.
 - [ ] Implement JSON backup, TXT export, and restore.
+- [x] Add More, Settings, and Trash navigation screens; appearance preference is persisted locally.
 - [ ] Measure Android release build.
 - [ ] Verify iOS build separately.
 
 ## Current implementation
 
-The app initializes SQLite before rendering routes. The notes list and note editor are connected to the local SQLite repositories. Note completion is persisted locally and included in queued note snapshots. The outbox is persisted, but no sync worker exists; queued changes are not cloud backups.
+The app initializes SQLite before rendering routes. The notes list, note editor, More screen, Settings screen, and Trash screen are connected to the local SQLite/settings repositories. Appearance preference (System, Light, Dark) is persisted in `app_settings` and shared across the notes list, editor, and new screens. Note completion is persisted locally and included in queued note snapshots. The outbox is persisted, but no sync worker exists; queued changes are not cloud backups.
 
 ## Test status
 
@@ -44,4 +45,4 @@ Executed in a local Node.js 22.16 environment:
 - Previous baseline: `npm test` — 9 tests passed, 0 failed. The new completion migration test has been added but not yet executed.
 - `node --check` — passed for database initialization, migration, validation, and test modules.
 
-Not executed for the editor/completion changes: dependency installation, Expo compatibility check, Expo bundling/native compilation, repository integration tests, Android device tests, or iOS builds. GitHub Actions has no workflow runs for this branch. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
+Not executed for the editor/completion and More/Settings screen changes: dependency installation, Expo compatibility check, Expo bundling/native compilation, repository integration tests, Android device tests, or iOS builds. GitHub Actions has no workflow runs for this branch. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
