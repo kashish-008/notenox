@@ -65,5 +65,14 @@ export const DATABASE_MIGRATIONS = [
         updated_at TEXT NOT NULL
       );
     `
+  },
+  {
+    version: 2,
+    name: "add_note_completion_state",
+    sql: `
+      ALTER TABLE notes
+      ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 0
+      CHECK (is_completed IN (0, 1));
+    `
   }
 ];
