@@ -34,11 +34,11 @@ export function validateChecklistOrder(currentIds, nextIds) {
 
 export function getNoteSortClause(sortBy = "recent") {
   const clauses = {
-    recent: "updated_at DESC, created_at DESC",
-    created: "created_at DESC, updated_at DESC",
-    oldestModified: "updated_at ASC, created_at ASC",
-    oldestCreated: "created_at ASC, updated_at ASC",
-    alphabetical: "COALESCE(title, '') COLLATE NOCASE ASC, updated_at DESC"
+    recent: "updated_at DESC, created_at DESC, id ASC",
+    created: "created_at DESC, updated_at DESC, id ASC",
+    oldestModified: "updated_at ASC, created_at ASC, id ASC",
+    oldestCreated: "created_at ASC, updated_at ASC, id ASC",
+    alphabetical: "CASE WHEN title IS NULL OR TRIM(title) = '' THEN 1 ELSE 0 END ASC, title COLLATE NOCASE ASC, updated_at DESC, created_at DESC, id ASC"
   };
   if (!Object.hasOwn(clauses, sortBy)) throw new Error("Unsupported note sorting option.");
   return clauses[sortBy];
