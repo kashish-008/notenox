@@ -18,7 +18,7 @@ async function touchNote(database, noteId, accountId, timestamp) {
   const result = await database.runAsync(
     `UPDATE notes SET updated_at = ?, revision = revision + 1
      WHERE id = ? AND account_id IS ? AND note_type = 'checklist'
-       AND deleted_at IS NULL`,
+       AND deleted_at IS NULL AND is_completed = 0`,
     timestamp, noteId, accountId
   );
   if (!result.changes) throw new Error("Checklist note not found or unavailable.");
