@@ -1,20 +1,52 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
   KeyboardAvoidingView,
+  Modal,
   Platform,
   Pressable,
+  ScrollView,
   StatusBar,
   StyleSheet,
   Text,
   TextInput,
   View,
-  useColorScheme
+  useColorScheme,
+  useWindowDimensions
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft } from "lucide-react-native";
-import { getNoteById, updateNote } from "../../src/features/notes/noteRepository.js";
+import {
+  ArrowLeft, Check, Ellipsis, Palette, Pencil, Search, Share2,
+  Bell, Lock, Archive, Trash2, ListChecks
+} from "lucide-react-native";
+import { getNoteById, updateNote, deleteNote } from "../../src/features/notes/noteRepository.js";
+import {
+  addChecklistItem,
+  updateChecklistItem
+} from "../../src/features/notes/checklistRepository.js";
+import { getNoteColors, NOTE_COLORS } from "../../src/theme/tokens.js";
+
+const DOUBLE_TAP_DELAY = 320;
+const MENU_ACTIONS = [
+  { id: "check", label: "Check", icon: Check },
+  { id: "send", label: "Send", icon: Share2 },
+  { id: "reminder", label: "Reminder", icon: Bell },
+  { id: "find", label: "Find", icon: Search },
+  { id: "lock", label: "Lock", icon: Lock },
+  { id: "archive", label: "Archive", icon: Archive },
+  { id: "delete", label: "Delete", icon: Trash2, destructive: true }
+];
+
+function formatDate(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return date.toLocaleString(undefined, {
+    day: "numeric", month: "short", year: "numeric",
+    hour: "numeric", minute: "2-digit"
+  });
+}
 
 export default function NoteEditorScreen() {
   const params = useLocalSearchParams();
@@ -22,25 +54,21 @@ export default function NoteEditorScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === "dark";
+  const { height: windowHeight } = useWindowDimensions();
   const theme = isDark
-    ? {
-        background: "#151613",
-        text: "#F1F0E9",
-        muted: "#A4A59C",
-        divider: "rgba(255,255,255,0.10)",
-        placeholder: "#777970"
-      }
-    : {
-        background: "#F4F3EF",
-        text: "#242520",
-        muted: "#85867E",
-        divider: "rgba(77,78,68,0.14)",
-        placeholder: "#999A92"
-      };
+    ? { text: "#F1F0E9", muted: "#A4A59D", placeholder: "#777970", line: "rgba(30,35,28,0.15)", toolbar: "rgba(32,33,29,0.92)", menu: "#292A25", destructive: "#D85C55" }
+    : { text: "#242520", muted: "#74766D", placeholder: "#898B82", line: "rgba(89,86,68,0.15)", toolbar: "rgba(255,255,255,0.88)", menu: "#FFFDF9", destructive: "#C74740" };
 
+  const [note, setNote] = useState(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [checklistItems, setChecklistItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
+  const [menuVisible, setMenuVisible] = useState(false);
+  const [colorVisible, setColorVisible] = useState(false);
+  const [findVisible, setFindVisible] = useState(false);
+  const [findQuery, setFindQuery] = useState("");
   const [saveStatus, setSaveStatus] = useState("Saved");
   const timerRef = useRef(null);
   const saveQueueRef = useRef(Promise.resolve());
@@ -48,70 +76,67 @@ export default function NoteEditorScreen() {
   const lastSavedRef = useRef({ title: null, body: null });
   const mountedRef = useRef(true);
   const loadedRef = useRef(false);
+  const lastTapRef = useRef(0);
+  const titleInputRef = useRef(null);
+  const bodyInputRef = useRef(null);
 
-  useEffect(() => {
-    let active = true;
+  const noteColors = useMemo(
+    () => getNoteColors(note?.color, isDark ? "dark" : "light"),
+    [isDark, note?.color]
+  );
+  const completed = Boolean(note?.isCompleted);
+  const isChecklist = note?.type === "checklist";
+  const lineCount = Math.max(32, Math.ceil(windowHeight / 26) + 12);
 
-    getNoteById(noteId)
-      .then((note) => {
-        if (!active) return;
-        if (!note || note.deletedAt) {
-          Alert.alert("Note unavailable", "This note could not be found.");
-          router.back();
-          return;
-        }
-
-        const draft = { title: note.title || "", body: note.body || "" };
-        setTitle(draft.title);
-        setBody(draft.body);
-        latestDraftRef.current = draft;
-        lastSavedRef.current = draft;
-        loadedRef.current = true;
-        setLoading(false);
-      })
-      .catch(() => {
-        if (active) {
-          Alert.alert("Couldn't open note", "The note could not be opened from local storage.");
-          router.back();
-        }
-      });
-
-    return () => {
-      active = false;
-    };
+  const loadNote = useCallback(async () => {
+    try {
+      const value = await getNoteById(noteId);
+      if (!value || value.deletedAt) {
+        Alert.alert("Note unavailable", "This note could not be found.");
+        router.back();
+        return;
+      }
+      const draft = { title: value.title || "", body: value.body || "" };
+      setNote(value);
+      setTitle(draft.title);
+      setBody(draft.body);
+      setChecklistItems(value.checklistItems || []);
+      latestDraftRef.current = draft;
+      lastSavedRef.current = draft;
+      loadedRef.current = true;
+      setLoading(false);
+    } catch {
+      Alert.alert("Couldn't open note", "The note could not be opened from local storage.");
+      router.back();
+    }
   }, [noteId, router]);
 
+  useEffect(() => {
+    loadNote();
+    return () => {
+      mountedRef.current = false;
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, [loadNote]);
+
   const persistDraft = useCallback((draft) => {
-    if (!loadedRef.current) return Promise.resolve();
-    if (
-      draft.title === lastSavedRef.current.title &&
-      draft.body === lastSavedRef.current.body
-    ) {
+    if (!loadedRef.current || !note) return Promise.resolve();
+    if (draft.title === lastSavedRef.current.title && draft.body === lastSavedRef.current.body) {
       return saveQueueRef.current;
     }
-
     setSaveStatus("Saving");
     const write = saveQueueRef.current.catch(() => undefined).then(async () => {
-      await updateNote(noteId, {
-        title: draft.title,
-        body: draft.body
-      });
+      await updateNote(noteId, { title: draft.title, ...(isChecklist ? {} : { body: draft.body }) });
       lastSavedRef.current = draft;
-      if (
-        mountedRef.current &&
-        latestDraftRef.current.title === draft.title &&
-        latestDraftRef.current.body === draft.body
-      ) {
+      if (mountedRef.current && latestDraftRef.current.title === draft.title && latestDraftRef.current.body === draft.body) {
         setSaveStatus("Saved");
+        setNote(current => current ? { ...current, title: draft.title, body: draft.body } : current);
       }
     });
-
     saveQueueRef.current = write;
-    write.catch(() => {
-      if (mountedRef.current) setSaveStatus("Couldn't save");
-    });
+    write.catch(() => { if (mountedRef.current) setSaveStatus("Couldn't save"); });
     return write;
-  }, [noteId]);
+  }, [isChecklist, note, noteId]);
 
   const scheduleSave = useCallback((draft) => {
     latestDraftRef.current = draft;
@@ -123,142 +148,317 @@ export default function NoteEditorScreen() {
     }, 450);
   }, [persistDraft]);
 
-  const handleBack = useCallback(async () => {
+  const flushDraft = useCallback(async () => {
     if (timerRef.current) {
       clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-
-    try {
-      await persistDraft(latestDraftRef.current);
-      router.back();
-    } catch {
-      Alert.alert(
-        "Changes not saved",
-        "Your latest changes could not be saved locally. Stay on this note and try again."
-      );
-    }
-  }, [persistDraft, router]);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-        if (loadedRef.current) {
-          persistDraft(latestDraftRef.current).catch(() => undefined);
-        }
-      }
-    };
+    await persistDraft(latestDraftRef.current);
   }, [persistDraft]);
 
+  const handleBack = useCallback(async () => {
+    try {
+      if (editing) {
+        await flushDraft();
+        setEditing(false);
+        return;
+      }
+      router.back();
+    } catch {
+      Alert.alert("Changes not saved", "Your latest changes could not be saved locally. Stay on this note and try again.");
+    }
+  }, [editing, flushDraft, router]);
+
+  const enterEditMode = useCallback(async () => {
+    if (completed || loading) return;
+    setEditing(true);
+  }, [completed, loading]);
+
+  const handleContentTap = useCallback(() => {
+    if (editing || completed || loading) return;
+    const now = Date.now();
+    if (now - lastTapRef.current <= DOUBLE_TAP_DELAY) {
+      lastTapRef.current = 0;
+      enterEditMode();
+    } else {
+      lastTapRef.current = now;
+    }
+  }, [completed, editing, enterEditMode, loading]);
+
+  const toggleCompleted = useCallback(async () => {
+    try {
+      await flushDraft();
+      const updated = await updateNote(noteId, { isCompleted: !completed });
+      setNote(updated);
+      setTitle(updated.title || "");
+      setBody(updated.body || "");
+      latestDraftRef.current = { title: updated.title || "", body: updated.body || "" };
+      lastSavedRef.current = latestDraftRef.current;
+      setEditing(false);
+      setMenuVisible(false);
+    } catch {
+      Alert.alert("Couldn't update note", "The completion state could not be saved. Please try again.");
+    }
+  }, [completed, flushDraft, noteId]);
+
+  const handleColorChange = useCallback(async colorId => {
+    try {
+      await flushDraft();
+      const updated = await updateNote(noteId, { color: colorId });
+      setNote(updated);
+      setColorVisible(false);
+    } catch {
+      Alert.alert("Couldn't change color", "The note color could not be saved. Please try again.");
+    }
+  }, [flushDraft, noteId]);
+
+  const handleDelete = useCallback(() => {
+    setMenuVisible(false);
+    Alert.alert("Move note to Trash?", "You can restore this note from Trash later.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Move to Trash", style: "destructive", onPress: async () => {
+        try {
+          await flushDraft();
+          await deleteNote(noteId);
+          router.back();
+        } catch {
+          Alert.alert("Couldn't delete note", "The note could not be moved to Trash.");
+        }
+      } }
+    ]);
+  }, [flushDraft, noteId, router]);
+
+  const handleMenuAction = useCallback(action => {
+    setMenuVisible(false);
+    if (action === "check") {
+      toggleCompleted();
+    } else if (action === "delete") {
+      handleDelete();
+    } else if (action === "find") {
+      setFindQuery("");
+      setFindVisible(true);
+    } else {
+      const labels = { send: "Send", reminder: "Reminder", lock: "Lock", archive: "Archive" };
+      Alert.alert(labels[action] || "Coming soon", "This action will be available in a future update.");
+    }
+  }, [handleDelete, toggleCompleted]);
+
+  const saveAndReturnToView = useCallback(async () => {
+    try {
+      await flushDraft();
+      setEditing(false);
+    } catch {
+      Alert.alert("Changes not saved", "Your latest changes could not be saved. Please try again.");
+    }
+  }, [flushDraft]);
+
+  const updateItem = useCallback(async (itemId, changes) => {
+    try {
+      const updated = await updateChecklistItem(itemId, changes);
+      setChecklistItems(items => items.map(item => item.id === itemId ? updated : item));
+    } catch {
+      Alert.alert("Couldn't update item", "The checklist item could not be saved.");
+    }
+  }, []);
+
+  const addItem = useCallback(async () => {
+    try {
+      const item = await addChecklistItem({ noteId, content: "" });
+      setChecklistItems(items => [...items, item]);
+    } catch {
+      Alert.alert("Couldn't add item", "A checklist item could not be added.");
+    }
+  }, [noteId]);
+
+  if (loading || !note) {
+    return <View style={[styles.loading, { backgroundColor: isDark ? "#171815" : "#F6F5F1" }]} />;
+  }
+
+  const displayTitle = title.trim() || "Untitled note";
+  const noteSurface = noteColors.surface;
+  const mutedContent = completed ? 0.52 : 1;
+
   return (
-    <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} />
-      <KeyboardAvoidingView
-        style={styles.keyboardView}
-        behavior={Platform.OS === "ios" ? "padding" : "height"}
-      >
-        <View style={[styles.header, { paddingTop: insets.top + 8, borderBottomColor: theme.divider }]}>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Back to notes"
-            disabled={loading}
-            onPress={handleBack}
-            hitSlop={10}
-            style={styles.backButton}
-          >
-            <ArrowLeft size={22} color={theme.text} strokeWidth={1.9} />
+    <View style={[styles.screen, { backgroundColor: noteSurface }]}>
+      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={noteSurface} />
+      <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <View style={[styles.toolbar, { paddingTop: insets.top + 5, backgroundColor: theme.toolbar }]}>
+          <Pressable accessibilityRole="button" accessibilityLabel={editing ? "Save and return to view" : "Back to notes"} onPress={handleBack} style={styles.toolbarButton}>
+            {editing ? <Check size={23} color={theme.text} strokeWidth={2.1} /> : <ArrowLeft size={22} color={theme.text} strokeWidth={1.9} />}
           </Pressable>
-          <Text style={[styles.saveStatus, { color: theme.muted }]}>{saveStatus}</Text>
+
+          {editing ? (
+            <TextInput
+              ref={titleInputRef}
+              accessibilityLabel="Note title"
+              value={title}
+              onChangeText={value => { setTitle(value); scheduleSave({ title: value, body }); }}
+              placeholder="Title"
+              placeholderTextColor={theme.placeholder}
+              selectionColor={noteColors.accent}
+              style={[styles.toolbarTitleInput, { color: theme.text }]}
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => bodyInputRef.current?.focus()}
+            />
+          ) : (
+            <Text numberOfLines={1} style={[styles.toolbarTitle, { color: theme.text, opacity: mutedContent, textDecorationLine: completed ? "line-through" : "none" }]}>
+              {displayTitle}
+            </Text>
+          )}
+
+          {!editing && !completed ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={enterEditMode} style={styles.toolbarButton}>
+              <Pencil size={19} color={theme.text} strokeWidth={1.9} />
+            </Pressable>
+          ) : editing ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Change note color" onPress={() => setColorVisible(true)} style={styles.toolbarButton}>
+              <Palette size={20} color={theme.text} strokeWidth={1.8} />
+            </Pressable>
+          ) : <View style={styles.toolbarButton} />}
+
+          <Pressable accessibilityRole="button" accessibilityLabel="More note actions" onPress={() => setMenuVisible(true)} style={styles.toolbarButton}>
+            <Ellipsis size={22} color={theme.text} strokeWidth={2} />
+          </Pressable>
         </View>
 
-        <View style={[styles.editor, { paddingBottom: Math.max(insets.bottom, 16) }]}>
-          <TextInput
-            accessibilityLabel="Note title"
-            value={title}
-            onChangeText={(value) => {
-              setTitle(value);
-              scheduleSave({ title: value, body });
-            }}
-            editable={!loading}
-            placeholder="Title"
-            placeholderTextColor={theme.placeholder}
-            selectionColor={theme.text}
-            style={[styles.titleInput, { color: theme.text }]}
-            returnKeyType="next"
-            blurOnSubmit={false}
-          />
-          <TextInput
-            accessibilityLabel="Note body"
-            value={body}
-            onChangeText={(value) => {
-              setBody(value);
-              scheduleSave({ title, body: value });
-            }}
-            editable={!loading}
-            placeholder="Start writing…"
-            placeholderTextColor={theme.placeholder}
-            selectionColor={theme.text}
-            style={[styles.bodyInput, { color: theme.text }]}
-            multiline
-            textAlignVertical="top"
-            scrollEnabled
-          />
+        <View style={styles.metaRow}>
+          <Text style={[styles.metaText, { color: theme.muted }]}>Created {formatDate(note.createdAt)}</Text>
+          <Text style={[styles.metaText, { color: theme.muted }]}>{saveStatus}</Text>
         </View>
+
+        {findVisible ? (
+          <View style={styles.findBar}>
+            <Search size={17} color={theme.muted} />
+            <TextInput value={findQuery} onChangeText={setFindQuery} placeholder="Find in this note" placeholderTextColor={theme.placeholder} style={[styles.findInput, { color: theme.text }]} autoFocus />
+            <Text style={[styles.findCount, { color: theme.muted }]}>{findQuery ? (isChecklist ? checklistItems.filter(item => item.content.toLowerCase().includes(findQuery.toLowerCase())).length : (body.toLowerCase().split(findQuery.toLowerCase()).length - 1)) : ""}</Text>
+            <Pressable onPress={() => setFindVisible(false)}><Text style={[styles.closeFind, { color: theme.text }]}>Done</Text></Pressable>
+          </View>
+        ) : null}
+
+        {isChecklist ? (
+          <ScrollView contentContainerStyle={[styles.checklistContent, { paddingBottom: Math.max(insets.bottom, 20) + 30 }]}>
+            {checklistItems.map(item => (
+              <View key={item.id} style={styles.checklistRow}>
+                <Pressable disabled={!editing || completed} onPress={() => updateItem(item.id, { isCompleted: !item.isCompleted })} style={[styles.itemCheckbox, { borderColor: item.isCompleted ? noteColors.accent : theme.muted, backgroundColor: item.isCompleted ? noteColors.accent : "transparent" }]}>
+                  {item.isCompleted ? <Check size={14} color="#FFFFFF" strokeWidth={2.6} /> : null}
+                </Pressable>
+                {editing && !completed ? (
+                  <TextInput value={item.content} onChangeText={value => setChecklistItems(items => items.map(current => current.id === item.id ? { ...current, content: value } : current))} onBlur={() => updateItem(item.id, { content: item.content })} style={[styles.checklistInput, { color: theme.text }]} placeholder="List item" placeholderTextColor={theme.placeholder} />
+                ) : (
+                  <Pressable onPress={handleContentTap} style={styles.checklistTextPressable}>
+                    <Text style={[styles.checklistText, { color: theme.text, opacity: mutedContent, textDecorationLine: item.isCompleted ? "line-through" : completed ? "line-through" : "none" }]}>{item.content}</Text>
+                  </Pressable>
+                )}
+              </View>
+            ))}
+            {editing && !completed ? (
+              <Pressable onPress={addItem} style={styles.addItemButton}><Text style={[styles.addItemText, { color: noteColors.accent }]}>+ Add item</Text></Pressable>
+            ) : null}
+          </ScrollView>
+        ) : (
+          <Pressable onPress={handleContentTap} disabled={editing || completed} style={styles.bodyArea}>
+            <View pointerEvents="none" style={styles.ruledLines}>
+              {Array.from({ length: lineCount }, (_, index) => (
+                <View key={index} style={[styles.ruledLine, { borderBottomColor: theme.line }]} />
+              ))}
+            </View>
+            <TextInput
+              ref={bodyInputRef}
+              accessibilityLabel="Note body"
+              value={body}
+              onChangeText={value => { setBody(value); scheduleSave({ title, body: value }); }}
+              editable={editing && !completed}
+              placeholder="Start writing…"
+              placeholderTextColor={theme.placeholder}
+              selectionColor={noteColors.accent}
+              style={[styles.bodyInput, { color: theme.text, opacity: mutedContent }]}
+              multiline
+              textAlignVertical="top"
+              scrollEnabled
+              underlineColorAndroid="transparent"
+            />
+            {!editing && !body ? <Text style={[styles.emptyBodyHint, { color: theme.placeholder }]}>Double-tap to edit</Text> : null}
+          </Pressable>
+        )}
       </KeyboardAvoidingView>
+
+      <Modal visible={menuVisible} transparent animationType="fade" onRequestClose={() => setMenuVisible(false)}>
+        <View style={styles.modalBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setMenuVisible(false)} />
+          <View style={[styles.menu, { backgroundColor: theme.menu }]}>
+            {MENU_ACTIONS.map(action => {
+              const Icon = action.icon;
+              const label = action.id === "check" ? (completed ? "Uncheck" : "Check") : action.label;
+              return (
+                <Pressable key={action.id} onPress={() => handleMenuAction(action.id)} style={({ pressed }) => [styles.menuItem, { opacity: pressed ? 0.58 : 1 }]}>
+                  <Icon size={18} color={action.destructive ? theme.destructive : theme.text} strokeWidth={1.8} />
+                  <Text style={[styles.menuLabel, { color: action.destructive ? theme.destructive : theme.text }]}>{label}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
+      </Modal>
+
+      <Modal visible={colorVisible} transparent animationType="fade" onRequestClose={() => setColorVisible(false)}>
+        <View style={styles.modalBackdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setColorVisible(false)} />
+          <View style={[styles.colorSheet, { backgroundColor: theme.menu }]}>
+            <Text style={[styles.sheetTitle, { color: theme.text }]}>Note color</Text>
+            <View style={styles.colorGrid}>
+              {NOTE_COLORS.map(color => {
+                const colors = getNoteColors(color.id, isDark ? "dark" : "light");
+                return (
+                  <Pressable key={color.id} onPress={() => handleColorChange(color.id)} style={[styles.colorChoice, { backgroundColor: colors.surface, borderColor: colors.accent }]}>
+                    <View style={[styles.colorDot, { backgroundColor: colors.accent }]} />
+                    <Text style={[styles.colorName, { color: theme.text }]}>{color.id.charAt(0).toUpperCase() + color.id.slice(1)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1
-  },
-  keyboardView: {
-    flex: 1
-  },
-  header: {
-    minHeight: 54,
-    paddingHorizontal: 20,
-    paddingBottom: 10,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: StyleSheet.hairlineWidth
-  },
-  backButton: {
-    width: 40,
-    height: 40,
-    alignItems: "flex-start",
-    justifyContent: "center"
-  },
-  saveStatus: {
-    fontSize: 12,
-    fontWeight: "500"
-  },
-  editor: {
-    flex: 1,
-    paddingHorizontal: 24,
-    paddingTop: 24
-  },
-  titleInput: {
-    minHeight: 42,
-    paddingVertical: 4,
-    fontSize: 25,
-    lineHeight: 32,
-    fontWeight: "600",
-    letterSpacing: -0.55
-  },
-  bodyInput: {
-    flex: 1,
-    marginTop: 14,
-    paddingTop: 4,
-    paddingBottom: 20,
-    fontSize: 16,
-    lineHeight: 25,
-    textAlignVertical: "top"
-  }
+  screen: { flex: 1 },
+  loading: { flex: 1 },
+  keyboardView: { flex: 1 },
+  toolbar: { minHeight: 54, paddingHorizontal: 10, paddingBottom: 7, flexDirection: "row", alignItems: "center", gap: 2 },
+  toolbarButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
+  toolbarTitle: { flex: 1, minWidth: 0, paddingHorizontal: 5, fontSize: 17, fontWeight: "600" },
+  toolbarTitleInput: { flex: 1, minWidth: 0, paddingHorizontal: 5, paddingVertical: 5, fontSize: 17, fontWeight: "600" },
+  metaRow: { minHeight: 31, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  metaText: { fontSize: 11, fontWeight: "500" },
+  bodyArea: { flex: 1, position: "relative", overflow: "hidden" },
+  ruledLines: { ...StyleSheet.absoluteFillObject, paddingTop: 5 },
+  ruledLine: { height: 26, borderBottomWidth: StyleSheet.hairlineWidth },
+  bodyInput: { flex: 1, paddingHorizontal: 19, paddingTop: 0, paddingBottom: 24, fontSize: 16, lineHeight: 26, textAlignVertical: "top", backgroundColor: "transparent" },
+  emptyBodyHint: { position: "absolute", top: 9, left: 19, fontSize: 15 },
+  checklistContent: { paddingHorizontal: 20, paddingTop: 15 },
+  checklistRow: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 12 },
+  itemCheckbox: { width: 21, height: 21, borderWidth: 1.5, borderRadius: 6, alignItems: "center", justifyContent: "center" },
+  checklistInput: { flex: 1, minHeight: 42, paddingVertical: 7, fontSize: 16 },
+  checklistTextPressable: { flex: 1, minHeight: 42, justifyContent: "center" },
+  checklistText: { fontSize: 16, lineHeight: 23 },
+  addItemButton: { paddingVertical: 13, paddingLeft: 33 },
+  addItemText: { fontSize: 15, fontWeight: "600" },
+  findBar: { minHeight: 44, paddingHorizontal: 16, flexDirection: "row", alignItems: "center", gap: 9 },
+  findInput: { flex: 1, minHeight: 40, fontSize: 14 },
+  findCount: { fontSize: 11 },
+  closeFind: { fontSize: 13, fontWeight: "600" },
+  modalBackdrop: { flex: 1, backgroundColor: "rgba(15,16,13,0.25)", justifyContent: "flex-start", alignItems: "flex-end", paddingTop: 62, paddingRight: 10 },
+  menu: { width: 205, paddingVertical: 7, borderRadius: 17, shadowColor: "#000", shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 7 }, elevation: 8 },
+  menuItem: { minHeight: 43, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 13 },
+  menuLabel: { fontSize: 14, fontWeight: "500" },
+  colorSheet: { width: "100%", padding: 19, borderRadius: 22 },
+  sheetTitle: { fontSize: 17, fontWeight: "700", marginBottom: 16 },
+  colorGrid: { flexDirection: "row", flexWrap: "wrap", gap: 9 },
+  colorChoice: { width: "48%", minHeight: 50, borderRadius: 13, borderWidth: 1, paddingHorizontal: 11, flexDirection: "row", alignItems: "center", gap: 9 },
+  colorDot: { width: 15, height: 15, borderRadius: 8 },
+  colorName: { fontSize: 13, fontWeight: "600" }
 });
