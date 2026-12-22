@@ -82,6 +82,6 @@ const styles = StyleSheet.create({
   noteDate: { marginTop: 4, fontSize: 11 },
   action: { width: 42, height: 48, alignItems: "center", justifyContent: "center" },
   empty: { minHeight: 340, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
-  emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "650" },
+  emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" }
 });

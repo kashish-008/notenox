@@ -1,7 +1,7 @@
 import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Archive, Brush, ChevronRight, Cloud, FileDown, Settings2, Trash2, UserRound } from "lucide-react-native";
+import { Brush, Cloud, FileDown, Settings2, Trash2, UserRound } from "lucide-react-native";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 
@@ -75,13 +75,13 @@ const styles = StyleSheet.create({
   accountPanel: { minHeight: 78, marginTop: 22, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
   accountIcon: { width: 44, height: 44, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   accountCopy: { flex: 1, marginLeft: 12 },
-  accountTitle: { fontSize: 15, fontWeight: "650" },
+  accountTitle: { fontSize: 15, fontWeight: "600" },
   accountSubtitle: { marginTop: 4, fontSize: 12 },
   guestPill: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 20, backgroundColor: "rgba(130,130,120,0.10)" },
   guestText: { fontSize: 11, fontWeight: "600" },
   sectionTitle: { marginTop: 30, marginBottom: 12, fontSize: 12, fontWeight: "650" },
   shortcutGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
-  shortcut: { width: "48%", minHeight: 116, padding: 14, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, justifyContent: "space-between" },
+  shortcut: { width: "29%", minHeight: 116, padding: 14, borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, justifyContent: "space-between" },
   shortcutIcon: { width: 38, height: 38, borderRadius: 13, alignItems: "center", justifyContent: "center" },
   shortcutLabel: { marginTop: 12, fontSize: 13, fontWeight: "600" },
   soon: { marginTop: 4, fontSize: 10 },

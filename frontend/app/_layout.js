@@ -9,7 +9,6 @@ import {
 import { Stack } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { initializeDatabase } from "../src/database/database.js";
-import { AppThemeProvider } from "../src/theme/ThemeProvider.js";
 
 export default function RootLayout() {
   const [databaseState, setDatabaseState] = useState("loading");
@@ -53,9 +52,7 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <AppThemeProvider>
-        <Stack screenOptions={{ headerShown: false }} />
-      </AppThemeProvider>
+      <Stack screenOptions={{ headerShown: false }} />
     </SafeAreaProvider>
   );
 }

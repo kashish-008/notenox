@@ -1,5 +1,5 @@
 import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Check, ChevronRight, Cloud, FileDown, Info, Monitor, Moon, Sun, UserRound } from "lucide-react-native";
 import Constants from "expo-constants";
@@ -39,7 +39,6 @@ function Section({ title, theme, children }) {
 
 export default function SettingsScreen() {
   const router = useRouter();
-  const params = useLocalSearchParams();
   const insets = useSafeAreaInsets();
   const { theme, appearance, setAppearance } = useAppTheme();
 
@@ -101,14 +100,14 @@ export default function SettingsScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   section: { marginTop: 26 },
-  sectionTitle: { marginBottom: 9, marginLeft: 2, fontSize: 12, fontWeight: "650" },
+  sectionTitle: { marginBottom: 9, marginLeft: 2, fontSize: 12, fontWeight: "600" },
   sectionBody: { borderRadius: 17, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
   appearanceOptions: { flexDirection: "row", padding: 7, gap: 4 },
   appearanceOption: { flex: 1, minHeight: 64, alignItems: "center", justifyContent: "center", gap: 5, borderRadius: 12 },
   appearanceLabel: { fontSize: 12, fontWeight: "600" },
   row: { minHeight: 62, paddingHorizontal: 14, paddingVertical: 10, flexDirection: "row", alignItems: "center", gap: 12 },
   rowCopy: { flex: 1 },
-  rowTitle: { fontSize: 14, fontWeight: "550" },
+  rowTitle: { fontSize: 14, fontWeight: "500" },
   rowSubtitle: { marginTop: 3, fontSize: 11, lineHeight: 15 },
   rowValue: { fontSize: 11 },
   separator: { height: StyleSheet.hairlineWidth, marginLeft: 45 },

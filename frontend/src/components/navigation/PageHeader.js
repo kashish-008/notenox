@@ -17,6 +17,6 @@ export function PageHeader({ title, theme, onBack, right }) {
 const styles = StyleSheet.create({
   header: { minHeight: 54, flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth },
   back: { width: 44, height: 44, alignItems: "flex-start", justifyContent: "center" },
-  title: { flex: 1, fontSize: 20, fontWeight: "650", letterSpacing: -0.45 },
+  title: { flex: 1, fontSize: 20, fontWeight: "600", letterSpacing: -0.45 },
   right: { minWidth: 44, alignItems: "flex-end" }
 });
