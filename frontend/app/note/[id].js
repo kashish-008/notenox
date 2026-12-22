@@ -12,7 +12,6 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
   useWindowDimensions
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -27,6 +26,7 @@ import {
   updateChecklistItem
 } from "../../src/features/notes/checklistRepository.js";
 import { getNoteColors, NOTE_COLORS } from "../../src/theme/tokens.js";
+import { useAppTheme } from "../../src/theme/ThemeProvider.js";
 
 const DOUBLE_TAP_DELAY = 320;
 const MENU_ACTIONS = [
@@ -44,7 +44,8 @@ export default function NoteEditorScreen() {
   const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const isDark = useColorScheme() === "dark";
+  const { mode } = useAppTheme();
+  const isDark = mode === "dark";
   const { height: windowHeight } = useWindowDimensions();
   const theme = isDark
     ? { text: "#F1F0E9", muted: "#A4A59D", placeholder: "#777970", line: "rgba(30,35,28,0.15)", toolbar: "rgba(32,33,29,0.92)", menu: "#292A25", destructive: "#D85C55" }

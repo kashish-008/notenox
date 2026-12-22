@@ -3,7 +3,7 @@ import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "
 import {
   Archive, ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, Bell, CalendarClock, Cloud,
   Copy, Grid2X2, List, Lock, MoreVertical, NotebookText, Pin, Plus, Palette, Search, Send,
-  Settings2, Trash2, X
+  MoreHorizontal, Trash2, X
 } from "lucide-react-native";
 
 const SPRING = { damping: 18, stiffness: 220, mass: 0.7, useNativeDriver: true };
@@ -48,7 +48,7 @@ export function NotesHeader({
           { id: "view", label: "View", Icon: Grid2X2, action: () => setSubmenu("view") },
           { id: "sort", label: "Sort", Icon: ArrowUpDown, action: () => setSubmenu("sort") },
           { id: "sync", label: "Sync", Icon: Cloud, action: () => choose("sync") },
-          { id: "settings", label: "Settings", Icon: Settings2, action: () => choose("settings") }
+          { id: "more", label: "More", Icon: MoreHorizontal, action: () => choose("more") }
         ];
 
   return (

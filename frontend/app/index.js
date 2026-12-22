@@ -9,11 +9,11 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
 } from "react-native";
 import { Check, Search as SearchIcon } from "lucide-react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import {
   createTextNote,
   listNotes,
@@ -27,7 +27,6 @@ import {
   NOTE_COLORS,
   getNoteColors,
   getRandomNoteColor,
-  APP_THEMES,
 } from "../src/theme/tokens.js";
 import {
   NotesHeader,
@@ -70,7 +69,6 @@ export function formatNoteDate(value, now = new Date()) {
 export default function NotesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const systemScheme = useColorScheme();
   const [activeTab, setActiveTab] = useState("notes");
   const [searchQuery, setSearchQuery] = useState("");
   const [notes, setNotes] = useState([]);
@@ -81,7 +79,7 @@ export default function NotesScreen() {
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
 
-  const theme = systemScheme === "dark" ? APP_THEMES.dark : APP_THEMES.light;
+  const { theme } = useAppTheme();
   const title = activeTab === "notes" ? "Notes" : "Search";
   const selectionMode = selectedNoteIds.length > 0;
 
@@ -221,11 +219,8 @@ export default function NotesScreen() {
             "Connect an account",
             "Google account linking and cloud sync are coming in a future update. Your notes remain saved on this device.",
           );
-        } else if (action === "settings") {
-          Alert.alert(
-            "Settings",
-            "The separate Settings screen will be added in a later step.",
-          );
+        } else if (action === "more") {
+          router.push("/more");
         }
       } catch {
         Alert.alert(
@@ -234,7 +229,7 @@ export default function NotesScreen() {
         );
       }
     },
-    [refreshNotes],
+    [refreshNotes, router],
   );
 
   const handleCreateNote = useCallback(async () => {
