@@ -69,8 +69,8 @@ export function NotesHeader({
                 onPress={() => { close(); onExitSelection(); }} style={styles.exitSelectionButton}>
                 <X size={22} color="#242520" strokeWidth={2} />
               </Pressable>
-              <Pressable accessibilityRole="button" accessibilityLabel="Select all or clear selection"
-                accessibilityHint="Toggles selection of all notes" onPress={onToggleAll} style={styles.selectionCountButton}>
+              <Pressable accessibilityRole="button" accessibilityLabel="Select all notes"
+                accessibilityHint="Selects every note" onPress={onToggleAll} style={styles.selectionCountButton}>
                 <Text style={styles.selectionCountText}>{selectedCount}/{totalCount}</Text>
               </Pressable>
             </View>
