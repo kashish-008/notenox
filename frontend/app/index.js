@@ -321,8 +321,8 @@ export default function NotesScreen() {
                       {
                         backgroundColor: getNoteColors(note.color, theme.mode)
                           .accent,
-                        width: viewMode === "grid" ? "100%" : 5,
-                        height: viewMode === "grid" ? 5 : "100%",
+                        width: viewMode === "grid" ? "100%" : 4,
+                        height: viewMode === "grid" ? 4 : "100%",
                         borderRadius: 0,
                       },
                     ]}
