@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  BackHandler,
   KeyboardAvoidingView,
   Modal,
   Platform,
@@ -112,6 +113,7 @@ export default function NoteEditorScreen() {
   }, [noteId, router]);
 
   useEffect(() => {
+    mountedRef.current = true;
     loadNote();
     return () => {
       mountedRef.current = false;
@@ -156,17 +158,23 @@ export default function NoteEditorScreen() {
     await persistDraft(latestDraftRef.current);
   }, [persistDraft]);
 
-  const handleBack = useCallback(async () => {
-    try {
-      if (editing) {
-        await flushDraft();
-        setEditing(false);
-        return;
-      }
-      router.back();
-    } catch {
-      Alert.alert("Changes not saved", "Your latest changes could not be saved locally. Stay on this note and try again.");
-    }
+  const handleBack = useCallback(() => {
+    router.back();
+  }, [router]);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      (async () => {
+        try {
+          if (editing) await flushDraft();
+          router.back();
+        } catch {
+          Alert.alert("Changes not saved", "Your latest changes could not be saved locally. Stay on this note and try again.");
+        }
+      })();
+      return true;
+    });
+    return () => subscription.remove();
   }, [editing, flushDraft, router]);
 
   const enterEditMode = useCallback(async () => {
@@ -263,7 +271,7 @@ export default function NoteEditorScreen() {
 
   const addItem = useCallback(async () => {
     try {
-      const item = await addChecklistItem({ noteId, content: "" });
+      const item = await addChecklistItem({ noteId, content: "New item" });
       setChecklistItems(items => [...items, item]);
     } catch {
       Alert.alert("Couldn't add item", "A checklist item could not be added.");
@@ -302,9 +310,11 @@ export default function NoteEditorScreen() {
               onSubmitEditing={() => bodyInputRef.current?.focus()}
             />
           ) : (
-            <Text numberOfLines={1} style={[styles.toolbarTitle, { color: theme.text, opacity: mutedContent, textDecorationLine: completed ? "line-through" : "none" }]}>
-              {displayTitle}
-            </Text>
+            <Pressable disabled={completed} onPress={handleContentTap} style={styles.toolbarTitlePressable}>
+              <Text numberOfLines={1} style={[styles.toolbarTitle, { color: theme.text, opacity: mutedContent, textDecorationLine: completed ? "line-through" : "none" }]}>
+                {displayTitle}
+              </Text>
+            </Pressable>
           )}
 
           {!editing && !completed ? (
@@ -430,7 +440,8 @@ const styles = StyleSheet.create({
   keyboardView: { flex: 1 },
   toolbar: { minHeight: 54, paddingHorizontal: 10, paddingBottom: 7, flexDirection: "row", alignItems: "center", gap: 2 },
   toolbarButton: { width: 42, height: 42, alignItems: "center", justifyContent: "center" },
-  toolbarTitle: { flex: 1, minWidth: 0, paddingHorizontal: 5, fontSize: 17, fontWeight: "600" },
+  toolbarTitlePressable: { flex: 1, minWidth: 0, justifyContent: "center" },
+  toolbarTitle: { paddingHorizontal: 5, fontSize: 17, fontWeight: "600" },
   toolbarTitleInput: { flex: 1, minWidth: 0, paddingHorizontal: 5, paddingVertical: 5, fontSize: 17, fontWeight: "600" },
   metaRow: { minHeight: 31, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   metaText: { fontSize: 11, fontWeight: "500" },
