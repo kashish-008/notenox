@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Notenox",
+    "slug": "notenox",
+    "scheme": "notenox",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.kashishnox.notenox",
+      "supportsTablet": false
+    },
+    "android": {
+      "package": "com.kashishnox.notenox"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-dev-client",
+      "expo-sqlite",
+      "expo-secure-store"
+    ],
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "0d7525ca-e722-4931-b885-9d046b8a7b56"
+      }
+    }
+  }
+}
