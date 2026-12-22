@@ -381,12 +381,11 @@ export default function NoteEditorScreen() {
                 key="note-body-editor"
                 ref={bodyInputRef}
                 accessibilityLabel="Note body"
-                value={body}
+                defaultValue={body}
                 onChangeText={value => {
                   setBody(value);
                   scheduleSave({ title, body: value });
                 }}
-                autoFocus
                 placeholder="Start writing…"
                 placeholderTextColor={theme.placeholder}
                 selectionColor={noteColors.accent}
