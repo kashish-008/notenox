@@ -314,9 +314,7 @@ export default function NotesScreen() {
                         borderColor: selectedNoteIds.includes(note.id)
                           ? theme.accent
                           : "rgba(70,70,60,0.08)",
-                        borderWidth: selectedNoteIds.includes(note.id)
-                          ? 1.5
-                          : StyleSheet.hairlineWidth,
+                        borderWidth: 1.5,
                       },
                     ];
                   }}
@@ -329,7 +327,7 @@ export default function NotesScreen() {
                           .accent,
                         width: viewMode === "grid" ? "100%" : 5,
                         height: viewMode === "grid" ? 5 : "100%",
-                        borderRadius: viewMode === "grid" ? 0 : 5,
+                        borderRadius: 2,
                       },
                     ]}
                   />
