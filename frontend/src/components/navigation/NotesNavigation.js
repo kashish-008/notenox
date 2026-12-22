@@ -196,12 +196,12 @@ export function GlassBottomBar({
 
 const styles = StyleSheet.create({
   header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, justifyContent: "flex-end", shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 7, elevation: 2 },
-  headerContent: { height: 62, paddingLeft: 22, paddingRight: 8, paddingBottom: 8, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerContent: { height: 62, paddingLeft: 22, paddingRight: 8, paddingBottom: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   selectionHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 13 },
   exitSelectionButton: { width: 32, height: 40, alignItems: "center", justifyContent: "center" },
   selectionCountButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 2 },
   selectionCountText: { color: "#242520", fontSize: 17, fontWeight: "700", letterSpacing: -0.35 },
-  brand: { fontSize: 26, fontWeight: "700", letterSpacing: -0.8 },
+  brand: { fontSize: 28, fontWeight: "700", letterSpacing: -0.9 },
   menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
   headerShade: { height: 1, backgroundColor: "rgba(30,31,26,0.08)" },
   menu: { position: "absolute", right: 18, minWidth: 208, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
