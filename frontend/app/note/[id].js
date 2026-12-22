@@ -370,7 +370,7 @@ export default function NoteEditorScreen() {
             ) : null}
           </ScrollView>
         ) : (
-          <Pressable onPress={handleContentTap} style={styles.bodyArea}>
+          <View style={styles.bodyArea}>
             <View pointerEvents="none" style={styles.ruledLines}>
               {Array.from({ length: lineCount }, (_, index) => (
                 <View key={index} style={[styles.ruledLine, { borderBottomColor: theme.line }]} />
@@ -382,6 +382,7 @@ export default function NoteEditorScreen() {
               value={body}
               onChangeText={value => { setBody(value); scheduleSave({ title, body: value }); }}
               editable={editing && !completed}
+              pointerEvents={editing && !completed ? "auto" : "none"}
               placeholder="Start writing…"
               placeholderTextColor={theme.placeholder}
               selectionColor={noteColors.accent}
@@ -391,8 +392,12 @@ export default function NoteEditorScreen() {
               scrollEnabled
               underlineColorAndroid="transparent"
             />
-            {!editing && !body ? <Text style={[styles.emptyBodyHint, { color: theme.placeholder }]}>Double-tap to edit</Text> : null}
-          </Pressable>
+            {!editing ? (
+              <Pressable onPress={handleContentTap} style={StyleSheet.absoluteFill}>
+                {!body ? <Text style={[styles.emptyBodyHint, { color: theme.placeholder }]}>Double-tap to edit</Text> : null}
+              </Pressable>
+            ) : null}
+          </View>
         )}
       </KeyboardAvoidingView>
 
