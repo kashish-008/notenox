@@ -26,7 +26,7 @@ test("migration creates all local data tables", () => {
   for (const name of ["notes", "checklist_items", "sync_queue", "sync_metadata", "app_settings", "schema_migrations"]) {
     assert.ok(names.includes(name), `Missing table: ${name}`);
   }
-  assert.equal(database.prepare("SELECT version FROM schema_migrations").get().version, 1);
+  assert.equal(database.prepare("SELECT MAX(version) AS version FROM schema_migrations").get().version, 2);
   database.close();
 });
 
@@ -65,5 +65,29 @@ test("database constraints reject invalid note types and null bodies", () => {
   assert.throws(() => database.prepare(
     "INSERT INTO notes (id, note_type, created_at, updated_at) VALUES (?, ?, ?, ?)"
   ).run("bad-2", "image", "now", "now"));
+  database.close();
+});
+
+test("completion migration defaults existing and new notes to incomplete", () => {
+  const database = new DatabaseSync(":memory:");
+  database.exec("PRAGMA foreign_keys = ON;");
+  database.exec(`CREATE TABLE schema_migrations (
+    version INTEGER PRIMARY KEY NOT NULL,
+    name TEXT NOT NULL,
+    applied_at TEXT NOT NULL
+  );`);
+  database.exec(DATABASE_MIGRATIONS[0].sql);
+  database.prepare(
+    "INSERT INTO notes (id, note_type, created_at, updated_at) VALUES (?, 'text', ?, ?)"
+  ).run("existing-note", "now", "now");
+  database.exec(DATABASE_MIGRATIONS[1].sql);
+  const existing = database.prepare("SELECT is_completed FROM notes WHERE id = ?").get("existing-note");
+  assert.equal(existing.is_completed, 0);
+  database.prepare(
+    "INSERT INTO notes (id, note_type, created_at, updated_at) VALUES (?, 'text', ?, ?)"
+  ).run("new-note", "now", "now");
+  database.prepare("UPDATE notes SET is_completed = 1 WHERE id = ?").run("new-note");
+  assert.equal(database.prepare("SELECT is_completed FROM notes WHERE id = ?").get("new-note").is_completed, 1);
+  assert.throws(() => database.prepare("UPDATE notes SET is_completed = 2 WHERE id = ?").run("new-note"));
   database.close();
 });
