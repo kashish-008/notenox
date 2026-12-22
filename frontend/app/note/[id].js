@@ -359,7 +359,7 @@ export default function NoteEditorScreen() {
                   <TextInput value={item.content} onChangeText={value => setChecklistItems(items => items.map(current => current.id === item.id ? { ...current, content: value } : current))} onBlur={() => updateItem(item.id, { content: item.content })} style={[styles.checklistInput, { color: theme.text }]} placeholder="List item" placeholderTextColor={theme.placeholder} />
                 ) : (
                   <Pressable onPress={handleContentTap} style={styles.checklistTextPressable}>
-                    <Text style={[styles.checklistText, { color: theme.text, opacity: mutedContent, textDecorationLine: item.isCompleted ? "line-through" : completed ? "line-through" : "none" }]}>{item.content}</Text>
+                    <Text style={[styles.checklistText, { color: theme.text, opacity: mutedContent, textDecorationLine: item.isCompleted ? "line-through" : "none" }]}>{item.content}</Text>
                   </Pressable>
                 )}
               </View>
@@ -369,7 +369,7 @@ export default function NoteEditorScreen() {
             ) : null}
           </ScrollView>
         ) : (
-          <Pressable onPress={handleContentTap} disabled={editing || completed} style={styles.bodyArea}>
+          <Pressable onPress={handleContentTap} style={styles.bodyArea}>
             <View pointerEvents="none" style={styles.ruledLines}>
               {Array.from({ length: lineCount }, (_, index) => (
                 <View key={index} style={[styles.ruledLine, { borderBottomColor: theme.line }]} />
