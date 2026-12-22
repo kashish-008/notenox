@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
   },
   noteGrid: { flexDirection: "row", flexWrap: "wrap", gap: 12, paddingTop: 0 },
   gridNote: {
-    width: "47%", minHeight: 116, borderRadius: 14, overflow: "hidden",
+    width: "47%", minHeight: 116, borderRadius: 4, overflow: "hidden",
     paddingBottom: 12, borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
   noteColorStrip: { flexShrink: 0 },
