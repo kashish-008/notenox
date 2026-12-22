@@ -35,6 +35,7 @@ export function mapNote(row) {
     body: row.body,
     type: row.note_type,
     color: row.color,
+    isCompleted: Boolean(row.is_completed),
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
@@ -235,7 +236,7 @@ export async function updateNote(noteId, changes, { accountId = null } = {}) {
     throw new TypeError("Note changes must be an object.");
   }
   const keys = Object.keys(changes);
-  if (!keys.length || keys.some((key) => !["title", "body", "color"].includes(key))) {
+  if (!keys.length || keys.some((key) => !["title", "body", "color", "isCompleted"].includes(key))) {
     throw new Error("Provide at least one supported note field to update.");
   }
   const account = owner(accountId);
@@ -243,18 +244,25 @@ export async function updateNote(noteId, changes, { accountId = null } = {}) {
   await withDatabaseTransaction(async (database) => {
     const current = await findNote(database, noteId, account);
     if (!current || current.deleted_at) throw new Error("Note not found or unavailable.");
+    if (current.is_completed && changes.isCompleted !== false) {
+      throw new Error("Completed notes must be unchecked before editing.");
+    }
+    if (Object.hasOwn(changes, "isCompleted") && typeof changes.isCompleted !== "boolean") {
+      throw new TypeError("Note completion state must be a boolean.");
+    }
     if (current.note_type === "checklist" && Object.hasOwn(changes, "body")) {
       throw new Error("Checklist notes do not have an editable text body.");
     }
 
     const timestamp = now();
     await database.runAsync(
-      `UPDATE notes SET title = ?, body = ?, color = ?,
+      `UPDATE notes SET title = ?, body = ?, color = ?, is_completed = ?,
        updated_at = ?, revision = revision + 1
        WHERE id = ? AND account_id IS ?`,
       Object.hasOwn(changes, "title") ? normalizeOptionalTitle(changes.title) : current.title,
       Object.hasOwn(changes, "body") ? validateTextBody(changes.body) : current.body,
       Object.hasOwn(changes, "color") ? colorToken(changes.color) : current.color,
+      Object.hasOwn(changes, "isCompleted") ? Number(changes.isCompleted) : current.is_completed,
       timestamp,
       noteId,
       account
