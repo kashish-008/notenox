@@ -128,11 +128,11 @@ export default function NoteEditorScreen() {
     }
     setSaveStatus("Saving");
     const write = saveQueueRef.current.catch(() => undefined).then(async () => {
-      await updateNote(noteId, { title: draft.title, ...(isChecklist ? {} : { body: draft.body }) });
+      const updated = await updateNote(noteId, { title: draft.title, ...(isChecklist ? {} : { body: draft.body }) });
       lastSavedRef.current = draft;
       if (mountedRef.current && latestDraftRef.current.title === draft.title && latestDraftRef.current.body === draft.body) {
         setSaveStatus("Saved");
-        setNote(current => current ? { ...current, title: draft.title, body: draft.body } : current);
+        setNote(current => current ? { ...current, title: draft.title, body: draft.body, updatedAt: updated.updatedAt } : current);
       }
     });
     saveQueueRef.current = write;
@@ -264,6 +264,8 @@ export default function NoteEditorScreen() {
     try {
       const updated = await updateChecklistItem(itemId, changes);
       setChecklistItems(items => items.map(item => item.id === itemId ? updated : item));
+      const refreshedNote = await getNoteById(noteId);
+      setNote(refreshedNote);
     } catch {
       Alert.alert("Couldn't update item", "The checklist item could not be saved.");
     }
@@ -334,7 +336,7 @@ export default function NoteEditorScreen() {
 
         <View style={styles.metaRow}>
           <Text style={[styles.metaText, { color: theme.muted }]}>Created {formatDate(note.createdAt)}</Text>
-          <Text style={[styles.metaText, { color: theme.muted }]}>{saveStatus}</Text>
+          <Text style={[styles.metaText, { color: theme.muted }]}>Edited {formatDate(note.updatedAt)}</Text>
         </View>
 
         {findVisible ? (
