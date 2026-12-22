@@ -39,16 +39,6 @@ const MENU_ACTIONS = [
   { id: "delete", label: "Delete", icon: Trash2, destructive: true }
 ];
 
-function formatDate(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  return date.toLocaleString(undefined, {
-    day: "numeric", month: "short", year: "numeric",
-    hour: "numeric", minute: "2-digit"
-  });
-}
-
 export default function NoteEditorScreen() {
   const params = useLocalSearchParams();
   const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
@@ -290,15 +280,17 @@ export default function NoteEditorScreen() {
 
   const displayTitle = title.trim() || "Untitled note";
   const noteSurface = noteColors.surface;
+  const headerColor = noteColors.accent;
+  const headerTextColor = "#242520";
   const mutedContent = completed ? 0.52 : 1;
 
   return (
     <View style={[styles.screen, { backgroundColor: noteSurface }]}>
-      <StatusBar barStyle={isDark ? "light-content" : "dark-content"} backgroundColor={noteSurface} />
+      <StatusBar barStyle="dark-content" backgroundColor={headerColor} />
       <KeyboardAvoidingView style={styles.keyboardView} behavior={Platform.OS === "ios" ? "padding" : "height"}>
-        <View style={[styles.toolbar, { paddingTop: insets.top + 5, backgroundColor: theme.toolbar }]}>
+        <View style={[styles.toolbar, { paddingTop: insets.top + 5, backgroundColor: headerColor }]}>
           <Pressable accessibilityRole="button" accessibilityLabel={editing ? "Save and return to view" : "Back to notes"} onPress={editing ? saveAndReturnToView : handleBack} style={styles.toolbarButton}>
-            {editing ? <Check size={23} color={theme.text} strokeWidth={2.1} /> : <ArrowLeft size={22} color={theme.text} strokeWidth={1.9} />}
+            {editing ? <Check size={23} color={headerTextColor} strokeWidth={2.1} /> : <ArrowLeft size={22} color={headerTextColor} strokeWidth={1.9} />}
           </Pressable>
 
           {editing ? (
@@ -308,16 +300,16 @@ export default function NoteEditorScreen() {
               value={title}
               onChangeText={value => { setTitle(value); scheduleSave({ title: value, body }); }}
               placeholder="Title"
-              placeholderTextColor={theme.placeholder}
-              selectionColor={noteColors.accent}
-              style={[styles.toolbarTitleInput, { color: theme.text }]}
+              placeholderTextColor="rgba(36,37,32,0.58)"
+              selectionColor={headerTextColor}
+              style={[styles.toolbarTitleInput, { color: headerTextColor }]}
               returnKeyType="next"
               blurOnSubmit={false}
               onSubmitEditing={() => bodyInputRef.current?.focus()}
             />
           ) : (
             <Pressable disabled={completed} onPress={handleContentTap} style={styles.toolbarTitlePressable}>
-              <Text numberOfLines={1} style={[styles.toolbarTitle, { color: theme.text, opacity: mutedContent, textDecorationLine: completed ? "line-through" : "none" }]}>
+              <Text numberOfLines={1} style={[styles.toolbarTitle, { color: headerTextColor, opacity: mutedContent, textDecorationLine: completed ? "line-through" : "none" }]}>
                 {displayTitle}
               </Text>
             </Pressable>
@@ -325,22 +317,17 @@ export default function NoteEditorScreen() {
 
           {!editing && !completed ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={enterEditMode} style={styles.toolbarButton}>
-              <Pencil size={19} color={theme.text} strokeWidth={1.9} />
+              <Pencil size={19} color={headerTextColor} strokeWidth={1.9} />
             </Pressable>
           ) : editing ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Change note color" onPress={() => setColorVisible(true)} style={styles.toolbarButton}>
-              <Palette size={20} color={theme.text} strokeWidth={1.8} />
+              <Palette size={20} color={headerTextColor} strokeWidth={1.8} />
             </Pressable>
           ) : <View style={styles.toolbarButton} />}
 
           <Pressable accessibilityRole="button" accessibilityLabel="More note actions" onPress={() => setMenuVisible(true)} style={styles.toolbarButton}>
-            <Ellipsis size={22} color={theme.text} strokeWidth={2} />
+            <Ellipsis size={22} color={headerTextColor} strokeWidth={2} />
           </Pressable>
-        </View>
-
-        <View style={styles.metaRow}>
-          <Text style={[styles.metaText, { color: theme.muted }]}>Created {formatDate(note.createdAt)}</Text>
-          <Text style={[styles.metaText, { color: theme.muted }]}>Edited {formatDate(note.updatedAt)}</Text>
         </View>
 
         {findVisible ? (
@@ -449,8 +436,6 @@ const styles = StyleSheet.create({
   toolbarTitlePressable: { flex: 1, minWidth: 0, justifyContent: "center" },
   toolbarTitle: { paddingHorizontal: 5, fontSize: 17, fontWeight: "600" },
   toolbarTitleInput: { flex: 1, minWidth: 0, paddingHorizontal: 5, paddingVertical: 5, fontSize: 17, fontWeight: "600" },
-  metaRow: { minHeight: 31, paddingHorizontal: 18, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  metaText: { fontSize: 11, fontWeight: "500" },
   bodyArea: { flex: 1, position: "relative", overflow: "hidden" },
   ruledLines: { ...StyleSheet.absoluteFillObject, paddingTop: 5 },
   ruledLine: { height: 26, borderBottomWidth: StyleSheet.hairlineWidth },
