@@ -217,7 +217,7 @@ export default function NotesScreen() {
                     borderRadius: viewMode === "grid" ? 0 : 5
                   }]} />
                   <View style={viewMode === "grid" ? styles.gridNoteContent : styles.noteRowContent}>
-                    <Text numberOfLines={viewMode === "grid" ? 3 : 1} style={[styles.noteTitle, { color: theme.text }]}>
+                    <Text numberOfLines={viewMode === "grid" ? 3 : 1} style={[styles.noteTitle, { color: theme.text, opacity: note.isCompleted ? 0.55 : 1, textDecorationLine: note.isCompleted ? "line-through" : "none" }]}>
                       {note.title || "Untitled note"}
                     </Text>
                   </View>
