@@ -401,7 +401,8 @@ export default function NoteEditorScreen() {
                 <Text style={[styles.bodyText, { color: theme.text, opacity: mutedContent }]}>{body || "Double-tap to edit"}</Text>
               </Pressable>
             )}
-          </View>}
+          </View>
+        )}
       </KeyboardAvoidingView>
 
       <Modal visible={menuVisible} transparent animationType="fade" onRequestClose={() => setMenuVisible(false)}>
