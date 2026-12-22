@@ -79,6 +79,7 @@ export default function NotesScreen() {
   const [selectedNoteIds, setSelectedNoteIds] = useState([]);
   const [colorPickerVisible, setColorPickerVisible] = useState(false);
   const longPressTriggered = useRef(false);
+  const notesLoadRequest = useRef(0);
 
   const theme = systemScheme === "dark" ? APP_THEMES.dark : APP_THEMES.light;
   const title = activeTab === "notes" ? "Notes" : "Search";
@@ -86,8 +87,9 @@ export default function NotesScreen() {
 
   const refreshNotes = useCallback(
     async (sort = sortBy) => {
+      const requestId = ++notesLoadRequest.current;
       const items = await listNotes({ sortBy: sort });
-      setNotes(items);
+      if (requestId === notesLoadRequest.current) setNotes(items);
     },
     [sortBy],
   );
@@ -95,6 +97,7 @@ export default function NotesScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      const requestId = ++notesLoadRequest.current;
       (async () => {
         try {
           const [savedView, savedSort] = await Promise.all([
@@ -109,7 +112,7 @@ export default function NotesScreen() {
           setViewMode(validView);
           setSortBy(validSort);
           const items = await listNotes({ sortBy: validSort });
-          if (active) setNotes(items);
+          if (active && requestId === notesLoadRequest.current) setNotes(items);
         } catch {
           if (active)
             Alert.alert(
