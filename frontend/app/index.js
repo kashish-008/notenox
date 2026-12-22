@@ -134,13 +134,9 @@ export default function NotesScreen() {
 
   const clearSelection = useCallback(() => setSelectedNoteIds([]), []);
 
-  const toggleSelectAll = useCallback(() => {
-    if (notes.length > 0 && selectedNoteIds.length === notes.length) {
-      clearSelection();
-      return;
-    }
+  const selectAllNotes = useCallback(() => {
     setSelectedNoteIds(notes.map((note) => note.id));
-  }, [clearSelection, notes, selectedNoteIds.length]);
+  }, [notes]);
 
   const handleSelectionMenuAction = useCallback((action) => {
     const labels = {
@@ -327,7 +323,7 @@ export default function NotesScreen() {
                           .accent,
                         width: viewMode === "grid" ? "100%" : 5,
                         height: viewMode === "grid" ? 5 : "100%",
-                        borderRadius: 2,
+                        borderRadius: 0,
                       },
                     ]}
                   />
@@ -471,7 +467,7 @@ export default function NotesScreen() {
         selectedCount={selectedNoteIds.length}
         totalCount={notes.length}
         onExitSelection={clearSelection}
-        onToggleAll={toggleSelectAll}
+        onToggleAll={selectAllNotes}
         onSelectionMenuAction={handleSelectionMenuAction}
       />
       <GlassBottomBar
