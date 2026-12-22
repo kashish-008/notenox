@@ -376,29 +376,32 @@ export default function NoteEditorScreen() {
                 <View key={index} style={[styles.ruledLine, { borderBottomColor: theme.line }]} />
               ))}
             </View>
-            <TextInput
-              ref={bodyInputRef}
-              accessibilityLabel="Note body"
-              value={body}
-              onChangeText={value => { setBody(value); scheduleSave({ title, body: value }); }}
-              editable={editing && !completed}
-              pointerEvents={editing && !completed ? "auto" : "none"}
-              placeholder="Start writing…"
-              placeholderTextColor={theme.placeholder}
-              selectionColor={noteColors.accent}
-              style={[styles.bodyInput, { color: theme.text, opacity: mutedContent }]}
-              multiline
-              textAlignVertical="top"
-              scrollEnabled
-              underlineColorAndroid="transparent"
-            />
-            {!editing ? (
+            {editing && !completed ? (
+              <TextInput
+                key="note-body-editor"
+                ref={bodyInputRef}
+                accessibilityLabel="Note body"
+                value={body}
+                onChangeText={value => {
+                  setBody(value);
+                  scheduleSave({ title, body: value });
+                }}
+                autoFocus
+                placeholder="Start writing…"
+                placeholderTextColor={theme.placeholder}
+                selectionColor={noteColors.accent}
+                style={[styles.bodyInput, { color: theme.text }]}
+                multiline
+                textAlignVertical="top"
+                scrollEnabled
+                underlineColorAndroid="transparent"
+              />
+            ) : (
               <Pressable onPress={handleContentTap} style={StyleSheet.absoluteFill}>
-                {!body ? <Text style={[styles.emptyBodyHint, { color: theme.placeholder }]}>Double-tap to edit</Text> : null}
+                <Text style={[styles.bodyText, { color: theme.text, opacity: mutedContent }]}>{body || "Double-tap to edit"}</Text>
               </Pressable>
-            ) : null}
-          </View>
-        )}
+            )}
+          </View>}
       </KeyboardAvoidingView>
 
       <Modal visible={menuVisible} transparent animationType="fade" onRequestClose={() => setMenuVisible(false)}>
@@ -454,7 +457,8 @@ const styles = StyleSheet.create({
   bodyArea: { flex: 1, position: "relative", overflow: "hidden" },
   ruledLines: { ...StyleSheet.absoluteFillObject, paddingTop: 5 },
   ruledLine: { height: 26, borderBottomWidth: StyleSheet.hairlineWidth },
-  bodyInput: { flex: 1, paddingHorizontal: 19, paddingTop: 0, paddingBottom: 24, fontSize: 16, lineHeight: 26, textAlignVertical: "top", backgroundColor: "transparent" },
+  bodyInput: { flex: 1, paddingHorizontal: 19, paddingTop: 5, paddingBottom: 24, fontSize: 16, lineHeight: 26, textAlignVertical: "top", backgroundColor: "transparent" },
+  bodyText: { minHeight: "100%", paddingHorizontal: 19, paddingTop: 5, paddingBottom: 24, fontSize: 16, lineHeight: 26 },
   emptyBodyHint: { position: "absolute", top: 9, left: 19, fontSize: 15 },
   checklistContent: { paddingHorizontal: 20, paddingTop: 15 },
   checklistRow: { minHeight: 42, flexDirection: "row", alignItems: "center", gap: 12 },
