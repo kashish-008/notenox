@@ -61,7 +61,7 @@ export function NotesHeader({
 
   return (
     <>
-      <View style={[styles.header, { height: topInset + 62, backgroundColor: theme.header }]}>
+      <View style={[styles.header, { height: topInset + 58, backgroundColor: theme.header }]}>
         <View style={styles.headerContent}>
           {selectionMode ? (
             <View style={styles.selectionHeaderLeft}>
@@ -196,7 +196,7 @@ export function GlassBottomBar({
 
 const styles = StyleSheet.create({
   header: { position: "absolute", top: 0, left: 0, right: 0, zIndex: 20, justifyContent: "flex-end", shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.06, shadowRadius: 7, elevation: 2 },
-  headerContent: { height: 62, paddingLeft: 22, paddingRight: 8, paddingBottom: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerContent: { height: 58, paddingLeft: 22, paddingRight: 8, paddingBottom: 4, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   selectionHeaderLeft: { flexDirection: "row", alignItems: "center", gap: 13 },
   exitSelectionButton: { width: 32, height: 40, alignItems: "center", justifyContent: "center" },
   selectionCountButton: { minHeight: 40, justifyContent: "center", paddingHorizontal: 2 },
