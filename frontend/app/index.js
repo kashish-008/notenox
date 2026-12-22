@@ -217,7 +217,7 @@ export default function NotesScreen() {
                     borderRadius: viewMode === "grid" ? 0 : 5
                   }]} />
                   <View style={viewMode === "grid" ? styles.gridNoteContent : styles.noteRowContent}>
-                    <Text numberOfLines={viewMode === "grid" ? 3 : 1} style={[styles.noteTitle, { color: theme.text, opacity: note.isCompleted ? 0.55 : 1, textDecorationLine: note.isCompleted ? "line-through" : "none" }]}>
+                    <Text numberOfLines={viewMode === "grid" ? 3 : 1} style={[styles.noteTitle, viewMode === "list" && styles.listNoteTitle, { color: theme.text, opacity: note.isCompleted ? 0.55 : 1, textDecorationLine: note.isCompleted ? "line-through" : "none" }]}>
                       {note.title || "Untitled note"}
                     </Text>
                   </View>
@@ -231,7 +231,7 @@ export default function NotesScreen() {
                       {selectedNoteIds.includes(note.id) ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
                     </View>
                   ) : (
-                    <Text style={[styles.noteDate, viewMode === "grid" && styles.gridNoteDate, { color: theme.secondaryText }]}>
+                    <Text style={[styles.noteDate, viewMode === "grid" ? styles.gridNoteDate : styles.listNoteDate, { color: theme.secondaryText }]}>
                       {formatNoteDate(note.updatedAt)}
                     </Text>
                   )}
@@ -345,7 +345,7 @@ const styles = StyleSheet.create({
   scrollContent: { flexGrow: 1 },
   noteList: { paddingTop: 0, marginHorizontal: -4 },
   noteRow: {
-    minHeight: 72, marginBottom: 4, borderRadius: 4, overflow: "hidden",
+    minHeight: 68, marginBottom: 4, borderRadius: 4, overflow: "hidden",
     flexDirection: "row", alignItems: "stretch",
     borderWidth: StyleSheet.hairlineWidth, borderColor: "rgba(70,70,60,0.08)"
   },
@@ -357,9 +357,11 @@ const styles = StyleSheet.create({
   noteColorStrip: { flexShrink: 0 },
   gridNoteContent: { flex: 1, paddingHorizontal: 12, paddingTop: 12 },
   gridNoteDate: { alignSelf: "flex-start", marginTop: 12, paddingHorizontal: 12 },
-  noteRowContent: { flex: 1, minWidth: 0, paddingHorizontal: 13, paddingVertical: 14, justifyContent: "center" },
+  noteRowContent: { flex: 1, minWidth: 0, paddingHorizontal: 13, paddingVertical: 12, justifyContent: "center" },
   noteTitle: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2 },
   noteDate: { fontSize: 12, flexShrink: 0, alignSelf: "center", paddingRight: 14 },
+  listNoteTitle: { fontSize: 17 },
+  listNoteDate: { fontSize: 13 },
   selectionCheckbox: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
   listSelectionCheckbox: { alignSelf: "center", marginHorizontal: 14 },
   gridSelectionCheckbox: { position: "absolute", top: 12, right: 12 },
