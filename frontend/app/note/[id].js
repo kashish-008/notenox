@@ -187,6 +187,16 @@ export default function NoteEditorScreen() {
     }
   }, [completed, editing, enterEditMode, loading]);
 
+  useEffect(() => {
+    if (!editing || completed || loading || isChecklist) return undefined;
+
+    const frame = requestAnimationFrame(() => {
+      bodyInputRef.current?.focus();
+    });
+
+    return () => cancelAnimationFrame(frame);
+  }, [completed, editing, isChecklist, loading]);
+
   const toggleCompleted = useCallback(async () => {
     try {
       await flushDraft();
