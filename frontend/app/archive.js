@@ -3,7 +3,7 @@ import { Alert, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, Check, Lock, MoreVertical, Palette, Send, Trash2 } from "lucide-react-native";
-import { deleteNote, getNoteById, listArchive, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
+import { deleteNote, getNoteById, listArchive, unarchiveNote, updateNote, setNotesCompletion } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
 import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
@@ -55,7 +55,7 @@ export default function ArchiveScreen() {
     try {
       if (action === "check") {
         const shouldComplete = !selectedNotes.every(note => note.isCompleted);
-        for (const note of selectedNotes) await updateNote(note.id, { isCompleted: shouldComplete });
+        await setNotesCompletion(selectedNotes.map(note => note.id), shouldComplete);
         clearSelection();
         await refresh();
       } else if (action === "archive") {
