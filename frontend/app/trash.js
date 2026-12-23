@@ -69,6 +69,7 @@ export default function TrashScreen() {
     refresh(() => active);
     return () => {
       active = false;
+      notesLoadRequest.current += 1;
     };
   }, [refresh]));
 
