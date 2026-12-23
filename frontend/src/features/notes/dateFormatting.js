@@ -1,5 +1,5 @@
-export function formatNoteDate(value, now = new Date()) {
-  if (!value) return "";
+export function formatNoteDate(value, now = new Date(), { emptyWhenMissing = true } = {}) {
+  if (emptyWhenMissing && !value) return "";
 
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
