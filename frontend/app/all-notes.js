@@ -44,7 +44,7 @@ export default function AllNotesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 20) + 24 }}
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 64, paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + 24 }}
         showsVerticalScrollIndicator={false}>
         <PageHeader title="All Notes" theme={theme} onBack={() => router.back()} />
         {notes.length ? (
@@ -53,20 +53,21 @@ export default function AllNotesScreen() {
               const colors = getNoteColors(note.color, theme.mode);
               const archived = Boolean(note.archivedAt);
               return (
-                <View key={note.id} style={[styles.noteRow, { backgroundColor: colors.surface, borderColor: theme.hairline }]}>
+                <View key={note.id} style={[styles.noteRow, { backgroundColor: colors.surface, borderColor: "rgba(70,70,60,0.08)" }]}>
                   <View style={[styles.colorStrip, { backgroundColor: colors.accent }]} />
-                  <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })} style={styles.noteCopy}>
-                    <Text numberOfLines={1} style={[styles.noteTitle, { color: theme.text, textDecorationLine: note.isCompleted ? "line-through" : "none", opacity: note.isCompleted ? 0.55 : 1 }]}>{note.title || "Untitled note"}</Text>
-                    <View style={styles.noteMeta}>
-                      {archived ? <Text style={[styles.status, { color: theme.secondaryText }]}>Archived</Text> : null}
-                      <Text style={[styles.noteDate, { color: theme.secondaryText }]}>{formatDate(note.updatedAt)}</Text>
-                    </View>
+                  <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })} style={styles.noteRowContent}>
+                    <Text numberOfLines={1} style={[styles.noteTitle, styles.listNoteTitle, { color: theme.text, textDecorationLine: note.isCompleted ? "line-through" : "none", opacity: note.isCompleted ? 0.55 : 1 }]}>{note.title || "Untitled note"}</Text>
                   </Pressable>
                   {archived ? (
-                    <Pressable accessibilityRole="button" accessibilityLabel="Restore archived note" onPress={() => restoreArchivedNote(note.id)} style={styles.restoreButton}>
-                      <RotateCcw size={17} color={theme.icon} strokeWidth={1.8} />
-                    </Pressable>
-                  ) : null}
+                    <View style={styles.archivedActions}>
+                      <Text style={[styles.noteDate, styles.archivedDate, { color: theme.secondaryText }]}>Archived · {formatDate(note.updatedAt)}</Text>
+                      <Pressable accessibilityRole="button" accessibilityLabel="Restore archived note" onPress={() => restoreArchivedNote(note.id)} style={styles.restoreButton}>
+                        <RotateCcw size={16} color={theme.icon} strokeWidth={1.8} />
+                      </Pressable>
+                    </View>
+                  ) : (
+                    <Text style={[styles.noteDate, styles.listNoteDate, { color: theme.secondaryText }]}>{formatDate(note.updatedAt)}</Text>
+                  )}
                 </View>
               );
             })}
@@ -85,15 +86,36 @@ export default function AllNotesScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  noteList: { marginTop: 12, gap: 7 },
-  noteRow: { minHeight: 66, flexDirection: "row", alignItems: "stretch", borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden" },
-  colorStrip: { width: 4 },
-  noteCopy: { flex: 1, justifyContent: "center", paddingHorizontal: 12, paddingVertical: 11 },
-  noteTitle: { fontSize: 15, fontWeight: "600" },
-  noteMeta: { flexDirection: "row", alignItems: "center", gap: 9, marginTop: 5 },
-  status: { fontSize: 10, fontWeight: "600" },
-  noteDate: { fontSize: 11 },
-  restoreButton: { width: 44, alignItems: "center", justifyContent: "center" },
+  noteList: { paddingTop: 0, marginHorizontal: -4 },
+  noteRow: {
+    minHeight: 64,
+    marginBottom: 4,
+    borderRadius: 2,
+    overflow: "hidden",
+    flexDirection: "row",
+    alignItems: "stretch",
+    borderWidth: 1.5,
+  },
+  colorStrip: { width: 4, flexShrink: 0 },
+  noteRowContent: {
+    flex: 1,
+    minWidth: 0,
+    paddingHorizontal: 13,
+    paddingVertical: 12,
+    justifyContent: "center",
+  },
+  noteTitle: { fontSize: 16, fontWeight: "500", letterSpacing: -0.2 },
+  listNoteTitle: { fontSize: 20 },
+  noteDate: {
+    fontSize: 12,
+    flexShrink: 0,
+    alignSelf: "center",
+    paddingRight: 14,
+  },
+  listNoteDate: { fontSize: 14 },
+  archivedActions: { flexDirection: "row", alignItems: "center", paddingRight: 4 },
+  archivedDate: { fontSize: 11, paddingRight: 6 },
+  restoreButton: { width: 34, height: 48, alignItems: "center", justifyContent: "center" },
   empty: { minHeight: 320, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" }
