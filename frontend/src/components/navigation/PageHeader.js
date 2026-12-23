@@ -15,7 +15,7 @@ export function PageHeader({ title, theme, onBack, right, topInset = 0 }) {
 }
 
 const styles = StyleSheet.create({
-  header: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, borderBottomWidth: 0, shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4, zIndex: 20 },
+  header: { position: "absolute", top: 0, left: 0, right: 0, flexDirection: "row", alignItems: "center", paddingHorizontal: 16, borderBottomWidth: StyleSheet.hairlineWidth, shadowColor: "#000000", shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.08, shadowRadius: 8, elevation: 4, zIndex: 20 },
   back: { width: 44, height: 44, alignItems: "flex-start", justifyContent: "center" },
   title: { flex: 1, fontSize: 20, fontWeight: "600", letterSpacing: -0.45 },
   right: { minWidth: 44, alignItems: "flex-end" }
