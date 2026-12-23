@@ -321,8 +321,8 @@ export default function NoteEditorScreen() {
           router.push({ pathname: "/note-lock/[id]", params: { id: noteId, action: "lock", returnTo } });
         } else {
           const value = await getNoteById(noteId);
-          const checklistText = (value?.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\\n");
-          const message = [value?.title, value?.body || checklistText].filter(Boolean).join("\\n\\n");
+          const checklistText = (value?.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\n");
+          const message = [value?.title, value?.body || checklistText].filter(Boolean).join("\n\n");
           await Share.share({ title: value?.title || "Notenox note", message: message || " " });
         }
       } catch {
