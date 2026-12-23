@@ -156,6 +156,7 @@ export function GlassBottomBar({
     const actions = customSelectionActions || defaultActions;
     const defaultMoreActions = [
       { id: "duplicate", label: "Duplicate note", Icon: Copy },
+      { id: "check", label: "Check", Icon: Check },
       { id: "pin", label: "Pin", Icon: Pin },
       { id: "send", label: "Send", Icon: Send },
       { id: "lock", label: "Lock", Icon: Lock }
