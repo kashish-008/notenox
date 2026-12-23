@@ -61,11 +61,11 @@ export default function AllNotesScreen() {
       } else if (action === "send") {
         const note = await getNoteById(id);
         if (!note) throw new Error("Note unavailable");
-        const text = [note.title, note.body].filter(Boolean).join("\n\n") ||
-          (note.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\n");
+        const checklistText = (note.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\n");
+        const text = [note.title, note.body || checklistText].filter(Boolean).join("\n\n");
         await Share.share({ title: note.title || "Notenox note", message: text || " " });
       } else if (action === "lock") {
-        router.push({ pathname: "/note-lock/[id]", params: { id } });
+        router.push({ pathname: "/note-lock/[id]", params: { id, returnTo: "/all-notes" } });
       }
     } catch {
       Alert.alert("Couldn't complete action", "The selected note could not be updated. Please try again.");
