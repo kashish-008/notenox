@@ -2,11 +2,28 @@ import { useCallback, useState } from "react";
 import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Archive, RotateCcw, Trash2 } from "lucide-react-native";
-import { deleteNote, listArchive, unarchiveNote } from "../src/features/notes/noteRepository.js";
+import { Archive } from "lucide-react-native";
+import { deleteNote, listArchive } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import { getNoteColors } from "../src/theme/tokens.js";
+
+function formatArchiveDate(value, now = new Date()) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const sameDay =
+    date.getFullYear() === now.getFullYear() &&
+    date.getMonth() === now.getMonth() &&
+    date.getDate() === now.getDate();
+  if (sameDay) {
+    return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+  }
+  if (date.getFullYear() === now.getFullYear()) {
+    return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+  }
+  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+}
 
 export default function ArchiveScreen() {
   const router = useRouter();
@@ -20,16 +37,6 @@ export default function ArchiveScreen() {
   }, []);
 
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
-
-  const handleRestore = (id) => {
-    Alert.alert("Move to Notes?", "This note will return to your main notes list.", [
-      { text: "Cancel", style: "cancel" },
-      { text: "Restore", onPress: async () => {
-        try { await unarchiveNote(id); await refresh(); }
-        catch { Alert.alert("Couldn't restore note", "Please try again."); }
-      } }
-    ]);
-  };
 
   const handleDelete = (id) => {
     Alert.alert("Move to Trash?", "You can recover this note from Trash later.", [
@@ -51,24 +58,14 @@ export default function ArchiveScreen() {
           <View style={styles.noteList}>
             {notes.map(note => {
               const colors = getNoteColors(note.color, theme.mode);
-              const archivedDate = note.archivedAt
-                ? new Date(note.archivedAt).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })
-                : "";
               return (
                 <View key={note.id} style={[styles.noteRow, { backgroundColor: colors.surface, borderColor: "rgba(70,70,60,0.08)" }]}>
                   <View style={[styles.colorStrip, { backgroundColor: colors.accent }]} />
                   <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: "/note/[id]", params: { id: note.id } })} style={styles.noteCopy}>
+                    <Archive size={16} color={theme.secondaryText} strokeWidth={1.8} />
                     <Text numberOfLines={1} style={[styles.noteTitle, { color: theme.text }]}>{note.title || "Untitled note"}</Text>
                   </Pressable>
-                  <View style={styles.actions}>
-                    <Text style={[styles.noteDate, { color: theme.secondaryText }]}>Archived · {archivedDate}</Text>
-                    <Pressable accessibilityRole="button" accessibilityLabel="Restore note to Notes" onPress={() => handleRestore(note.id)} style={styles.action}>
-                      <RotateCcw size={17} color={theme.icon} strokeWidth={1.8} />
-                    </Pressable>
-                    <Pressable accessibilityRole="button" accessibilityLabel="Move note to Trash" onPress={() => handleDelete(note.id)} style={styles.action}>
-                      <Trash2 size={16} color={theme.secondaryText} strokeWidth={1.8} />
-                    </Pressable>
-                  </View>
+                  <Text style={[styles.noteDate, { color: theme.secondaryText }]}>{formatArchiveDate(note.archivedAt)}</Text>
                 </View>
               );
             })}
@@ -101,14 +98,20 @@ const styles = StyleSheet.create({
   noteCopy: {
     flex: 1,
     minWidth: 0,
-    paddingHorizontal: 13,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 10,
     paddingVertical: 12,
-    justifyContent: "center",
   },
-  noteTitle: { fontSize: 20, fontWeight: "500", letterSpacing: -0.2 },
-  actions: { flexDirection: "row", alignItems: "center", paddingRight: 4 },
-  noteDate: { fontSize: 11, flexShrink: 0, paddingRight: 5 },
-  action: { width: 34, height: 48, alignItems: "center", justifyContent: "center" },
+  noteTitle: { flex: 1, minWidth: 0, fontSize: 20, fontWeight: "500", letterSpacing: -0.2 },
+  noteDate: {
+    fontSize: 14,
+    flexShrink: 0,
+    alignSelf: "center",
+    paddingRight: 14,
+    paddingLeft: 6,
+  },
   empty: { minHeight: 340, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" }
