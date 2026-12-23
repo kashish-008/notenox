@@ -248,7 +248,7 @@ export default function TrashScreen() {
                     </View>
                   ) : (
                     <Text style={[styles.noteDate, { color: theme.secondaryText }]}>
-                      {formatTrashNoteDate(note.updatedAt)}
+                      {formatTrashNoteDate(note.deletedAt)}
                     </Text>
                   )}
                 </Pressable>
