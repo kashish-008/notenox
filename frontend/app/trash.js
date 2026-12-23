@@ -35,9 +35,14 @@ export default function TrashScreen() {
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
   const isScreenFocused = useRef(false);
-  const { selectedNotes, selectionMode, toggleSelection, clearSelection, selectAll } = useNoteSelection(sortedNotes, selectedIds, setSelectedIds);
 
   const sortedNotes = useMemo(() => sortTrashNotes(notes, sortBy), [notes, sortBy]);
+  const {
+    selectionMode,
+    toggleSelection,
+    clearSelection,
+    selectAll,
+  } = useNoteSelection(sortedNotes, selectedIds, setSelectedIds);
 
   const refresh = useCallback(async () => {
     const requestId = ++notesLoadRequest.current;
