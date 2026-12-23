@@ -45,30 +45,31 @@ export default function TrashScreen() {
   const [confirmDialog, setConfirmDialog] = useState(null);
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
+  const isScreenFocused = useRef(false);
   const selectionMode = selectedIds.length > 0;
 
   const sortedNotes = useMemo(() => sortTrashNotes(notes, sortBy), [notes, sortBy]);
   const selectedNotes = sortedNotes.filter(note => selectedIds.includes(note.id));
 
-  const refresh = useCallback(async (isActive = () => true) => {
+  const refresh = useCallback(async () => {
     const requestId = ++notesLoadRequest.current;
     try {
       const items = await listTrash();
-      if (!isActive() || requestId !== notesLoadRequest.current) return;
+      if (!isScreenFocused.current || requestId !== notesLoadRequest.current) return;
       setNotes(items);
       setSelectedIds(current => current.filter(id => items.some(note => note.id === id)));
     } catch {
-      if (isActive() && requestId === notesLoadRequest.current) {
+      if (isScreenFocused.current && requestId === notesLoadRequest.current) {
         Alert.alert("Couldn't load Trash", "Deleted notes could not be loaded from this device.");
       }
     }
   }, []);
 
   useFocusEffect(useCallback(() => {
-    let active = true;
-    refresh(() => active);
+    isScreenFocused.current = true;
+    refresh();
     return () => {
-      active = false;
+      isScreenFocused.current = false;
       notesLoadRequest.current += 1;
     };
   }, [refresh]));
