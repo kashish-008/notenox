@@ -198,7 +198,7 @@ export default function TrashScreen() {
                   }}
                 />
               );
-            })}}
+            })}
           </View>
         ) : (
           <View style={styles.empty}>
