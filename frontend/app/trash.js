@@ -4,13 +4,13 @@ import { useNoteSelection } from "../src/features/notes/useNoteSelection.js";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowDownAZ, CalendarClock, Check, MoreVertical, RotateCcw, Trash2 } from "lucide-react-native";
-import { getNoteColors } from "../src/theme/tokens.js";
 import { listTrash, restoreNote, permanentlyDeleteNote } from "../src/features/notes/noteRepository.js";
 import { sortTrashNotes } from "../src/features/notes/noteSorting.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
+import NoteListRow from "../src/components/notes/NoteListRow.js";
 import { formatNoteDate as formatSharedNoteDate } from "../src/features/notes/dateFormatting.js";
 
 const SORT_OPTIONS = [
@@ -174,15 +174,16 @@ export default function TrashScreen() {
         {sortedNotes.length ? (
           <View style={styles.noteList}>
             {sortedNotes.map(note => {
-              const colors = getNoteColors(note.color, theme.mode);
               const selected = selectedIds.includes(note.id);
               return (
-                <Pressable
+                <NoteListRow
                   key={note.id}
-                  accessibilityRole="button"
-                  accessibilityLabel={note.title || "Untitled note"}
-                  accessibilityState={{ selected }}
-                  delayLongPress={450}
+                  note={note}
+                  selected={selected}
+                  selectionMode={selectionMode}
+                  leadingIcon={Trash2}
+                  theme={theme}
+                  dateLabel={formatTrashNoteDate(note.deletedAt)}
                   onPressIn={() => { longPressTriggered.current = false; }}
                   onLongPress={() => {
                     longPressTriggered.current = true;
@@ -195,50 +196,9 @@ export default function TrashScreen() {
                     }
                     if (selectionMode) toggleSelection(note.id);
                   }}
-                  style={({ pressed }) => [
-                    styles.noteRow,
-                    {
-                      backgroundColor: colors.surface,
-                      borderColor: selected ? theme.accent : "rgba(70,70,60,0.08)",
-                      opacity: pressed ? 0.78 : 1
-                    }
-                  ]}
-                >
-                  <View style={[styles.colorStrip, { backgroundColor: colors.accent }]} />
-                  <View style={styles.noteCopy}>
-                    <Trash2 size={16} color={theme.secondaryText} strokeWidth={1.8} />
-                    <Text
-                      numberOfLines={1}
-                      style={[
-                        styles.noteTitle,
-                        {
-                          color: theme.text,
-                          textDecorationLine: note.isCompleted ? "line-through" : "none",
-                          opacity: note.isCompleted ? 0.55 : 1
-                        }
-                      ]}
-                    >
-                      {note.title || "Untitled note"}
-                    </Text>
-                  </View>
-                  {selectionMode ? (
-                    <View style={[
-                      styles.checkbox,
-                      {
-                        backgroundColor: selected ? theme.accent : "transparent",
-                        borderColor: selected ? theme.accent : theme.secondaryText
-                      }
-                    ]}>
-                      {selected ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
-                    </View>
-                  ) : (
-                    <Text style={[styles.noteDate, { color: theme.secondaryText }]}>
-                      {formatTrashNoteDate(note.deletedAt)}
-                    </Text>
-                  )}
-                </Pressable>
+                />
               );
-            })}
+            })}}
           </View>
         ) : (
           <View style={styles.empty}>
@@ -330,37 +290,6 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   menuButton: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
   noteList: { paddingTop: 0, marginHorizontal: -4 },
-  noteRow: {
-    minHeight: 64,
-    marginBottom: 4,
-    borderRadius: 2,
-    overflow: "hidden",
-    flexDirection: "row",
-    alignItems: "stretch",
-    borderWidth: 1.5
-  },
-  colorStrip: { width: 4, flexShrink: 0 },
-  noteCopy: {
-    flex: 1,
-    minWidth: 0,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 12
-  },
-  noteTitle: { flex: 1, minWidth: 0, fontSize: 20, fontWeight: "500", letterSpacing: -0.2 },
-  noteDate: { fontSize: 14, flexShrink: 0, alignSelf: "center", paddingRight: 14, paddingLeft: 6 },
-  checkbox: {
-    width: 21,
-    height: 21,
-    borderRadius: 11,
-    borderWidth: 1.4,
-    alignSelf: "center",
-    alignItems: "center",
-    justifyContent: "center",
-    marginRight: 13
-  },
   empty: { minHeight: 340, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" },
