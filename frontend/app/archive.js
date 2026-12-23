@@ -31,20 +31,31 @@ export default function ArchiveScreen() {
   const [colorPickerVisible, setColorPickerVisible] = useState(false);
   const [confirmDialog, setConfirmDialog] = useState(null);
   const longPressTriggered = useRef(false);
+  const notesLoadRequest = useRef(0);
   const selectionMode = selectedIds.length > 0;
   const selectedNote = notes.find(note => note.id === selectedIds[0]);
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (isActive = () => true) => {
+    const requestId = ++notesLoadRequest.current;
     try {
       const items = await listArchive();
+      if (!isActive() || requestId !== notesLoadRequest.current) return;
       setNotes(items);
       setSelectedIds(current => current.filter(id => items.some(note => note.id === id)));
     } catch {
-      Alert.alert("Couldn't load Archive", "Archived notes could not be loaded from this device.");
+      if (isActive() && requestId === notesLoadRequest.current) {
+        Alert.alert("Couldn't load Archive", "Archived notes could not be loaded from this device.");
+      }
     }
   }, []);
 
-  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  useFocusEffect(useCallback(() => {
+    let active = true;
+    refresh(() => active);
+    return () => {
+      active = false;
+    };
+  }, [refresh]));
   const clearSelection = useCallback(() => setSelectedIds([]), []);
   const toggleSelection = useCallback(id => setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]), []);
   const selectAll = useCallback(() => setSelectedIds(notes.map(note => note.id)), [notes]);
