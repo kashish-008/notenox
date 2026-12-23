@@ -55,7 +55,7 @@ export default function SettingsScreen() {
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 20) + 28 }}
         showsVerticalScrollIndicator={false}>
-        <PageHeader title="Settings" theme={theme} onBack={() => router.back()} />
+        <PageHeader title="Settings" theme={theme} onBack={() => router.back()} bleed={10} />
 
         <Section title="Appearance" theme={theme}>
           <View style={styles.appearanceOptions}>
