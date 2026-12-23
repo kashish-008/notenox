@@ -18,6 +18,7 @@ import {
 export default function NoteLockScreen() {
   const params = useLocalSearchParams();
   const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo || "/";
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
@@ -72,7 +73,7 @@ export default function NoteLockScreen() {
         await setNoteLockPin(pin);
         await lockNote(noteId);
         clearNoteUnlockFor(noteId);
-        router.back();
+        router.replace(returnTo);
         return;
       }
       const valid = await verifyNoteLockPin(pin);
@@ -86,14 +87,14 @@ export default function NoteLockScreen() {
       } else {
         await lockNote(noteId);
         clearNoteUnlockFor(noteId);
-        router.back();
+        router.replace(returnTo);
         return;
       }
       router.replace({ pathname: "/note/[id]", params: { id: noteId } });
     } catch {
       Alert.alert("Couldn't update note lock", "Your note lock could not be updated. Please try again.");
     }
-  }, [configured, confirmation, locked, noteId, pin, router]);
+  }, [configured, confirmation, locked, noteId, pin, returnTo, router]);
 
   const unlockWithBiometrics = useCallback(async () => {
     setError("");
