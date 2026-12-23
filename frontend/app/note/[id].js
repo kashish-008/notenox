@@ -27,6 +27,7 @@ import {
   updateChecklistItem
 } from "../../src/features/notes/checklistRepository.js";
 import { getNoteColors, NOTE_COLORS } from "../../src/theme/tokens.js";
+import { isNoteLocked, isNoteUnlockedInSession } from "../../src/features/notes/noteLockRepository.js";
 
 const DOUBLE_TAP_DELAY = 320;
 const MENU_ACTIONS = [
@@ -82,6 +83,10 @@ export default function NoteEditorScreen() {
 
   const loadNote = useCallback(async () => {
     try {
+      if (await isNoteLocked(noteId) && !isNoteUnlockedInSession(noteId)) {
+        router.replace({ pathname: "/note-lock/[id]", params: { id: noteId } });
+        return;
+      }
       const value = await getNoteById(noteId);
       if (!value || value.deletedAt) {
         Alert.alert("Note unavailable", "This note could not be found.");
@@ -270,11 +275,23 @@ export default function NoteEditorScreen() {
     } else if (action === "find") {
       setFindQuery("");
       setFindVisible(true);
-    } else {
-      const labels = { send: "Send", reminder: "Reminder", lock: "Lock", archive: "Archive" };
-      Alert.alert(labels[action] || "Coming soon", "This action will be available in a future update.");
+    } else if (action === "lock") {
+      router.push({ pathname: "/note-lock/[id]", params: { id: noteId } });
+    } else if (action === "send") {
+      (async () => {
+        try {
+          const value = await getNoteById(noteId);
+          const message = [value?.title, value?.body].filter(Boolean).join("\\n\\n") ||
+            (value?.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\\n");
+          await Share.share({ title: value?.title || "Notenox note", message: message || " " });
+        } catch {
+          Alert.alert("Couldn't share note", "The note could not be shared. Please try again.");
+        }
+      })();
+    } else if (action === "reminder") {
+      Alert.alert("Reminder", "Reminders will be available in a future update.");
     }
-  }, [handleArchive, handleDelete, toggleCompleted]);
+  }, [handleArchive, handleDelete, noteId, router, toggleCompleted]);
 
   const saveAndReturnToView = useCallback(async () => {
     try {
