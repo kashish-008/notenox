@@ -1,13 +1,35 @@
 import { useCallback, useMemo, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import {
+  Alert,
+  Pressable,
+  ScrollView,
+  StatusBar,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useNoteSelection } from "../src/features/notes/useNoteSelection.js";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowDownAZ, CalendarClock, Check, MoreVertical, RotateCcw, Trash2 } from "lucide-react-native";
-import { listTrash, restoreNote, permanentlyDeleteNote } from "../src/features/notes/noteRepository.js";
+import {
+  ArrowDownAZ,
+  CalendarClock,
+  Check,
+  MoreVertical,
+  RotateCcw,
+  Trash2,
+} from "lucide-react-native";
+import {
+  listTrash,
+  restoreNote,
+  permanentlyDeleteNote,
+} from "../src/features/notes/noteRepository.js";
 import { sortTrashNotes } from "../src/features/notes/noteSorting.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
-import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
+import {
+  NotesHeader,
+  GlassBottomBar,
+} from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
 import NoteListRow from "../src/components/notes/NoteListRow.js";
@@ -16,7 +38,7 @@ import { formatNoteDate as formatSharedNoteDate } from "../src/features/notes/da
 const SORT_OPTIONS = [
   { id: "deleted", label: "Deleted time", Icon: Trash2 },
   { id: "created", label: "Created time", Icon: CalendarClock },
-  { id: "alphabetical", label: "A–Z", Icon: ArrowDownAZ }
+  { id: "alphabetical", label: "A–Z", Icon: ArrowDownAZ },
 ];
 
 export function formatTrashNoteDate(value, now = new Date()) {
@@ -36,75 +58,97 @@ export default function TrashScreen() {
   const notesLoadRequest = useRef(0);
   const isScreenFocused = useRef(false);
 
-  const sortedNotes = useMemo(() => sortTrashNotes(notes, sortBy), [notes, sortBy]);
-  const {
-    selectionMode,
-    toggleSelection,
-    clearSelection,
-    selectAll,
-  } = useNoteSelection(sortedNotes, selectedIds, setSelectedIds);
+  const sortedNotes = useMemo(
+    () => sortTrashNotes(notes, sortBy),
+    [notes, sortBy],
+  );
+  const { selectionMode, toggleSelection, clearSelection, selectAll } =
+    useNoteSelection(sortedNotes, selectedIds, setSelectedIds);
 
   const refresh = useCallback(async () => {
     const requestId = ++notesLoadRequest.current;
     try {
       const items = await listTrash();
-      if (!isScreenFocused.current || requestId !== notesLoadRequest.current) return;
+      if (!isScreenFocused.current || requestId !== notesLoadRequest.current)
+        return;
       setNotes(items);
-      setSelectedIds(current => current.filter(id => items.some(note => note.id === id)));
+      setSelectedIds((current) =>
+        current.filter((id) => items.some((note) => note.id === id)),
+      );
     } catch {
       if (isScreenFocused.current && requestId === notesLoadRequest.current) {
-        Alert.alert("Couldn't load Trash", "Deleted notes could not be loaded from this device.");
+        Alert.alert(
+          "Couldn't load Trash",
+          "Deleted notes could not be loaded from this device.",
+        );
       }
     }
   }, []);
 
-  useFocusEffect(useCallback(() => {
-    isScreenFocused.current = true;
-    refresh();
-    return () => {
-      isScreenFocused.current = false;
-      notesLoadRequest.current += 1;
-    };
-  }, [refresh]));
+  useFocusEffect(
+    useCallback(() => {
+      isScreenFocused.current = true;
+      refresh();
+      return () => {
+        isScreenFocused.current = false;
+        notesLoadRequest.current += 1;
+      };
+    }, [refresh]),
+  );
 
+  const handleRestore = useCallback(
+    async (ids) => {
+      try {
+        for (const id of ids) await restoreNote(id);
+        clearSelection();
+        await refresh();
+      } catch {
+        Alert.alert(
+          "Couldn't restore notes",
+          "Some selected notes could not be restored. Please try again.",
+        );
+        await refresh();
+      }
+    },
+    [clearSelection, refresh],
+  );
 
-  const handleRestore = useCallback(async ids => {
-    try {
-      for (const id of ids) await restoreNote(id);
-      clearSelection();
-      await refresh();
-    } catch {
-      Alert.alert("Couldn't restore notes", "Some selected notes could not be restored. Please try again.");
-      await refresh();
-    }
-  }, [clearSelection, refresh]);
-
-  const handlePermanentDelete = useCallback(ids => {
-    setConfirmDialog({
-      title: ids.length === 1 ? "Delete permanently?" : "Delete notes permanently?",
-      message: "This action cannot be undone.",
-      confirmLabel: "Delete permanently",
-      destructive: true,
-      onConfirm: async () => {
-        setConfirmDialog(null);
-        try {
-          for (const id of ids) await permanentlyDeleteNote(id);
-          clearSelection();
-          await refresh();
-        } catch {
-          Alert.alert("Couldn't delete notes", "Some selected notes could not be permanently deleted. Please try again.");
-          await refresh();
-        }
-      },
-    });
-  }, [clearSelection, refresh]);
+  const handlePermanentDelete = useCallback(
+    (ids) => {
+      setConfirmDialog({
+        title:
+          ids.length === 1
+            ? "Delete permanently?"
+            : "Delete notes permanently?",
+        message: "This action cannot be undone.",
+        confirmLabel: "Delete permanently",
+        destructive: true,
+        onConfirm: async () => {
+          setConfirmDialog(null);
+          try {
+            for (const id of ids) await permanentlyDeleteNote(id);
+            clearSelection();
+            await refresh();
+          } catch {
+            Alert.alert(
+              "Couldn't delete notes",
+              "Some selected notes could not be permanently deleted. Please try again.",
+            );
+            await refresh();
+          }
+        },
+      });
+    },
+    [clearSelection, refresh],
+  );
 
   const handleClearTrash = useCallback(() => {
     setMenuVisible(false);
     if (!notes.length) return;
     setConfirmDialog({
       title: "Clear Trash?",
-      message: "All notes in Trash will be permanently deleted. This action cannot be undone.",
+      message:
+        "All notes in Trash will be permanently deleted. This action cannot be undone.",
       confirmLabel: "Clear Trash",
       destructive: true,
       onConfirm: async () => {
@@ -114,66 +158,78 @@ export default function TrashScreen() {
           clearSelection();
           await refresh();
         } catch {
-          Alert.alert("Couldn't clear Trash", "Some notes could not be permanently deleted. Please try again.");
+          Alert.alert(
+            "Couldn't clear Trash",
+            "Some notes could not be permanently deleted. Please try again.",
+          );
           await refresh();
         }
       },
     });
   }, [clearSelection, notes, refresh]);
 
-  const handleSelectionAction = useCallback(action => {
-    if (action === "restore") {
-      setConfirmDialog({
-        title: selectedIds.length === 1 ? "Restore note?" : "Restore notes?",
-        message: selectedIds.length === 1
-          ? "This note will be moved back to your notes."
-          : "The selected notes will be moved back to your notes.",
-        confirmLabel: "Restore",
-        onConfirm: async () => {
-          setConfirmDialog(null);
-          await handleRestore(selectedIds);
-        },
-      });
-    }
-    if (action === "permanentDelete") handlePermanentDelete(selectedIds);
-  }, [handlePermanentDelete, handleRestore, selectedIds]);
+  const handleSelectionAction = useCallback(
+    (action) => {
+      if (action === "restore") {
+        setConfirmDialog({
+          title: selectedIds.length === 1 ? "Restore note?" : "Restore notes?",
+          message:
+            selectedIds.length === 1
+              ? "This note will be moved back to your notes."
+              : "The selected notes will be moved back to your notes.",
+          confirmLabel: "Restore",
+          onConfirm: async () => {
+            setConfirmDialog(null);
+            await handleRestore(selectedIds);
+          },
+        });
+      }
+      if (action === "permanentDelete") handlePermanentDelete(selectedIds);
+    },
+    [handlePermanentDelete, handleRestore, selectedIds],
+  );
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} backgroundColor={theme.header} />
+      <StatusBar
+        barStyle={theme.mode === "dark" ? "light-content" : "dark-content"}
+        backgroundColor={theme.header}
+      />
       {!selectionMode ? (
-          <PageHeader
-            title="Trash"
-            theme={theme}
-            onBack={() => router.back()}
-            topInset={insets.top}
-            right={
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Trash options"
-                accessibilityState={{ expanded: menuVisible }}
-                hitSlop={10}
-                onPress={() => setMenuVisible(value => !value)}
-                style={({ pressed }) => [styles.menuButton, { opacity: pressed ? 0.55 : 1 }]}
-              >
-                <MoreVertical size={21} color={theme.icon} strokeWidth={1.9} />
-              </Pressable>
-            }
-          />
-        ) : null}
+        <PageHeader
+          title="Trash"
+          theme={theme}
+          onBack={() => router.back()}
+          topInset={insets.top}
+          right={
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Trash options"
+              accessibilityState={{ expanded: menuVisible }}
+              hitSlop={10}
+              onPress={() => setMenuVisible((value) => !value)}
+              style={({ pressed }) => [
+                styles.menuButton,
+                { opacity: pressed ? 0.55 : 1 },
+              ]}
+            >
+              <MoreVertical size={21} color={theme.icon} strokeWidth={1.9} />
+            </Pressable>
+          }
+        />
+      ) : null}
       <ScrollView
         contentContainerStyle={{
           paddingTop: insets.top + 64,
           paddingHorizontal: 8,
-          paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24)
+          paddingBottom:
+            Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24),
         }}
         showsVerticalScrollIndicator={false}
       >
-
-
         {sortedNotes.length ? (
           <View style={styles.noteList}>
-            {sortedNotes.map(note => {
+            {sortedNotes.map((note) => {
               const selected = selectedIds.includes(note.id);
               return (
                 <NoteListRow
@@ -184,10 +240,13 @@ export default function TrashScreen() {
                   leadingIcon={Trash2}
                   theme={theme}
                   dateLabel={formatTrashNoteDate(note.deletedAt)}
-                  onPressIn={() => { longPressTriggered.current = false; }}
+                  onPressIn={() => {
+                    longPressTriggered.current = false;
+                  }}
                   onLongPress={() => {
                     longPressTriggered.current = true;
-                    if (!selected) setSelectedIds(current => [...current, note.id]);
+                    if (!selected)
+                      setSelectedIds((current) => [...current, note.id]);
                   }}
                   onPress={() => {
                     if (longPressTriggered.current) {
@@ -203,9 +262,12 @@ export default function TrashScreen() {
         ) : (
           <View style={styles.empty}>
             <Trash2 size={27} color={theme.secondaryText} strokeWidth={1.6} />
-            <Text style={[styles.emptyTitle, { color: theme.text }]}>Trash is empty</Text>
+            <Text style={[styles.emptyTitle, { color: theme.text }]}>
+              Trash is empty
+            </Text>
             <Text style={[styles.emptyText, { color: theme.secondaryText }]}>
-              Notes you delete will appear here until you permanently remove them.
+              Notes you delete will appear here until you permanently remove
+              them.
             </Text>
           </View>
         )}
@@ -235,7 +297,12 @@ export default function TrashScreen() {
           onSelectionAction={handleSelectionAction}
           selectionActions={[
             { id: "restore", label: "Restore", Icon: RotateCcw },
-            { id: "permanentDelete", label: "Permanently delete", Icon: Trash2, destructive: true }
+            {
+              id: "permanentDelete",
+              label: "Permanently delete",
+              Icon: Trash2,
+              destructive: true,
+            },
           ]}
           selectionMoreActions={[]}
         />
@@ -243,31 +310,67 @@ export default function TrashScreen() {
 
       {menuVisible && !selectionMode ? (
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          <Pressable accessibilityLabel="Close Trash menu" onPress={() => setMenuVisible(false)} style={StyleSheet.absoluteFill} />
-          <View style={[styles.menu, { top: insets.top + 62, backgroundColor: theme.surface, borderColor: theme.glassBorder }]}>
-            <Text style={[styles.menuHeading, { color: theme.secondaryText }]}>Sort by</Text>
+          <Pressable
+            accessibilityLabel="Close Trash menu"
+            onPress={() => setMenuVisible(false)}
+            style={StyleSheet.absoluteFill}
+          />
+          <View
+            style={[
+              styles.menu,
+              {
+                top: insets.top + 62,
+                backgroundColor: theme.surface,
+                borderColor: theme.glassBorder,
+              },
+            ]}
+          >
+            <Text style={[styles.menuHeading, { color: theme.secondaryText }]}>
+              Sort by
+            </Text>
             {SORT_OPTIONS.map(({ id, label, Icon }) => (
               <Pressable
                 key={id}
                 accessibilityRole="button"
                 accessibilityState={{ selected: sortBy === id }}
-                onPress={() => { setSortBy(id); setMenuVisible(false); }}
-                style={({ pressed }) => [styles.menuItem, { backgroundColor: pressed ? theme.activeTabBackground : "transparent" }]}
+                onPress={() => {
+                  setSortBy(id);
+                  setMenuVisible(false);
+                }}
+                style={({ pressed }) => [
+                  styles.menuItem,
+                  {
+                    backgroundColor: pressed
+                      ? theme.activeTabBackground
+                      : "transparent",
+                  },
+                ]}
               >
                 <Icon size={17} color={theme.icon} strokeWidth={1.8} />
-                <Text style={[styles.menuLabel, { color: theme.text }]}>{label}</Text>
-                {sortBy === id ? <Check size={16} color={theme.accent} strokeWidth={2.2} /> : null}
+                <Text style={[styles.menuLabel, { color: theme.text }]}>
+                  {label}
+                </Text>
+                {sortBy === id ? (
+                  <Check size={16} color={theme.accent} strokeWidth={2.2} />
+                ) : null}
               </Pressable>
             ))}
-            <View style={[styles.menuDivider, { backgroundColor: theme.hairline }]} />
+            <View
+              style={[styles.menuDivider, { backgroundColor: theme.hairline }]}
+            />
             <Pressable
               accessibilityRole="button"
               disabled={!notes.length}
               onPress={handleClearTrash}
-              style={({ pressed }) => [styles.menuItem, { opacity: !notes.length ? 0.38 : pressed ? 0.58 : 1 }]}
+              style={({ pressed }) => [
+                styles.menuItem,
+                { opacity: !notes.length ? 0.38 : pressed ? 0.58 : 1 },
+              ]}
             >
               <Trash2 size={17} color="#C35D51" strokeWidth={1.8} />
-              <Text style={[styles.menuLabel, { color: "#C35D51" }]}>Clear Trash</Text>
+              <Text style={[styles.menuLabel, { color: "#C35D51" }]}>
+                Clear Trash
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -288,11 +391,26 @@ export default function TrashScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  menuButton: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
+  menuButton: {
+    width: 40,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   noteList: { paddingTop: 0, marginHorizontal: -4 },
-  empty: { minHeight: 340, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
+  empty: {
+    minHeight: 340,
+    alignItems: "center",
+    justifyContent: "center",
+    paddingHorizontal: 28,
+  },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
-  emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" },
+  emptyText: {
+    marginTop: 7,
+    fontSize: 13,
+    lineHeight: 19,
+    textAlign: "center",
+  },
   menu: {
     position: "absolute",
     right: 18,
@@ -305,10 +423,26 @@ const styles = StyleSheet.create({
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 7 },
     shadowOpacity: 0.13,
-    shadowRadius: 16
+    shadowRadius: 16,
   },
-  menuHeading: { paddingHorizontal: 15, paddingTop: 8, paddingBottom: 5, fontSize: 11, fontWeight: "600" },
-  menuItem: { minHeight: 44, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 11 },
+  menuHeading: {
+    paddingHorizontal: 15,
+    paddingTop: 8,
+    paddingBottom: 5,
+    fontSize: 11,
+    fontWeight: "600",
+  },
+  menuItem: {
+    minHeight: 44,
+    paddingHorizontal: 15,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 11,
+  },
   menuLabel: { flex: 1, fontSize: 14, fontWeight: "500" },
-  menuDivider: { height: StyleSheet.hairlineWidth, marginVertical: 5, marginLeft: 15 }
+  menuDivider: {
+    height: StyleSheet.hairlineWidth,
+    marginVertical: 5,
+    marginLeft: 15,
+  },
 });
