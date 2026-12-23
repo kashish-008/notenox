@@ -100,7 +100,7 @@ export default function ArchiveScreen() {
                   onPress={() => {
                     if (longPressTriggered.current) { longPressTriggered.current = false; return; }
                     if (selectionMode) toggleSelection(note.id);
-                    else router.push({ pathname: "/note/[id]", params: { id: note.id } });
+                    else router.push({ pathname: "/note/[id]", params: { id: note.id, returnTo: "/archive" } });
                   }}
                   style={({ pressed }) => [styles.noteRow, { backgroundColor: colors.surface, borderColor: selected ? theme.accent : "rgba(70,70,60,0.08)", opacity: pressed ? 0.78 : 1 }]}>
                   <View style={[styles.colorStrip, { backgroundColor: colors.accent }]} />
