@@ -340,9 +340,9 @@ export async function deleteNote(noteId, { accountId = null } = {}) {
     if (!current || current.deleted_at) throw new Error("Note not found or already in Trash.");
     const timestamp = now();
     await database.runAsync(
-      `UPDATE notes SET deleted_at = ?, updated_at = ?, revision = revision + 1
+      `UPDATE notes SET deleted_at = ?, revision = revision + 1
        WHERE id = ? AND account_id IS ?`,
-      timestamp, timestamp, noteId, account
+      timestamp, noteId, account
     );
     await enqueueNoteSnapshot(database, noteId, account);
   });
