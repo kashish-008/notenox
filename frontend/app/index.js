@@ -141,7 +141,23 @@ export default function NotesScreen() {
     setSelectedNoteIds(notes.map((note) => note.id));
   }, [notes]);
 
-  const handleSelectionMenuAction = useCallback((action) => {
+  const handleSelectionMenuAction = useCallback(async (action) => {
+    if (action === "check") {
+      try {
+        const selectedNotes = notes.filter((note) => selectedNoteIds.includes(note.id));
+        const shouldComplete = !selectedNotes.every((note) => note.isCompleted);
+        for (const note of selectedNotes) {
+          await updateNote(note.id, { isCompleted: shouldComplete });
+        }
+        clearSelection();
+        await refreshNotes();
+      } catch {
+        Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
+        await refreshNotes();
+      }
+      return;
+    }
+
     const labels = {
       duplicate: "Duplicate note",
       pin: "Pin",
@@ -152,7 +168,7 @@ export default function NotesScreen() {
       labels[action] || "Coming soon",
       "This action will be available in a future update.",
     );
-  }, []);
+  }, [clearSelection, notes, refreshNotes, selectedNoteIds]);
 
   const handleSelectionAction = useCallback(async (action) => {
     if (action === "check") {
