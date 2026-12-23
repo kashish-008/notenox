@@ -21,7 +21,7 @@ import {
   ArrowLeft, Check, Ellipsis, Palette, Pencil, Search, Share2,
   Bell, Lock, Archive, Trash2
 } from "lucide-react-native";
-import { getNoteById, updateNote, deleteNote } from "../../src/features/notes/noteRepository.js";
+import { archiveNote, getNoteById, updateNote, deleteNote } from "../../src/features/notes/noteRepository.js";
 import {
   addChecklistItem,
   updateChecklistItem
@@ -243,12 +243,30 @@ export default function NoteEditorScreen() {
     ]);
   }, [flushDraft, noteId, router]);
 
+  const handleArchive = useCallback(() => {
+    setMenuVisible(false);
+    Alert.alert("Archive note?", "This note will be removed from your main notes list. You can restore it from Archive.", [
+      { text: "Cancel", style: "cancel" },
+      { text: "Archive", onPress: async () => {
+        try {
+          await flushDraft();
+          await archiveNote(noteId);
+          router.back();
+        } catch {
+          Alert.alert("Couldn't archive note", "The note could not be moved to Archive. Please try again.");
+        }
+      } }
+    ]);
+  }, [flushDraft, noteId, router]);
+
   const handleMenuAction = useCallback(action => {
     setMenuVisible(false);
     if (action === "check") {
       toggleCompleted();
     } else if (action === "delete") {
       handleDelete();
+    } else if (action === "archive") {
+      handleArchive();
     } else if (action === "find") {
       setFindQuery("");
       setFindVisible(true);
@@ -256,7 +274,7 @@ export default function NoteEditorScreen() {
       const labels = { send: "Send", reminder: "Reminder", lock: "Lock", archive: "Archive" };
       Alert.alert(labels[action] || "Coming soon", "This action will be available in a future update.");
     }
-  }, [handleDelete, toggleCompleted]);
+  }, [handleArchive, handleDelete, toggleCompleted]);
 
   const saveAndReturnToView = useCallback(async () => {
     try {

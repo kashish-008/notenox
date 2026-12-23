@@ -15,6 +15,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import {
+  archiveNote,
   createTextNote,
   listNotes,
   updateNote,
@@ -157,34 +158,51 @@ export default function NotesScreen() {
       setColorPickerVisible(true);
       return;
     }
+    if (action === "archive") {
+      Alert.alert(
+        "Archive selected notes?",
+        "These notes will be removed from your main list. You can restore them from Archive.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Archive", onPress: async () => {
+            try {
+              for (const noteId of selectedNoteIds) await archiveNote(noteId);
+              clearSelection();
+              await refreshNotes();
+            } catch {
+              Alert.alert("Couldn't archive notes", "Some selected notes could not be archived. Please try again.");
+              await refreshNotes();
+            }
+          } }
+        ]
+      );
+      return;
+    }
     if (action === "delete") {
       Alert.alert(
         "Delete selected notes?",
-        "Delete will be available in a future update. No notes will be changed right now.",
+        "Move these notes to Trash? You can restore them later.",
         [
           { text: "Cancel", style: "cancel" },
-          {
-            text: "Continue",
-            style: "destructive",
-            onPress: () =>
-              Alert.alert(
-                "Coming soon",
-                "Note deletion from selection will be added in a future update.",
-              ),
-          },
-        ],
+          { text: "Move to Trash", style: "destructive", onPress: async () => {
+            try {
+              for (const noteId of selectedNoteIds) await deleteNote(noteId);
+              clearSelection();
+              await refreshNotes();
+            } catch {
+              Alert.alert("Couldn't delete notes", "Some selected notes could not be moved to Trash. Please try again.");
+              await refreshNotes();
+            }
+          } }
+        ]
       );
       return;
     }
     const messages = {
-      archive: "Archiving notes will be available in a future update.",
       reminder: "Reminders will be available in a future update.",
     };
-    Alert.alert(
-      "Coming soon",
-      messages[action] || "This action will be available in a future update.",
-    );
-  }, []);
+    Alert.alert("Coming soon", messages[action] || "This action will be available in a future update.");
+  }, [clearSelection, refreshNotes, selectedNoteIds]);
 
   const applyNoteColor = useCallback(
     async (colorId) => {
