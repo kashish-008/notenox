@@ -2,7 +2,7 @@ import { useCallback, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Archive, Check, Lock, MoreVertical, Send, X } from "lucide-react-native";
+import { Archive, Check, Lock, MoreVertical, Send } from "lucide-react-native";
 import { archiveNote, getNoteById, listAllNotes, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
