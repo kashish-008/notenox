@@ -277,13 +277,13 @@ export default function NoteEditorScreen() {
       setFindQuery("");
       setFindVisible(true);
     } else if (action === "lock") {
-      router.push({ pathname: "/note-lock/[id]", params: { id: noteId } });
+      router.push({ pathname: "/note-lock/[id]", params: { id: noteId, returnTo: "/" } });
     } else if (action === "send") {
       (async () => {
         try {
           const value = await getNoteById(noteId);
-          const message = [value?.title, value?.body].filter(Boolean).join("\\n\\n") ||
-            (value?.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\\n");
+          const checklistText = (value?.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\\n");
+          const message = [value?.title, value?.body || checklistText].filter(Boolean).join("\\n\\n");
           await Share.share({ title: value?.title || "Notenox note", message: message || " " });
         } catch {
           Alert.alert("Couldn't share note", "The note could not be shared. Please try again.");
