@@ -162,7 +162,7 @@ export default function ArchiveScreen() {
                   }}
                 />
               );
-            })}}
+            })}
           </View>
         ) : (
           <View style={styles.empty}>
