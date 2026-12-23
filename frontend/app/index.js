@@ -37,6 +37,7 @@ import {
   GlassBottomBar,
 } from "../src/components/navigation/NotesNavigation.js";
 import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
+import { formatNoteDate as formatSharedNoteDate } from "../src/features/notes/dateFormatting.js";
 
 const SORT_LABELS = {
   recent: "Recently modified",
@@ -47,31 +48,8 @@ const SORT_LABELS = {
 };
 
 export function formatNoteDate(value, now = new Date()) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
-  if (sameDay)
-    return date.toLocaleTimeString(undefined, {
-      hour: "numeric",
-      minute: "2-digit",
-    });
-  if (date.getFullYear() === now.getFullYear()) {
-    return date.toLocaleDateString(undefined, {
-      day: "numeric",
-      month: "short",
-    });
-  }
-  return date.toLocaleDateString(undefined, {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-export default function NotesScreen() {
+  return formatSharedNoteDate(value, now , { emptyWhenMissing: false });
+}export default function NotesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { theme } = useAppTheme();
