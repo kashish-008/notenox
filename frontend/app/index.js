@@ -20,6 +20,7 @@ import {
   deleteNote,
   listNotes,
   updateNote,
+  setNotesCompletion,
 } from "../src/features/notes/noteRepository.js";
 import {
   getAppSetting,
@@ -143,16 +144,23 @@ export default function NotesScreen() {
     setSelectedNoteIds(notes.map((note) => note.id));
   }, [notes]);
 
+  const updateSelectedCompletion = useCallback(async () => {
+    const selectedNotes = notes.filter((note) => selectedNoteIds.includes(note.id));
+    if (!selectedNotes.length) return;
+
+    const shouldComplete = !selectedNotes.every((note) => note.isCompleted);
+    await setNotesCompletion(
+      selectedNotes.map((note) => note.id),
+      shouldComplete,
+    );
+    clearSelection();
+    await refreshNotes();
+  }, [refreshNotes, updateSelectedCompletion]);
+
   const handleSelectionMenuAction = useCallback(async (action) => {
     if (action === "check") {
       try {
-        const selectedNotes = notes.filter((note) => selectedNoteIds.includes(note.id));
-        const shouldComplete = !selectedNotes.every((note) => note.isCompleted);
-        for (const note of selectedNotes) {
-          await updateNote(note.id, { isCompleted: shouldComplete });
-        }
-        clearSelection();
-        await refreshNotes();
+        await updateSelectedCompletion();
       } catch {
         Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
         await refreshNotes();
@@ -175,13 +183,7 @@ export default function NotesScreen() {
   const handleSelectionAction = useCallback(async (action) => {
     if (action === "check") {
       try {
-        const selectedNotes = notes.filter((note) => selectedNoteIds.includes(note.id));
-        const shouldComplete = !selectedNotes.every((note) => note.isCompleted);
-        for (const note of selectedNotes) {
-          await updateNote(note.id, { isCompleted: shouldComplete });
-        }
-        clearSelection();
-        await refreshNotes();
+        await updateSelectedCompletion();
       } catch {
         Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
         await refreshNotes();
