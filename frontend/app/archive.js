@@ -120,8 +120,8 @@ export default function ArchiveScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + (selectionMode ? 64 : 8), paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24) }} showsVerticalScrollIndicator={false}>
+      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} backgroundColor={theme.header} />
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + (selectionMode ? 64 : 0), paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24) }} showsVerticalScrollIndicator={false}>
         {!selectionMode ? <PageHeader title="Archive" theme={theme} onBack={() => router.back()} /> : null}
         {notes.length ? (
           <View style={styles.noteList}>
