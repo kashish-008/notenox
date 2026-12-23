@@ -2,7 +2,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, KeyboardAvoidingView, Platform, Pressable, StatusBar, StyleSheet, Text, TextInput, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { ArrowLeft, LockKeyhole } from "lucide-react-native";
+import { ArrowLeft, Fingerprint, LockKeyhole } from "lucide-react-native";
+import * as LocalAuthentication from "expo-local-authentication";
 import { useAppTheme } from "../../src/theme/ThemeProvider.js";
 import {
   isNoteLocked,
@@ -25,13 +26,26 @@ export default function NoteLockScreen() {
   const [pin, setPin] = useState("");
   const [confirmation, setConfirmation] = useState("");
   const [error, setError] = useState("");
+  const [biometricAvailable, setBiometricAvailable] = useState(false);
+  const [biometricLabel, setBiometricLabel] = useState("Use biometrics");
 
   useEffect(() => {
     let active = true;
-    Promise.all([isNoteLockPinConfigured(), isNoteLocked(noteId)]).then(([hasPin, isLocked]) => {
+    Promise.all([
+      isNoteLockPinConfigured(),
+      isNoteLocked(noteId),
+      LocalAuthentication.hasHardwareAsync(),
+      LocalAuthentication.isEnrolledAsync(),
+      LocalAuthentication.supportedAuthenticationTypesAsync()
+    ]).then(([hasPin, isLocked, hasHardware, enrolled, types]) => {
       if (!active) return;
       setConfigured(hasPin);
       setLocked(isLocked);
+      const available = Boolean(hasHardware && enrolled);
+      setBiometricAvailable(available);
+      if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) setBiometricLabel("Use fingerprint");
+      else if (types.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)) setBiometricLabel("Use Face ID");
+      else setBiometricLabel("Use device biometrics");
       setLoading(false);
     }).catch(() => {
       if (active) {
@@ -76,6 +90,23 @@ export default function NoteLockScreen() {
     }
   }, [configured, confirmation, locked, noteId, pin, router]);
 
+  const unlockWithBiometrics = useCallback(async () => {
+    setError("");
+    try {
+      const result = await LocalAuthentication.authenticateAsync({
+        promptMessage: "Unlock your Notenox note",
+        cancelLabel: "Use PIN",
+        disableDeviceFallback: true
+      });
+      if (result.success) {
+        markNoteUnlocked(noteId);
+        router.replace({ pathname: "/note/[id]", params: { id: noteId } });
+      }
+    } catch {
+      setError("Biometric unlock is unavailable. Use your PIN instead.");
+    }
+  }, [noteId, router]);
+
   const heading = !configured ? "Create a note PIN" : locked ? "Unlock note" : "Confirm your PIN";
   const description = !configured
     ? "Create a 4–8 digit PIN. You’ll use it to access locked notes."
@@ -110,9 +141,15 @@ export default function NoteLockScreen() {
           ) : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Pressable accessibilityRole="button" onPress={submit} style={({ pressed }) => [styles.submit, { backgroundColor: theme.accent, opacity: pressed ? 0.78 : 1 }]}>
-            <Text style={styles.submitText}>{!configured ? "Create PIN & lock" : locked ? "Unlock note" : "Lock note"}</Text>
+            <Text style={styles.submitText}>{!configured ? "Create PIN & lock" : locked ? "Unlock with PIN" : "Lock note"}</Text>
           </Pressable>
-          <Text style={[styles.note, { color: theme.secondaryText }]}>This PIN protects access inside Notenox. Note-content database encryption and fingerprint unlock are not enabled yet.</Text>
+          {configured && locked && biometricAvailable ? (
+            <Pressable accessibilityRole="button" onPress={unlockWithBiometrics} style={({ pressed }) => [styles.biometricButton, { borderColor: theme.hairline, opacity: pressed ? 0.6 : 1 }]}>
+              <Fingerprint size={19} color={theme.icon} strokeWidth={1.8} />
+              <Text style={[styles.biometricText, { color: theme.text }]}>{biometricLabel}</Text>
+            </Pressable>
+          ) : null}
+          <Text style={[styles.note, { color: theme.secondaryText }]}>The PIN is stored securely on this device. Database encryption for note content is a separate future task.</Text>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -131,5 +168,7 @@ const styles = StyleSheet.create({
   error: { marginTop: 10, color: "#C74740", fontSize: 13 },
   submit: { width: "100%", minHeight: 52, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 22 },
   submitText: { color: "#FFFFFF", fontSize: 15, fontWeight: "600" },
+  biometricButton: { width: "100%", minHeight: 50, borderRadius: 14, borderWidth: StyleSheet.hairlineWidth, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 9, marginTop: 10 },
+  biometricText: { fontSize: 14, fontWeight: "600" },
   note: { marginTop: 18, fontSize: 11, lineHeight: 16, textAlign: "center" }
 });
