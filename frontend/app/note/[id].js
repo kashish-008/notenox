@@ -76,6 +76,7 @@ export default function NoteEditorScreen() {
   const titleInputRef = useRef(null);
   const bodyInputRef = useRef(null);
   const relockOnResumeRef = useRef(false);
+  const backgroundSaveRef = useRef(Promise.resolve(true));
 
   const noteColors = useMemo(
     () => getNoteColors(note?.color, isDark ? "dark" : "light"),
@@ -171,24 +172,32 @@ export default function NoteEditorScreen() {
   useEffect(() => {
     const subscription = AppState.addEventListener("change", state => {
       if (state !== "active" && loadedRef.current) {
-        clearNoteUnlockFor(noteId);
         relockOnResumeRef.current = true;
         setNote(null);
         setLoading(true);
         setEditing(false);
+        clearNoteUnlockFor(noteId);
+        backgroundSaveRef.current = flushDraft().then(() => true).catch(() => false);
       } else if (state === "active" && relockOnResumeRef.current) {
         relockOnResumeRef.current = false;
-        isNoteLocked(noteId).then(locked => {
+        (async () => {
+          const saved = await backgroundSaveRef.current;
+          if (!saved) {
+            Alert.alert("Changes not saved", "Your latest note changes could not be saved. Reopen the note to try again.");
+            router.replace(returnTo);
+            return;
+          }
+          const locked = await isNoteLocked(noteId);
           if (locked) {
             router.replace({ pathname: "/note-lock/[id]", params: { id: noteId, action: "unlock", returnTo } });
           } else {
             loadNote();
           }
-        });
+        })();
       }
     });
     return () => subscription.remove();
-  }, [loadNote, noteId, returnTo, router]);
+  }, [flushDraft, loadNote, noteId, returnTo, router]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
