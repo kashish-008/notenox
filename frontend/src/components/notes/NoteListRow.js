@@ -7,6 +7,7 @@ export default function NoteListRow({
   selected,
   selectionMode,
   showArchiveIcon = false,
+  leadingIcon: LeadingIcon,
   theme,
   dateLabel,
   onPressIn,
@@ -14,6 +15,7 @@ export default function NoteListRow({
   onPress,
 }) {
   const colors = getNoteColors(note.color, theme.mode);
+  const Icon = LeadingIcon || (showArchiveIcon ? Archive : null);
 
   return (
     <Pressable
@@ -35,8 +37,8 @@ export default function NoteListRow({
     >
       <View style={[styles.colorStrip, { backgroundColor: colors.accent }]} />
       <View style={styles.content}>
-        {showArchiveIcon ? (
-          <Archive size={16} color={theme.secondaryText} strokeWidth={1.8} />
+        {Icon ? (
+          <Icon size={16} color={theme.secondaryText} strokeWidth={1.8} />
         ) : null}
         <Text
           numberOfLines={1}
