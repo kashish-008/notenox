@@ -2,7 +2,7 @@ import * as Crypto from "expo-crypto";
 import * as SecureStore from "expo-secure-store";
 
 const LOCKED_NOTES_KEY = "notenox.locked-note-ids";
-const PIN_HASH_KEY = "notenox.note-lock.pin-hash";
+const PIN_HASH_KEY = "notenox.note-lock.pin";
 const unlockedIds = new Set();
 
 async function readLockedIds() {
@@ -16,8 +16,12 @@ async function readLockedIds() {
   }
 }
 
-async function hashPin(pin) {
-  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, pin);
+function bytesToHex(bytes) {
+  return Array.from(bytes, value => value.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPin(pin, salt) {
+  return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `${salt}:${pin}`);
 }
 
 export async function isNoteLocked(noteId) {
@@ -30,13 +34,21 @@ export async function isNoteLockPinConfigured() {
 
 export async function setNoteLockPin(pin) {
   if (!/^\d{4,8}$/.test(pin)) throw new Error("PIN must contain 4 to 8 digits.");
-  await SecureStore.setItemAsync(PIN_HASH_KEY, await hashPin(pin));
+  const salt = bytesToHex(await Crypto.getRandomBytesAsync(16));
+  const hash = await hashPin(pin, salt);
+  await SecureStore.setItemAsync(PIN_HASH_KEY, JSON.stringify({ salt, hash }));
 }
 
 export async function verifyNoteLockPin(pin) {
   const saved = await SecureStore.getItemAsync(PIN_HASH_KEY);
   if (!saved) return false;
-  return (await hashPin(pin)) === saved;
+  try {
+    const credentials = JSON.parse(saved);
+    if (typeof credentials.salt !== "string" || typeof credentials.hash !== "string") return false;
+    return (await hashPin(pin, credentials.salt)) === credentials.hash;
+  } catch {
+    return false;
+  }
 }
 
 export async function lockNote(noteId) {
