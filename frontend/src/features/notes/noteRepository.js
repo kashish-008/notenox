@@ -6,6 +6,11 @@ import {
   normalizeOptionalTitle,
   validateTextBody
 } from "./noteValidation.js";
+import {
+  assertNoteChangesAllowed,
+  setNotesCompletionInDatabase,
+  validateNoteIds
+} from "./noteOperations.js";
 
 const now = () => new Date().toISOString();
 const id = () => Crypto.randomUUID();
@@ -293,46 +298,22 @@ export async function listTrash({ accountId = null } = {}) {
 }
 
 export async function setNotesCompletion(noteIds, isCompleted, { accountId = null } = {}) {
-  if (!Array.isArray(noteIds) || noteIds.length === 0) {
-    throw new TypeError("At least one note ID is required.");
-  }
-  if (noteIds.some((noteId) => typeof noteId !== "string" || !noteId.trim())) {
-    throw new TypeError("Every note ID must be a non-empty string.");
-  }
-  if (new Set(noteIds).size !== noteIds.length) {
-    throw new Error("Note IDs must be unique.");
-  }
+  validateNoteIds(noteIds);
   if (typeof isCompleted !== "boolean") {
     throw new TypeError("Note completion state must be a boolean.");
   }
 
   const account = owner(accountId);
-
-  await withDatabaseTransaction(async (database) => {
-    const currentNotes = [];
-    for (const noteId of noteIds) {
-      const current = await findNote(database, noteId, account);
-      if (!current || current.deleted_at) {
-        throw new Error("One or more selected notes are unavailable.");
-      }
-      currentNotes.push(current);
-    }
-
-    const timestamp = now();
-    for (const current of currentNotes) {
-      if (Boolean(current.is_completed) === isCompleted) continue;
-
-      await database.runAsync(
-        `UPDATE notes SET is_completed = ?, updated_at = ?, revision = revision + 1
-         WHERE id = ? AND account_id IS ?`,
-        Number(isCompleted),
-        timestamp,
-        current.id,
-        account
-      );
-      await enqueueNoteSnapshot(database, current.id, account);
-    }
-  });
+  await withDatabaseTransaction((database) =>
+    setNotesCompletionInDatabase(
+      database,
+      noteIds,
+      isCompleted,
+      account,
+      enqueueNoteSnapshot,
+      now()
+    )
+  );
 }
 
 export async function updateNote(noteId, changes, { accountId = null } = {}) {
@@ -351,14 +332,7 @@ export async function updateNote(noteId, changes, { accountId = null } = {}) {
     if (Object.hasOwn(changes, "isCompleted") && typeof changes.isCompleted !== "boolean") {
       throw new TypeError("Note completion state must be a boolean.");
     }
-    if (
-      current.is_completed &&
-      (Object.hasOwn(changes, "title") ||
-        Object.hasOwn(changes, "body") ||
-        (Object.hasOwn(changes, "isCompleted") && changes.isCompleted !== false))
-    ) {
-      throw new Error("Completed notes must be unchecked before editing their content.");
-    }
+    assertNoteChangesAllowed(current, changes);
     if (current.note_type === "checklist" && Object.hasOwn(changes, "body")) {
       throw new Error("Checklist notes do not have an editable text body.");
     }
