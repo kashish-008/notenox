@@ -10,6 +10,9 @@ import { Stack } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { initializeDatabase } from "../src/database/database.js";
 import { AppThemeProvider } from "../src/theme/ThemeProvider.js";
+import { AppState } from "react-native";
+import { useEffect as useEffectSession } from "react";
+import { clearNoteUnlockSession } from "../src/features/notes/noteLockRepository.js";
 
 export default function RootLayout() {
   const [databaseState, setDatabaseState] = useState("loading");
@@ -27,6 +30,13 @@ export default function RootLayout() {
   useEffect(() => {
     initialize();
   }, [initialize]);
+
+  useEffectSession(() => {
+    const subscription = AppState.addEventListener("change", state => {
+      if (state !== "active") clearNoteUnlockSession();
+    });
+    return () => subscription.remove();
+  }, []);
 
   if (databaseState === "loading") {
     return (
