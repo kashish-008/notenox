@@ -18,7 +18,8 @@ export default function NoteLockScreen() {
   const params = useLocalSearchParams();
   const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
   const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo || "/";
-  const action = params.action === "unlock" ? "unlock" : "lock";
+  const rawAction = Array.isArray(params.action) ? params.action[0] : params.action;
+  const action = rawAction === "unlock" ? "unlock" : "lock";
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
