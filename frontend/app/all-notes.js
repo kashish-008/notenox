@@ -60,7 +60,7 @@ export default function AllNotesScreen() {
                     {archived ? <Archive size={16} color={theme.secondaryText} strokeWidth={1.8} /> : null}
                     <Text numberOfLines={1} style={[styles.noteTitle, styles.listNoteTitle, { color: theme.text, textDecorationLine: note.isCompleted ? "line-through" : "none", opacity: note.isCompleted ? 0.55 : 1 }]}>{note.title || "Untitled note"}</Text>
                   </Pressable>
-                  <Text style={[styles.noteDate, styles.listNoteDate, { color: theme.secondaryText }]}>{formatDate(archived ? note.archivedAt : note.updatedAt)}</Text>
+                  <Text style={[styles.noteDate, styles.listNoteDate, { color: theme.secondaryText }]}>{formatDate(note.updatedAt)}</Text>
                 </View>
               );
             })}
