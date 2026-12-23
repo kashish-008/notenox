@@ -30,6 +30,10 @@ import {
 import { getNoteColors, NOTE_COLORS } from "../../src/theme/tokens.js";
 import { isNoteLocked, isNoteUnlockedInSession, clearNoteUnlockFor } from "../../src/features/notes/noteLockRepository.js";
 import { useAppTheme } from "../../src/theme/ThemeProvider.js";
+import {
+  enqueueDraftSave,
+  flushScheduledDraft
+} from "../../src/features/notes/noteOperations.js";
 
 const DOUBLE_TAP_DELAY = 320;
 const MENU_ACTIONS = [
@@ -71,6 +75,7 @@ export default function NoteEditorScreen() {
   const saveQueueRef = useRef(Promise.resolve());
   const latestDraftRef = useRef({ title: "", body: "" });
   const lastSavedRef = useRef({ title: null, body: null });
+  const lastQueuedDraftRef = useRef(null);
   const mountedRef = useRef(true);
   const loadedRef = useRef(false);
   const lastTapRef = useRef(0);
@@ -109,6 +114,7 @@ export default function NoteEditorScreen() {
       setChecklistItems(value.checklistItems || []);
       latestDraftRef.current = draft;
       lastSavedRef.current = draft;
+      lastQueuedDraftRef.current = draft;
       loadedRef.current = true;
       setLoading(false);
     } catch {
@@ -119,21 +125,38 @@ export default function NoteEditorScreen() {
 
   const persistDraft = useCallback((draft) => {
     if (!loadedRef.current) return Promise.resolve();
-    if (draft.title === lastSavedRef.current.title && draft.body === lastSavedRef.current.body) {
-      return saveQueueRef.current;
-    }
-    setSaveStatus("Saving");
-    const write = saveQueueRef.current.catch(() => undefined).then(async () => {
-      const updated = await updateNote(noteId, { title: draft.title, ...(isChecklistRef.current ? {} : { body: draft.body }) });
-      lastSavedRef.current = draft;
-      if (mountedRef.current && latestDraftRef.current.title === draft.title && latestDraftRef.current.body === draft.body) {
-        setSaveStatus("Saved");
-        setNote(current => current ? { ...current, title: draft.title, body: draft.body, updatedAt: updated.updatedAt } : current);
+
+    const result = enqueueDraftSave(
+      saveQueueRef,
+      lastQueuedDraftRef,
+      draft,
+      async (snapshot) => {
+        const updated = await updateNote(noteId, {
+          title: snapshot.title,
+          ...(isChecklistRef.current ? {} : { body: snapshot.body })
+        });
+        lastSavedRef.current = snapshot;
+        if (
+          mountedRef.current &&
+          latestDraftRef.current.title === snapshot.title &&
+          latestDraftRef.current.body === snapshot.body
+        ) {
+          setSaveStatus("Saved");
+          setNote(current => current ? {
+            ...current,
+            title: snapshot.title,
+            body: snapshot.body,
+            updatedAt: updated.updatedAt
+          } : current);
+        }
       }
+    );
+
+    if (result.queued && mountedRef.current) setSaveStatus("Saving");
+    result.promise.catch(() => {
+      if (mountedRef.current) setSaveStatus("Couldn't save");
     });
-    saveQueueRef.current = write;
-    write.catch(() => { if (mountedRef.current) setSaveStatus("Couldn't save"); });
-    return write;
+    return result.promise;
   }, [noteId]);
 
   useEffect(() => {
@@ -160,11 +183,11 @@ export default function NoteEditorScreen() {
   }, [persistDraft]);
 
   const flushDraft = useCallback(async () => {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-    await persistDraft(latestDraftRef.current);
+    await flushScheduledDraft({
+      timerRef,
+      latestDraftRef,
+      persistDraft
+    });
   }, [persistDraft]);
 
   const handleBack = useCallback(async () => {
@@ -259,6 +282,7 @@ export default function NoteEditorScreen() {
       setBody(updated.body || "");
       latestDraftRef.current = { title: updated.title || "", body: updated.body || "" };
       lastSavedRef.current = latestDraftRef.current;
+      lastQueuedDraftRef.current = latestDraftRef.current;
       setEditing(false);
       setMenuVisible(false);
     } catch {
