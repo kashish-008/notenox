@@ -17,7 +17,13 @@
       "expo-router",
       "expo-dev-client",
       "expo-sqlite",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Allow Notenox to use Face ID to unlock your locked notes."
+        }
+      ]
     ],
     "extra": {
       "router": {
