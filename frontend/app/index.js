@@ -79,6 +79,7 @@ export default function NotesScreen() {
   const [sortBy, setSortBy] = useState("recent");
   const [selectedNoteIds, setSelectedNoteIds] = useState([]);
   const [colorPickerVisible, setColorPickerVisible] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
 
@@ -191,43 +192,42 @@ export default function NotesScreen() {
       return;
     }
     if (action === "archive") {
-      Alert.alert(
-        "Archive selected notes?",
-        "These notes will be removed from your main list. You can restore them from Archive.",
-        [
-          { text: "Cancel", style: "cancel" },
-          { text: "Archive", onPress: async () => {
-            try {
-              for (const noteId of selectedNoteIds) await archiveNote(noteId);
-              clearSelection();
-              await refreshNotes();
-            } catch {
-              Alert.alert("Couldn't archive notes", "Some selected notes could not be archived. Please try again.");
-              await refreshNotes();
-            }
-          } }
-        ]
-      );
+      setConfirmDialog({
+        title: "Archive selected notes?",
+        message: "These notes will be removed from your main list. You can restore them from Archive.",
+        confirmLabel: "Archive",
+        onConfirm: async () => {
+          setConfirmDialog(null);
+          try {
+            for (const noteId of selectedNoteIds) await archiveNote(noteId);
+            clearSelection();
+            await refreshNotes();
+          } catch {
+            Alert.alert("Couldn't archive notes", "Some selected notes could not be archived. Please try again.");
+            await refreshNotes();
+          }
+        },
+      });
       return;
     }
     if (action === "delete") {
-      Alert.alert(
-        "Delete selected notes?",
-        "Move these notes to Trash? You can restore them later.",
-        [
-          { text: "Cancel", style: "cancel" },
-          { text: "Move to Trash", style: "destructive", onPress: async () => {
-            try {
-              for (const noteId of selectedNoteIds) await deleteNote(noteId);
-              clearSelection();
-              await refreshNotes();
-            } catch {
-              Alert.alert("Couldn't delete notes", "Some selected notes could not be moved to Trash. Please try again.");
-              await refreshNotes();
-            }
-          } }
-        ]
-      );
+      setConfirmDialog({
+        title: "Delete selected notes?",
+        message: "Move these notes to Trash? You can restore them later.",
+        confirmLabel: "Move to Trash",
+        destructive: true,
+        onConfirm: async () => {
+          setConfirmDialog(null);
+          try {
+            for (const noteId of selectedNoteIds) await deleteNote(noteId);
+            clearSelection();
+            await refreshNotes();
+          } catch {
+            Alert.alert("Couldn't delete notes", "Some selected notes could not be moved to Trash. Please try again.");
+            await refreshNotes();
+          }
+        },
+      });
       return;
     }
     const messages = {
@@ -619,6 +619,16 @@ export default function NotesScreen() {
           </View>
         </View>
       </Modal>
+      <ConfirmDialog
+        visible={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        destructive={confirmDialog?.destructive}
+        theme={theme}
+        onCancel={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+      />
     </View>
   );
 }
