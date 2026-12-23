@@ -2,6 +2,7 @@ import * as Crypto from "expo-crypto";
 import { withDatabase, withDatabaseTransaction } from "../../database/database.js";
 import { enqueueNoteSnapshot } from "./noteRepository.js";
 import { validateChecklistItemContent, validateChecklistOrder } from "./noteValidation.js";
+import { assertChecklistNoteMutable } from "./checklistOperations.js";
 
 const now = () => new Date().toISOString();
 const id = () => Crypto.randomUUID();
@@ -27,7 +28,7 @@ async function touchNote(database, noteId, accountId, timestamp) {
 
 async function findItem(database, itemId, accountId) {
   return database.getFirstAsync(
-    `SELECT items.* FROM checklist_items AS items
+    `SELECT items.*, notes.is_completed AS note_is_completed FROM checklist_items AS items
      INNER JOIN notes ON notes.id = items.note_id
      WHERE items.id = ? AND notes.account_id IS ?
        AND notes.deleted_at IS NULL AND items.deleted_at IS NULL`,
@@ -51,11 +52,12 @@ export async function listChecklistItems(noteId, { accountId = null } = {}) {
   const account = owner(accountId);
   return withDatabase(async (database) => {
     const parent = await database.getFirstAsync(
-      `SELECT id FROM notes
+      `SELECT id, is_completed FROM notes
        WHERE id = ? AND account_id IS ? AND note_type = 'checklist' AND deleted_at IS NULL`,
       noteId, account
     );
     if (!parent) throw new Error("Checklist note not found or unavailable.");
+    assertChecklistNoteMutable(parent);
     const rows = await database.getAllAsync(
       `SELECT * FROM checklist_items
        WHERE note_id = ? AND deleted_at IS NULL
@@ -74,11 +76,12 @@ export async function addChecklistItem({ noteId, content, accountId = null } = {
 
   await withDatabaseTransaction(async (database) => {
     const parent = await database.getFirstAsync(
-      `SELECT id FROM notes
+      `SELECT id, is_completed FROM notes
        WHERE id = ? AND account_id IS ? AND note_type = 'checklist' AND deleted_at IS NULL`,
       noteId, account
     );
     if (!parent) throw new Error("Checklist note not found or unavailable.");
+    assertChecklistNoteMutable(parent);
 
     const next = await database.getFirstAsync(
       `SELECT COALESCE(MAX(position), -1) + 1 AS position
@@ -111,6 +114,7 @@ export async function updateChecklistItem(itemId, changes, { accountId = null } 
   await withDatabaseTransaction(async (database) => {
     const current = await findItem(database, itemId, account);
     if (!current) throw new Error("Checklist item not found or unavailable.");
+    assertChecklistNoteMutable({ is_completed: current.note_is_completed });
     const content = Object.hasOwn(changes, "content")
       ? validateChecklistItemContent(changes.content)
       : current.content;
@@ -138,6 +142,7 @@ export async function deleteChecklistItem(itemId, { accountId = null } = {}) {
   await withDatabaseTransaction(async (database) => {
     const current = await findItem(database, itemId, account);
     if (!current) throw new Error("Checklist item not found or unavailable.");
+    assertChecklistNoteMutable({ is_completed: current.note_is_completed });
     const timestamp = now();
     await database.runAsync(
       "UPDATE checklist_items SET deleted_at = ?, updated_at = ? WHERE id = ?",
@@ -151,11 +156,12 @@ export async function reorderChecklistItems(noteId, orderedIds, { accountId = nu
   const account = owner(accountId);
   await withDatabaseTransaction(async (database) => {
     const parent = await database.getFirstAsync(
-      `SELECT id FROM notes
+      `SELECT id, is_completed FROM notes
        WHERE id = ? AND account_id IS ? AND note_type = 'checklist' AND deleted_at IS NULL`,
       noteId, account
     );
     if (!parent) throw new Error("Checklist note not found or unavailable.");
+    assertChecklistNoteMutable(parent);
     const rows = await database.getAllAsync(
       "SELECT id FROM checklist_items WHERE note_id = ? AND deleted_at IS NULL ORDER BY position ASC",
       noteId
