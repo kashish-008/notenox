@@ -177,7 +177,7 @@ export function GlassBottomBar({
           { bottom: dockBottom, width: selectionDockWidth, maxWidth: "94%", backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
         ]}>
           <View style={styles.selectionBottomContent}>
-            {actions.map(({ id, label, Icon, destructive, disabled, isMore }) => (
+            {actions.map(({ id, label, Icon, destructive, disabled, isMore }, index) => (
               <Pressable
                 key={id}
                 accessibilityRole="button"
