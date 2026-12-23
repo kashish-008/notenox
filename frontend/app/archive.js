@@ -201,7 +201,7 @@ export default function ArchiveScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  noteList: { paddingTop: 0, marginHorizontal: -4 },
+  noteList: { paddingTop: 6, marginHorizontal: -4 },
   noteRow: { minHeight: 64, marginBottom: 4, borderRadius: 2, overflow: "hidden", flexDirection: "row", alignItems: "stretch", borderWidth: 1.5 },
   colorStrip: { width: 4, flexShrink: 0 },
   noteCopy: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingVertical: 12 },
