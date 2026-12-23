@@ -154,7 +154,7 @@ export function GlassBottomBar({
       { id: "more", label: "More", Icon: MoreVertical, isMore: true }
     ];
     const actions = customSelectionActions || defaultActions;
-    const selectionDockWidth = Math.min(360, Math.max(232, actions.length * 124 + 24));
+    const selectionDockWidth = Math.min(360, Math.max(176, actions.length * 90 + 16));
     const defaultMoreActions = [
       { id: "duplicate", label: "Duplicate note", Icon: Copy },
       { id: "check", label: "Check", Icon: Check },
@@ -242,7 +242,7 @@ const styles = StyleSheet.create({
   brand: { fontSize: 28, fontWeight: "700", letterSpacing: -0.9 },
   menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
   headerShade: { height: 1, backgroundColor: "rgba(30,31,26,0.08)" },
-  menu: { position: "absolute", right: 18, paddingVertical: 6, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
+  menu: { position: "absolute", right: 18, paddingVertical: 6, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
   menuBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(35,36,30,0.10)" },
   menuBackText: { color: "#77786F", fontSize: 12, fontWeight: "600" },
   menuItem: { minHeight: 44, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 12 },
@@ -252,7 +252,7 @@ const styles = StyleSheet.create({
   selectionBottomDock: { height: 72 },
   selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 5 },
   selectionAction: { flex: 1, minWidth: 0, height: 58, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 18 },
-  selectionMoreMenu: { position: "absolute", right: 18, minWidth: 190, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
+  selectionMoreMenu: { position: "absolute", right: 18, minWidth: 190, paddingVertical: 6, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
   selectionActionLabel: { fontSize: 10, fontWeight: "600", letterSpacing: -0.1 },
   bottomContent: { flex: 1, paddingHorizontal: 8, paddingVertical: 7, flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   tabPressable: { width: 83, height: 54, borderRadius: 28, alignItems: "center", justifyContent: "center" },
