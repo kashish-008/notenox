@@ -166,7 +166,7 @@ export default function NoteEditorScreen() {
   const handleBack = useCallback(() => {
     clearNoteUnlockFor(noteId);
     router.back();
-  }, [noteId, returnTo, router]);
+  }, [noteId, router]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", state => {
@@ -180,7 +180,7 @@ export default function NoteEditorScreen() {
         relockOnResumeRef.current = false;
         isNoteLocked(noteId).then(locked => {
           if (locked) {
-            router.replace({ pathname: "/note-lock/[id]", params: { id: noteId, action: "unlock", returnTo: "/" } });
+            router.replace({ pathname: "/note-lock/[id]", params: { id: noteId, action: "unlock", returnTo } });
           } else {
             loadNote();
           }
