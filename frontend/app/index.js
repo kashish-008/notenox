@@ -34,6 +34,7 @@ import {
   NotesHeader,
   GlassBottomBar,
 } from "../src/components/navigation/NotesNavigation.js";
+import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
 
 const SORT_LABELS = {
   recent: "Recently modified",
