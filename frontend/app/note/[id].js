@@ -86,7 +86,6 @@ export default function NoteEditorScreen() {
   );
   const completed = Boolean(note?.isCompleted);
   const isChecklist = note?.type === "checklist";
-  isChecklistRef.current = isChecklist;
   const lineCount = Math.max(32, Math.ceil(windowHeight / 26) + 12);
 
   const loadNote = useCallback(async () => {
@@ -102,6 +101,7 @@ export default function NoteEditorScreen() {
         return;
       }
       const draft = { title: value.title || "", body: value.body || "" };
+      isChecklistRef.current = value.type === "checklist";
       setNote(value);
       setTitle(draft.title);
       setBody(draft.body);
