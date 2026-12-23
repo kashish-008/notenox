@@ -74,7 +74,6 @@ export default function NoteEditorScreen() {
   const timerRef = useRef(null);
   const saveQueueRef = useRef(Promise.resolve());
   const latestDraftRef = useRef({ title: "", body: "" });
-  const lastSavedRef = useRef({ title: null, body: null });
   const lastQueuedDraftRef = useRef(null);
   const mountedRef = useRef(true);
   const loadedRef = useRef(false);
@@ -113,7 +112,6 @@ export default function NoteEditorScreen() {
       setEditorBody(draft.body);
       setChecklistItems(value.checklistItems || []);
       latestDraftRef.current = draft;
-      lastSavedRef.current = draft;
       lastQueuedDraftRef.current = draft;
       loadedRef.current = true;
       setLoading(false);
@@ -135,7 +133,6 @@ export default function NoteEditorScreen() {
           title: snapshot.title,
           ...(isChecklistRef.current ? {} : { body: snapshot.body })
         });
-        lastSavedRef.current = snapshot;
         if (
           mountedRef.current &&
           latestDraftRef.current.title === snapshot.title &&
@@ -281,7 +278,6 @@ export default function NoteEditorScreen() {
       setTitle(updated.title || "");
       setBody(updated.body || "");
       latestDraftRef.current = { title: updated.title || "", body: updated.body || "" };
-      lastSavedRef.current = latestDraftRef.current;
       lastQueuedDraftRef.current = latestDraftRef.current;
       setEditing(false);
       setMenuVisible(false);
