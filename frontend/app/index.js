@@ -127,6 +127,7 @@ export default function NotesScreen() {
       })();
       return () => {
         active = false;
+        notesLoadRequest.current += 1;
       };
     }, []),
   );
