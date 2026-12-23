@@ -161,19 +161,12 @@ export default function TrashScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} backgroundColor={theme.header} />
-      <ScrollView
-        contentContainerStyle={{
-          paddingTop: insets.top + (selectionMode ? 64 : 0),
-          paddingHorizontal: 8,
-          paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24)
-        }}
-        showsVerticalScrollIndicator={false}
-      >
-        {!selectionMode ? (
+      {!selectionMode ? (
           <PageHeader
             title="Trash"
             theme={theme}
             onBack={() => router.back()}
+            topInset={insets.top}
             right={
               <Pressable
                 accessibilityRole="button"
@@ -188,6 +181,15 @@ export default function TrashScreen() {
             }
           />
         ) : null}
+      <ScrollView
+        contentContainerStyle={{
+          paddingTop: selectionMode ? insets.top + 64 : insets.top + 54,
+          paddingHorizontal: 8,
+          paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24)
+        }}
+        showsVerticalScrollIndicator={false}
+      >
+
 
         {sortedNotes.length ? (
           <View style={styles.noteList}>
