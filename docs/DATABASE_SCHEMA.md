@@ -1,12 +1,12 @@
 # Notenox — Local Database Schema
 
-**Status:** Migrations 1–3 implemented; Android runtime scenarios verified by the user; iOS verification pending.
+**Status:** SQLite migrations 1–3 implemented; automated schema and checklist integration tests pass. Android runtime verification has been performed by the user; iOS verification remains pending.
 
 SQLite is the source of truth for local note-taking. Schema versions are tracked in `schema_migrations`; applied migrations must not be edited. Add a new migration for schema changes.
 
 ## Tables
 
-- `notes`: stable UUID, nullable account owner (NULL means guest), optional title, body, type, color token, completion state, timestamps, soft-delete timestamp, and local revision.
+- `notes`: stable UUID, nullable account owner (`NULL` means guest), optional title, body, type, color token, completion state, archive timestamp, created/updated timestamps, soft-delete timestamp, and local revision.
 - `checklist_items`: stable item UUID, parent note UUID, content, completion state, position, timestamps, and soft-delete timestamp.
 - `sync_queue`: durable note-level outbox with unique operation ID, owner, operation type, JSON payload snapshot, base revision, retry metadata, and status.
 - `sync_metadata`: account-scoped sync cursor and guest migration status.
@@ -27,7 +27,7 @@ Checklist mutations enqueue a complete parent-note snapshot so a future sync wor
 
 - `is_completed` is a non-null boolean integer defaulting to `0`.
 - Existing notes remain incomplete when migration 2 is applied.
-- Completed notes stay in the Notes list and show a struck-through title and muted content. Title/body edits remain blocked until unchecked; color changes are allowed.
+- Completed notes stay in the Notes list and show a struck-through title and muted content. Title/body edits and checklist mutations remain blocked until unchecked; color changes are allowed.
 - Completion changes are included in the note snapshot written to the sync outbox.
 - Bulk completion validates the entire selection before changing rows and writes all completion changes and outbox snapshots within one transaction.
 
