@@ -65,7 +65,7 @@ export default function ArchiveScreen() {
                     <Archive size={16} color={theme.secondaryText} strokeWidth={1.8} />
                     <Text numberOfLines={1} style={[styles.noteTitle, { color: theme.text }]}>{note.title || "Untitled note"}</Text>
                   </Pressable>
-                  <Text style={[styles.noteDate, { color: theme.secondaryText }]}>{formatArchiveDate(note.archivedAt)}</Text>
+                  <Text style={[styles.noteDate, { color: theme.secondaryText }]}>{formatArchiveDate(note.updatedAt)}</Text>
                 </View>
               );
             })}
