@@ -21,7 +21,7 @@ export default function MoreScreen() {
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 20) + 28 }}
         showsVerticalScrollIndicator={false}>
-        <PageHeader title="More" theme={theme} onBack={() => router.back()} />
+        <PageHeader title="More" theme={theme} onBack={() => router.back()} bleed={10} />
 
         <View style={[styles.accountPanel, { backgroundColor: theme.surface, borderColor: theme.hairline }]}>
           <View style={[styles.accountIcon, { backgroundColor: theme.background }]}>
