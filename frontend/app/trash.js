@@ -183,7 +183,7 @@ export default function TrashScreen() {
         ) : null}
       <ScrollView
         contentContainerStyle={{
-          paddingTop: selectionMode ? insets.top + 64 : insets.top + 54,
+          paddingTop: insets.top + 64,
           paddingHorizontal: 8,
           paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24)
         }}
