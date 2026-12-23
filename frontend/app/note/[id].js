@@ -45,6 +45,7 @@ const MENU_ACTIONS = [
 export default function NoteEditorScreen() {
   const params = useLocalSearchParams();
   const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
+  const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo || "/";
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === "dark";
@@ -87,7 +88,7 @@ export default function NoteEditorScreen() {
   const loadNote = useCallback(async () => {
     try {
       if (await isNoteLocked(noteId) && !isNoteUnlockedInSession(noteId)) {
-        router.replace({ pathname: "/note-lock/[id]", params: { id: noteId, action: "unlock", returnTo: "/" } });
+        router.replace({ pathname: "/note-lock/[id]", params: { id: noteId, action: "unlock", returnTo } });
         return;
       }
       const value = await getNoteById(noteId);
@@ -165,7 +166,7 @@ export default function NoteEditorScreen() {
   const handleBack = useCallback(() => {
     clearNoteUnlockFor(noteId);
     router.back();
-  }, [noteId, router]);
+  }, [noteId, returnTo, router]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", state => {
@@ -303,7 +304,7 @@ export default function NoteEditorScreen() {
       setFindQuery("");
       setFindVisible(true);
     } else if (action === "lock") {
-      router.push({ pathname: "/note-lock/[id]", params: { id: noteId, action: "lock", returnTo: "/" } });
+      router.push({ pathname: "/note-lock/[id]", params: { id: noteId, action: "lock", returnTo } });
     } else if (action === "send") {
       (async () => {
         try {
