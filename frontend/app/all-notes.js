@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import { Alert, ScrollView, Share, StatusBar, StyleSheet, Text, View } from "react-native";
+import { useNoteSelection } from "../src/features/notes/useNoteSelection.js";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, Check, Lock, MoreVertical, Palette, Send, Trash2 } from "lucide-react-native";
@@ -35,7 +36,7 @@ export default function AllNotesScreen() {
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
   const isScreenFocused = useRef(false);
-  const selectionMode = selectedIds.length > 0;
+  const { selectedNotes, selectionMode, toggleSelection, clearSelection, selectAll } = useNoteSelection(notes, selectedIds, setSelectedIds);
   const selectedNote = notes.find(note => note.id === selectedIds[0]);
 
   const refresh = useCallback(async () => {
@@ -60,11 +61,7 @@ export default function AllNotesScreen() {
       notesLoadRequest.current += 1;
     };
   }, [refresh]));
-  const clearSelection = useCallback(() => setSelectedIds([]), []);
-  const toggleSelection = useCallback(id => setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]), []);
-  const selectAll = useCallback(() => setSelectedIds(notes.map(note => note.id)), [notes]);
 
-  const selectedNotes = notes.filter(note => selectedIds.includes(note.id));
   const handleAction = useCallback(async action => {
     if (!selectedIds.length) return;
     try {
