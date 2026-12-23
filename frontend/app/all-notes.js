@@ -165,7 +165,7 @@ export default function AllNotesScreen() {
                   }}
                 />
               );
-            })}}
+            })}
           </View>
         ) : (
           <View style={styles.empty}>
