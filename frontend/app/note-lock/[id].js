@@ -6,11 +6,9 @@ import { ArrowLeft, Fingerprint, LockKeyhole } from "lucide-react-native";
 import * as LocalAuthentication from "expo-local-authentication";
 import { useAppTheme } from "../../src/theme/ThemeProvider.js";
 import {
-  isNoteLocked,
   isNoteLockPinConfigured,
   lockNote,
   markNoteUnlocked,
-  isNoteUnlockedInSession,
   clearNoteUnlockFor,
   setNoteLockPin,
   verifyNoteLockPin
@@ -20,12 +18,11 @@ export default function NoteLockScreen() {
   const params = useLocalSearchParams();
   const noteId = Array.isArray(params.id) ? params.id[0] : params.id;
   const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo || "/";
+  const action = params.action === "unlock" ? "unlock" : "lock";
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
   const [configured, setConfigured] = useState(false);
-  const [locked, setLocked] = useState(false);
-  const [unlocked, setUnlocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pin, setPin] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -37,15 +34,12 @@ export default function NoteLockScreen() {
     let active = true;
     Promise.all([
       isNoteLockPinConfigured(),
-      isNoteLocked(noteId),
       LocalAuthentication.hasHardwareAsync(),
       LocalAuthentication.isEnrolledAsync(),
       LocalAuthentication.supportedAuthenticationTypesAsync()
-    ]).then(([hasPin, isLocked, hasHardware, enrolled, types]) => {
+    ]).then(([hasPin, hasHardware, enrolled, types]) => {
       if (!active) return;
       setConfigured(hasPin);
-      setLocked(isLocked);
-      setUnlocked(isNoteUnlockedInSession(noteId));
       const available = Boolean(hasHardware && enrolled);
       setBiometricAvailable(available);
       if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) setBiometricLabel("Use fingerprint");
@@ -69,6 +63,10 @@ export default function NoteLockScreen() {
     }
     try {
       if (!configured) {
+        if (action === "unlock") {
+          setError("A PIN has not been configured for this locked note.");
+          return;
+        }
         if (pin !== confirmation) {
           setError("The PINs do not match.");
           return;
@@ -76,7 +74,7 @@ export default function NoteLockScreen() {
         await setNoteLockPin(pin);
         await lockNote(noteId);
         clearNoteUnlockFor(noteId);
-        router.replace(returnTo);
+        router.dismissTo(returnTo);
         return;
       }
       const valid = await verifyNoteLockPin(pin);
@@ -85,19 +83,19 @@ export default function NoteLockScreen() {
         setPin("");
         return;
       }
-      if (locked && !unlocked) {
-        markNoteUnlocked(noteId);
-      } else {
+      if (action === "lock") {
         await lockNote(noteId);
         clearNoteUnlockFor(noteId);
-        router.replace(returnTo);
+        router.dismissTo(returnTo);
         return;
       }
-      router.replace({ pathname: "/note/[id]", params: { id: noteId } });
+      markNoteUnlocked(noteId);
+      router.dismissTo(returnTo);
+      router.push({ pathname: "/note/[id]", params: { id: noteId, returnTo } });
     } catch {
       Alert.alert("Couldn't update note lock", "Your note lock could not be updated. Please try again.");
     }
-  }, [configured, confirmation, locked, unlocked, noteId, pin, returnTo, router]);
+  }, [action, configured, confirmation, noteId, pin, returnTo, router]);
 
   const unlockWithBiometrics = useCallback(async () => {
     setError("");
@@ -109,19 +107,20 @@ export default function NoteLockScreen() {
       });
       if (result.success) {
         markNoteUnlocked(noteId);
-        router.replace({ pathname: "/note/[id]", params: { id: noteId } });
+        router.dismissTo(returnTo);
+        router.push({ pathname: "/note/[id]", params: { id: noteId, returnTo } });
       }
     } catch {
       setError("Biometric unlock is unavailable. Use your PIN instead.");
     }
-  }, [noteId, router]);
+  }, [noteId, returnTo, router]);
 
-  const heading = !configured ? "Create a note PIN" : locked && !unlocked ? "Unlock note" : "Confirm your PIN";
+  const heading = !configured ? "Create a note PIN" : action === "unlock" ? "Unlock note" : "Lock note";
   const description = !configured
     ? "Create a 4–8 digit PIN. You’ll use it to access locked notes."
-    : locked && !unlocked
+    : action === "unlock"
       ? "Enter your PIN to open this note."
-      : "Enter your PIN to protect this note.";
+      : "Confirm your PIN to protect this note.";
 
   if (loading) return <View style={[styles.screen, { backgroundColor: theme.background }]} />;
 
@@ -129,7 +128,7 @@ export default function NoteLockScreen() {
     <KeyboardAvoidingView style={[styles.screen, { backgroundColor: theme.background }]} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
       <View style={[styles.content, { paddingTop: insets.top + 12, paddingBottom: insets.bottom + 24 }]}>
-        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => router.back()} style={styles.back}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={() => action === "unlock" ? router.dismissTo(returnTo) : router.back()} style={styles.back}>
           <ArrowLeft size={22} color={theme.icon} />
         </Pressable>
         <View style={styles.center}>
@@ -150,9 +149,9 @@ export default function NoteLockScreen() {
           ) : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Pressable accessibilityRole="button" onPress={submit} style={({ pressed }) => [styles.submit, { backgroundColor: theme.accent, opacity: pressed ? 0.78 : 1 }]}>
-            <Text style={styles.submitText}>{!configured ? "Create PIN & lock" : locked && !unlocked ? "Unlock with PIN" : "Lock note"}</Text>
+            <Text style={styles.submitText}>{!configured ? "Create PIN & lock" : action === "unlock" ? "Unlock with PIN" : "Lock note"}</Text>
           </Pressable>
-          {configured && locked && !unlocked && biometricAvailable ? (
+          {configured && action === "unlock" && biometricAvailable ? (
             <Pressable accessibilityRole="button" onPress={unlockWithBiometrics} style={({ pressed }) => [styles.biometricButton, { borderColor: theme.hairline, opacity: pressed ? 0.6 : 1 }]}>
               <Fingerprint size={19} color={theme.icon} strokeWidth={1.8} />
               <Text style={[styles.biometricText, { color: theme.text }]}>{biometricLabel}</Text>
