@@ -53,4 +53,4 @@ Android physical-device testing is the primary available path. Do not mark iOS v
 - Bulk note completion is handled by one repository transaction. The selected notes are validated before updates begin, and each changed note receives a refreshed outbox snapshot in that same transaction.
 - Completed notes may change color; title and body edits remain blocked until the note is unchecked.
 - Editor draft writes are serialized. The latest queued draft is retained, failed writes can be retried, and explicit flushes clear the pending debounce timer before saving.
-- Editor navigation and app background transitions request a draft flush. Runtime behavior still requires physical-device verification, especially during iOS interactive navigation and Android lifecycle transitions.
+- Editor navigation and app background transitions request a draft flush. The user has verified the listed autosave, Back, background/resume, completion, and appearance scenarios on an Android physical device. iOS behavior and production release builds remain unverified.
