@@ -44,7 +44,7 @@ export default function AllNotesScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 64, paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + 24 }}
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + 24 }}
         showsVerticalScrollIndicator={false}>
         <PageHeader title="All Notes" theme={theme} onBack={() => router.back()} />
         {notes.length ? (
