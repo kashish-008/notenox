@@ -337,7 +337,7 @@ export default function TrashScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   menuButton: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
-  noteList: { paddingTop: 0, marginHorizontal: -4 },
+  noteList: { paddingTop: 6, marginHorizontal: -4 },
   noteRow: {
     minHeight: 64,
     marginBottom: 4,
