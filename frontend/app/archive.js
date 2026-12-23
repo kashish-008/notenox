@@ -107,10 +107,10 @@ export default function ArchiveScreen() {
   }, [clearSelection, refresh, selectedNotes]);
 
   const actions = [
-    { id: "check", label: "Check", Icon: Check },
     { id: "archive", label: "Unarchive", Icon: Archive },
     { id: "delete", label: "Delete", Icon: Trash2, destructive: true },
     { id: "color", label: "Color", Icon: Palette },
+    { id: "check", label: "Check", Icon: Check },
     { id: "more", label: "More", Icon: MoreVertical, isMore: true, disabled: selectedIds.length !== 1 }
   ];
   const moreActions = [
