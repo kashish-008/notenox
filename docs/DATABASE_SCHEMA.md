@@ -1,6 +1,6 @@
 # Notenox — Local Database Schema
 
-**Status:** Migrations 1–3 implemented; native-device verification pending.
+**Status:** Migrations 1–3 implemented; Android runtime scenarios verified by the user; iOS verification pending.
 
 SQLite is the source of truth for local note-taking. Schema versions are tracked in `schema_migrations`; applied migrations must not be edited. Add a new migration for schema changes.
 
