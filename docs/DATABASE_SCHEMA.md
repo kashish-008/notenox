@@ -1,6 +1,6 @@
 # Notenox — Local Database Schema
 
-**Status:** Migrations 1–2 implemented; native-device verification pending.
+**Status:** Migrations 1–3 implemented; native-device verification pending.
 
 SQLite is the source of truth for local note-taking. Schema versions are tracked in `schema_migrations`; applied migrations must not be edited. Add a new migration for schema changes.
 
@@ -27,8 +27,15 @@ Checklist mutations enqueue a complete parent-note snapshot so a future sync wor
 
 - `is_completed` is a non-null boolean integer defaulting to `0`.
 - Existing notes remain incomplete when migration 2 is applied.
-- Completed notes stay in the Notes list, show a struck-through title and muted content, and cannot be edited until unchecked.
+- Completed notes stay in the Notes list and show a struck-through title and muted content. Title/body edits remain blocked until unchecked; color changes are allowed.
 - Completion changes are included in the note snapshot written to the sync outbox.
+- Bulk completion validates the entire selection before changing rows and writes all completion changes and outbox snapshots within one transaction.
+
+## Archive lifecycle
+
+- `archived_at` is nullable; `NULL` means the note is not archived.
+- Archive and unarchive changes are persisted with their note outbox snapshot in one transaction.
+- Archived notes are excluded from the main Notes list and remain separate from Trash.
 
 ## Deletion lifecycle
 
