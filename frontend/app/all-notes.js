@@ -146,7 +146,7 @@ export default function AllNotesScreen() {
                   selectionMode={selectionMode}
                   showArchiveIcon={Boolean(note.archivedAt)}
                   theme={theme}
-                  dateLabel={formatDate(note.updatedAt)}
+                  dateLabel={formatSharedNoteDate(note.updatedAt)}
                   onPressIn={() => { longPressTriggered.current = false; }}
                   onLongPress={() => {
                     longPressTriggered.current = true;
