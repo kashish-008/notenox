@@ -78,6 +78,7 @@ export default function NoteEditorScreen() {
   const bodyInputRef = useRef(null);
   const relockOnResumeRef = useRef(false);
   const backgroundSaveRef = useRef(Promise.resolve(true));
+  const isChecklistRef = useRef(false);
 
   const noteColors = useMemo(
     () => getNoteColors(note?.color, isDark ? "dark" : "light"),
@@ -85,6 +86,7 @@ export default function NoteEditorScreen() {
   );
   const completed = Boolean(note?.isCompleted);
   const isChecklist = note?.type === "checklist";
+  isChecklistRef.current = isChecklist;
   const lineCount = Math.max(32, Math.ceil(windowHeight / 26) + 12);
 
   const loadNote = useCallback(async () => {
@@ -122,7 +124,7 @@ export default function NoteEditorScreen() {
     }
     setSaveStatus("Saving");
     const write = saveQueueRef.current.catch(() => undefined).then(async () => {
-      const updated = await updateNote(noteId, { title: draft.title, ...(isChecklist ? {} : { body: draft.body }) });
+      const updated = await updateNote(noteId, { title: draft.title, ...(isChecklistRef.current ? {} : { body: draft.body }) });
       lastSavedRef.current = draft;
       if (mountedRef.current && latestDraftRef.current.title === draft.title && latestDraftRef.current.body === draft.body) {
         setSaveStatus("Saved");
@@ -132,7 +134,7 @@ export default function NoteEditorScreen() {
     saveQueueRef.current = write;
     write.catch(() => { if (mountedRef.current) setSaveStatus("Couldn't save"); });
     return write;
-  }, [isChecklist, noteId]);
+  }, [noteId]);
 
   useEffect(() => {
     mountedRef.current = true;
