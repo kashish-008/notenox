@@ -11,6 +11,7 @@ import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
+import { formatNoteDate as formatSharedNoteDate } from "../src/features/notes/dateFormatting.js";
 
 const SORT_OPTIONS = [
   { id: "deleted", label: "Deleted time", Icon: Trash2 },
@@ -19,23 +20,8 @@ const SORT_OPTIONS = [
 ];
 
 export function formatTrashNoteDate(value, now = new Date()) {
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const sameDay =
-    date.getFullYear() === now.getFullYear() &&
-    date.getMonth() === now.getMonth() &&
-    date.getDate() === now.getDate();
-  if (sameDay) {
-    return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  }
-  if (date.getFullYear() === now.getFullYear()) {
-    return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  }
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-}
-
-
-export default function TrashScreen() {
+  return formatSharedNoteDate(value, now);
+}export default function TrashScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
