@@ -91,8 +91,7 @@ export default function NoteLockScreen() {
         return;
       }
       markNoteUnlocked(noteId);
-      router.dismissTo(returnTo);
-      router.push({ pathname: "/note/[id]", params: { id: noteId, returnTo } });
+      router.replace({ pathname: "/note/[id]", params: { id: noteId, returnTo } });
     } catch {
       Alert.alert("Couldn't update note lock", "Your note lock could not be updated. Please try again.");
     }
@@ -108,8 +107,7 @@ export default function NoteLockScreen() {
       });
       if (result.success) {
         markNoteUnlocked(noteId);
-        router.dismissTo(returnTo);
-        router.push({ pathname: "/note/[id]", params: { id: noteId, returnTo } });
+        router.replace({ pathname: "/note/[id]", params: { id: noteId, returnTo } });
       }
     } catch {
       setError("Biometric unlock is unavailable. Use your PIN instead.");
