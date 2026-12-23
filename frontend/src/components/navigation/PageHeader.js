@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react-native";
 
 export function PageHeader({ title, theme, onBack, right, bleed = 0 }) {
   return (
-    <View style={[styles.header, { borderBottomColor: theme.hairline, marginHorizontal: -bleed }]}>
+    <View style={[styles.header, { backgroundColor: theme.header, borderBottomColor: theme.hairline, marginHorizontal: -bleed }]}>
       <Pressable accessibilityRole="button" accessibilityLabel="Go back" onPress={onBack}
         style={({ pressed }) => [styles.back, { opacity: pressed ? 0.55 : 1 }]}>
         <ArrowLeft size={21} color={theme.icon} strokeWidth={1.9} />
