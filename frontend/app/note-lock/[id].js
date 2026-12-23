@@ -10,6 +10,7 @@ import {
   isNoteLockPinConfigured,
   lockNote,
   markNoteUnlocked,
+  isNoteUnlockedInSession,
   clearNoteUnlockFor,
   setNoteLockPin,
   verifyNoteLockPin
@@ -24,6 +25,7 @@ export default function NoteLockScreen() {
   const { theme } = useAppTheme();
   const [configured, setConfigured] = useState(false);
   const [locked, setLocked] = useState(false);
+  const [unlocked, setUnlocked] = useState(false);
   const [loading, setLoading] = useState(true);
   const [pin, setPin] = useState("");
   const [confirmation, setConfirmation] = useState("");
@@ -43,6 +45,7 @@ export default function NoteLockScreen() {
       if (!active) return;
       setConfigured(hasPin);
       setLocked(isLocked);
+      setUnlocked(isNoteUnlockedInSession(noteId));
       const available = Boolean(hasHardware && enrolled);
       setBiometricAvailable(available);
       if (types.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)) setBiometricLabel("Use fingerprint");
@@ -82,7 +85,7 @@ export default function NoteLockScreen() {
         setPin("");
         return;
       }
-      if (locked) {
+      if (locked && !unlocked) {
         markNoteUnlocked(noteId);
       } else {
         await lockNote(noteId);
@@ -94,7 +97,7 @@ export default function NoteLockScreen() {
     } catch {
       Alert.alert("Couldn't update note lock", "Your note lock could not be updated. Please try again.");
     }
-  }, [configured, confirmation, locked, noteId, pin, returnTo, router]);
+  }, [configured, confirmation, locked, unlocked, noteId, pin, returnTo, router]);
 
   const unlockWithBiometrics = useCallback(async () => {
     setError("");
@@ -113,10 +116,10 @@ export default function NoteLockScreen() {
     }
   }, [noteId, router]);
 
-  const heading = !configured ? "Create a note PIN" : locked ? "Unlock note" : "Confirm your PIN";
+  const heading = !configured ? "Create a note PIN" : locked && !unlocked ? "Unlock note" : "Confirm your PIN";
   const description = !configured
     ? "Create a 4–8 digit PIN. You’ll use it to access locked notes."
-    : locked
+    : locked && !unlocked
       ? "Enter your PIN to open this note."
       : "Enter your PIN to protect this note.";
 
@@ -147,9 +150,9 @@ export default function NoteLockScreen() {
           ) : null}
           {error ? <Text style={styles.error}>{error}</Text> : null}
           <Pressable accessibilityRole="button" onPress={submit} style={({ pressed }) => [styles.submit, { backgroundColor: theme.accent, opacity: pressed ? 0.78 : 1 }]}>
-            <Text style={styles.submitText}>{!configured ? "Create PIN & lock" : locked ? "Unlock with PIN" : "Lock note"}</Text>
+            <Text style={styles.submitText}>{!configured ? "Create PIN & lock" : locked && !unlocked ? "Unlock with PIN" : "Lock note"}</Text>
           </Pressable>
-          {configured && locked && biometricAvailable ? (
+          {configured && locked && !unlocked && biometricAvailable ? (
             <Pressable accessibilityRole="button" onPress={unlockWithBiometrics} style={({ pressed }) => [styles.biometricButton, { borderColor: theme.hairline, opacity: pressed ? 0.6 : 1 }]}>
               <Fingerprint size={19} color={theme.icon} strokeWidth={1.8} />
               <Text style={[styles.biometricText, { color: theme.text }]}>{biometricLabel}</Text>
