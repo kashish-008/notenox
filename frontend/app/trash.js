@@ -143,7 +143,18 @@ export default function TrashScreen() {
   }, [clearSelection, notes, refresh]);
 
   const handleSelectionAction = useCallback(action => {
-    if (action === "restore") handleRestore(selectedIds);
+    if (action === "restore") {
+      Alert.alert(
+        selectedIds.length === 1 ? "Restore note?" : "Restore notes?",
+        selectedIds.length === 1
+          ? "This note will be moved back to your notes."
+          : "The selected notes will be moved back to your notes.",
+        [
+          { text: "Cancel", style: "cancel" },
+          { text: "Restore", onPress: () => handleRestore(selectedIds) }
+        ]
+      );
+    }
     if (action === "permanentDelete") handlePermanentDelete(selectedIds);
   }, [handlePermanentDelete, handleRestore, selectedIds]);
 
@@ -366,7 +377,7 @@ const styles = StyleSheet.create({
     right: 18,
     width: 208,
     paddingVertical: 7,
-    borderRadius: 16,
+    borderRadius: 18,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: "hidden",
     elevation: 12,
