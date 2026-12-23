@@ -14,7 +14,6 @@ import {
   Text,
   TextInput,
   View,
-  useColorScheme,
   useWindowDimensions
 } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -30,6 +29,7 @@ import {
 } from "../../src/features/notes/checklistRepository.js";
 import { getNoteColors, NOTE_COLORS } from "../../src/theme/tokens.js";
 import { isNoteLocked, isNoteUnlockedInSession, clearNoteUnlockFor } from "../../src/features/notes/noteLockRepository.js";
+import { useAppTheme } from "../../src/theme/ThemeProvider.js";
 
 const DOUBLE_TAP_DELAY = 320;
 const MENU_ACTIONS = [
@@ -48,11 +48,18 @@ export default function NoteEditorScreen() {
   const returnTo = Array.isArray(params.returnTo) ? params.returnTo[0] : params.returnTo || "/";
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const isDark = useColorScheme() === "dark";
+  const { mode: appearanceMode, theme: appTheme } = useAppTheme();
+  const isDark = appearanceMode === "dark";
   const { height: windowHeight } = useWindowDimensions();
-  const theme = isDark
-    ? { text: "#F1F0E9", muted: "#A4A59D", placeholder: "#777970", line: "rgba(30,35,28,0.15)", toolbar: "rgba(32,33,29,0.92)", menu: "#292A25", destructive: "#D85C55" }
-    : { text: "#242520", muted: "#74766D", placeholder: "#898B82", line: "rgba(89,86,68,0.15)", toolbar: "rgba(255,255,255,0.88)", menu: "#FFFDF9", destructive: "#C74740" };
+  const theme = {
+    text: appTheme.text,
+    muted: appTheme.secondaryText,
+    placeholder: appTheme.secondaryText,
+    line: appTheme.hairline,
+    toolbar: appTheme.glassSurface,
+    menu: appTheme.menuBackground,
+    destructive: isDark ? "#D85C55" : "#C74740"
+  };
 
   const [note, setNote] = useState(null);
   const [title, setTitle] = useState("");
