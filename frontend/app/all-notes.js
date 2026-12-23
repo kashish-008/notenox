@@ -132,9 +132,11 @@ export default function AllNotesScreen() {
           selectedCount={selectedIds.length} totalCount={notes.length}
           onExitSelection={clearSelection} onToggleAll={selectAll} />
       ) : null}
-      <GlassBottomBar activeTab="notes" onTabChange={() => {}} onCreateNote={() => {}} bottomInset={insets.bottom} theme={theme}
+      {selectionMode ? (
+        <GlassBottomBar activeTab="notes" onTabChange={() => {}} onCreateNote={() => {}} bottomInset={insets.bottom} theme={theme}
         selectionMode={selectionMode} selectedCount={selectedIds.length} onSelectionAction={handleAction}
         selectionActions={actions} selectionMoreActions={moreActions} />
+      ) : null}
     </View>
   );
 }
