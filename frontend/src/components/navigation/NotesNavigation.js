@@ -30,7 +30,7 @@ function useReducedMotion() {
 
 export function NotesHeader({
   topInset, theme, onMenuAction, viewMode, sortBy,
-  selectionMode = false, selectedCount = 0, totalCount = 0,
+  selectionMode = false, selectedCount = 0, totalCount = 0, selectionHeight = 58,
   onExitSelection, onToggleAll, onSelectionMenuAction
 }) {
   const [menuVisible, setMenuVisible] = useState(false);
@@ -53,7 +53,7 @@ export function NotesHeader({
 
   return (
     <>
-      <View style={[styles.header, { height: topInset + 58, backgroundColor: theme.header }]}>
+      <View style={[styles.header, { height: topInset + (selectionMode ? selectionHeight : 58), backgroundColor: theme.header }]}>
         <View style={styles.headerContent}>
           {selectionMode ? (
             <View style={styles.selectionHeaderLeft}>
