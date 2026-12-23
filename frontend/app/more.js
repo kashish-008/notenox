@@ -1,14 +1,14 @@
 import { Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Archive, Brush, ChevronRight, FileDown, Settings2, Trash2, UserRound } from "lucide-react-native";
+import { Archive, ChevronRight, FileDown, Settings2, StickyNote, Trash2, UserRound } from "lucide-react-native";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 
 const SHORTCUTS = [
+  { id: "all-notes", label: "All Notes", Icon: StickyNote, route: "/all-notes" },
   { id: "archive", label: "Archive", Icon: Archive, route: "/archive" },
-  { id: "trash", label: "Trash", Icon: Trash2, route: "/trash" },
-  { id: "appearance", label: "Appearance", Icon: Brush, route: "/settings?section=appearance" }
+  { id: "trash", label: "Trash", Icon: Trash2, route: "/trash" }
 ];
 
 export default function MoreScreen() {

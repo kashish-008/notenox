@@ -219,6 +219,20 @@ export async function listNotes({ accountId = null, sortBy = "recent" } = {}) {
   });
 }
 
+export async function listAllNotes({ accountId = null, sortBy = "recent" } = {}) {
+  const account = owner(accountId);
+  const order = getNoteSortClause(sortBy);
+  return withDatabase(async (database) => {
+    const rows = await database.getAllAsync(
+      `SELECT * FROM notes
+       WHERE account_id IS ? AND deleted_at IS NULL
+       ORDER BY ${order}`,
+      account
+    );
+    return rows.map((row) => ({ ...mapNote(row), checklistItems: [] }));
+  });
+}
+
 export async function listArchive({ accountId = null } = {}) {
   const account = owner(accountId);
   return withDatabase(async (database) => {
