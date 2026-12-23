@@ -74,6 +74,10 @@ export function isNoteUnlockedInSession(noteId) {
   return unlockedIds.has(noteId);
 }
 
+export function clearNoteUnlockFor(noteId) {
+  unlockedIds.delete(noteId);
+}
+
 export function clearNoteUnlockSession() {
   unlockedIds.clear();
 }
