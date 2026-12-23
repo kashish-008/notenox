@@ -8,6 +8,7 @@ import { listTrash, restoreNote, permanentlyDeleteNote } from "../src/features/n
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
+import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
 
 const SORT_OPTIONS = [
   { id: "deleted", label: "Deleted time", Icon: Trash2 },
@@ -55,6 +56,7 @@ export default function TrashScreen() {
   const [selectedIds, setSelectedIds] = useState([]);
   const [sortBy, setSortBy] = useState("deleted");
   const [menuVisible, setMenuVisible] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const longPressTriggered = useRef(false);
   const selectionMode = selectedIds.length > 0;
 
@@ -93,67 +95,60 @@ export default function TrashScreen() {
   }, [clearSelection, refresh]);
 
   const handlePermanentDelete = useCallback(ids => {
-    Alert.alert(
-      ids.length === 1 ? "Delete permanently?" : "Delete notes permanently?",
-      "This action cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Delete permanently",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              for (const id of ids) await permanentlyDeleteNote(id);
-              clearSelection();
-              await refresh();
-            } catch {
-              Alert.alert("Couldn't delete notes", "Some selected notes could not be permanently deleted. Please try again.");
-              await refresh();
-            }
-          }
+    setConfirmDialog({
+      title: ids.length === 1 ? "Delete permanently?" : "Delete notes permanently?",
+      message: "This action cannot be undone.",
+      confirmLabel: "Delete permanently",
+      destructive: true,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          for (const id of ids) await permanentlyDeleteNote(id);
+          clearSelection();
+          await refresh();
+        } catch {
+          Alert.alert("Couldn't delete notes", "Some selected notes could not be permanently deleted. Please try again.");
+          await refresh();
         }
-      ]
-    );
+      },
+    });
   }, [clearSelection, refresh]);
 
   const handleClearTrash = useCallback(() => {
     setMenuVisible(false);
     if (!notes.length) return;
-    Alert.alert(
-      "Clear Trash?",
-      "All notes in Trash will be permanently deleted. This action cannot be undone.",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Clear Trash",
-          style: "destructive",
-          onPress: async () => {
-            try {
-              for (const note of notes) await permanentlyDeleteNote(note.id);
-              clearSelection();
-              await refresh();
-            } catch {
-              Alert.alert("Couldn't clear Trash", "Some notes could not be permanently deleted. Please try again.");
-              await refresh();
-            }
-          }
+    setConfirmDialog({
+      title: "Clear Trash?",
+      message: "All notes in Trash will be permanently deleted. This action cannot be undone.",
+      confirmLabel: "Clear Trash",
+      destructive: true,
+      onConfirm: async () => {
+        setConfirmDialog(null);
+        try {
+          for (const note of notes) await permanentlyDeleteNote(note.id);
+          clearSelection();
+          await refresh();
+        } catch {
+          Alert.alert("Couldn't clear Trash", "Some notes could not be permanently deleted. Please try again.");
+          await refresh();
         }
-      ]
-    );
+      },
+    });
   }, [clearSelection, notes, refresh]);
 
   const handleSelectionAction = useCallback(action => {
     if (action === "restore") {
-      Alert.alert(
-        selectedIds.length === 1 ? "Restore note?" : "Restore notes?",
-        selectedIds.length === 1
+      setConfirmDialog({
+        title: selectedIds.length === 1 ? "Restore note?" : "Restore notes?",
+        message: selectedIds.length === 1
           ? "This note will be moved back to your notes."
           : "The selected notes will be moved back to your notes.",
-        [
-          { text: "Cancel", style: "cancel" },
-          { text: "Restore", onPress: () => handleRestore(selectedIds) }
-        ]
-      );
+        confirmLabel: "Restore",
+        onConfirm: async () => {
+          setConfirmDialog(null);
+          await handleRestore(selectedIds);
+        },
+      });
     }
     if (action === "permanentDelete") handlePermanentDelete(selectedIds);
   }, [handlePermanentDelete, handleRestore, selectedIds]);
@@ -332,6 +327,16 @@ export default function TrashScreen() {
           </View>
         </View>
       ) : null}
+      <ConfirmDialog
+        visible={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        destructive={confirmDialog?.destructive}
+        theme={theme}
+        onCancel={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+      />
     </View>
   );
 }
@@ -339,7 +344,7 @@ export default function TrashScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   menuButton: { width: 40, height: 44, alignItems: "center", justifyContent: "center" },
-  noteList: { paddingTop: 6, marginHorizontal: -4 },
+  noteList: { paddingTop: 0, marginHorizontal: -4 },
   noteRow: {
     minHeight: 64,
     marginBottom: 4,
