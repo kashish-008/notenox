@@ -4,7 +4,7 @@
 
 - Keep `main` as the stable primary branch.
 - Perform initialization and feature work on task-specific branches.
-- Current branch: `feature/project-initialization`.
+- Current cleanup branch: `chore/code-cleanup` (based on `feature/more-page-redesign`).
 - Never push implementation directly to `main`.
 - Do not force-push.
 - Do not merge without explicit user approval.
