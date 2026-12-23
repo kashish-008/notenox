@@ -1,7 +1,7 @@
 # Development Status
 
 **Last updated:** 2026-12-22  
-**Active branch:** `feature/project-initialization`
+**Active branch:** `feature/more-page-redesign`
 
 ## Completed
 
@@ -13,6 +13,8 @@
 - [x] Note Trash, restore, and permanent local deletion.
 - [x] Local note changes and outbox snapshots committed transactionally.
 - [x] Note completion persisted in SQLite migration 2 and included in note snapshots.
+- [x] Note archive state persisted in SQLite migration 3 and included in note snapshots.
+- [x] Archive and unarchive operations; archived notes are excluded from the main notes list and can be restored or moved to Trash.
 - [x] Note editor view/edit mode, autosave, note colors, ruled writing surface, checklist rendering, in-note find count, overflow actions, and Trash action connected.
 - [x] Completed notes show a struck-through title and muted content; editing and checklist mutations are blocked until unchecked.
 - [x] Notes list shows completed-note title styling.
@@ -35,7 +37,7 @@
 
 ## Current implementation
 
-The app initializes SQLite before rendering routes. The notes list and note editor are connected to the local SQLite repositories. Note completion is persisted locally and included in queued note snapshots. The outbox is persisted, but no sync worker exists; queued changes are not cloud backups.
+The app initializes SQLite before rendering routes. The notes list, note editor, Archive and Trash screens are connected to the local SQLite repositories. Archive is separate from Trash and uses a persisted `archived_at` state. Note completion is persisted locally and included in queued note snapshots. The outbox is persisted, but no sync worker exists; queued changes are not cloud backups.
 
 ## Test status
 
@@ -44,4 +46,14 @@ Executed in a local Node.js 22.16 environment:
 - Previous baseline: `npm test` — 9 tests passed, 0 failed. The new completion migration test has been added but not yet executed.
 - `node --check` — passed for database initialization, migration, validation, and test modules.
 
-Not executed for the editor/completion changes: dependency installation, Expo compatibility check, Expo bundling/native compilation, repository integration tests, Android device tests, or iOS builds. GitHub Actions has no workflow runs for this branch. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
+Not executed for the editor/completion/archive changes: dependency installation, Expo compatibility check, Expo bundling/native compilation, repository integration tests, Android device tests, or iOS builds. GitHub Actions has no workflow runs for this branch. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
+
+
+## More page redesign
+
+- [x] Keep Guest mode panel and existing More header.
+- [x] Replace uneven three-column shortcut grid with a balanced three-shortcut row and grouped app actions.
+- [x] Move Cloud sync information out of More; keep account and sync details in Settings.
+- [x] Add Archive shortcut and functional Archive screen.
+- [x] Keep Backup & Export visible as Coming soon.
+- [ ] Run automated tests, Expo bundle checks, and Android device verification for this branch.

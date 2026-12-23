@@ -39,6 +39,7 @@ export function mapNote(row) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     deletedAt: row.deleted_at,
+    archivedAt: row.archived_at,
     revision: row.revision
   };
 }
@@ -210,12 +211,58 @@ export async function listNotes({ accountId = null, sortBy = "recent" } = {}) {
   return withDatabase(async (database) => {
     const rows = await database.getAllAsync(
       `SELECT * FROM notes
-       WHERE account_id IS ? AND deleted_at IS NULL
+       WHERE account_id IS ? AND deleted_at IS NULL AND archived_at IS NULL
        ORDER BY ${order}`,
       account
     );
     return rows.map((row) => ({ ...mapNote(row), checklistItems: [] }));
   });
+}
+
+export async function listArchive({ accountId = null } = {}) {
+  const account = owner(accountId);
+  return withDatabase(async (database) => {
+    const rows = await database.getAllAsync(
+      `SELECT * FROM notes
+       WHERE account_id IS ? AND deleted_at IS NULL AND archived_at IS NOT NULL
+       ORDER BY archived_at DESC, updated_at DESC`,
+      account
+    );
+    return rows.map((row) => ({ ...mapNote(row), checklistItems: [] }));
+  });
+}
+
+export async function archiveNote(noteId, { accountId = null } = {}) {
+  const account = owner(accountId);
+  await withDatabaseTransaction(async (database) => {
+    const current = await findNote(database, noteId, account);
+    if (!current || current.deleted_at) throw new Error("Note not found or unavailable.");
+    if (current.archived_at) return;
+    const timestamp = now();
+    await database.runAsync(
+      `UPDATE notes SET archived_at = ?, updated_at = ?, revision = revision + 1
+       WHERE id = ? AND account_id IS ?`,
+      timestamp, timestamp, noteId, account
+    );
+    await enqueueNoteSnapshot(database, noteId, account);
+  });
+}
+
+export async function unarchiveNote(noteId, { accountId = null } = {}) {
+  const account = owner(accountId);
+  await withDatabaseTransaction(async (database) => {
+    const current = await findNote(database, noteId, account);
+    if (!current || current.deleted_at || !current.archived_at) {
+      throw new Error("Archived note not found.");
+    }
+    await database.runAsync(
+      `UPDATE notes SET archived_at = NULL, updated_at = ?, revision = revision + 1
+       WHERE id = ? AND account_id IS ?`,
+      now(), noteId, account
+    );
+    await enqueueNoteSnapshot(database, noteId, account);
+  });
+  return getNoteById(noteId, { accountId: account });
 }
 
 export async function listTrash({ accountId = null } = {}) {
