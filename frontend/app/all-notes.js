@@ -10,6 +10,7 @@ import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js"
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import { NOTE_COLORS, getNoteColors } from "../src/theme/tokens.js";
 import { isNoteLocked } from "../src/features/notes/noteLockRepository.js";
+import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
 
 function formatDate(value) {
   if (!value) return "";
@@ -29,6 +30,7 @@ export default function AllNotesScreen() {
   const [notes, setNotes] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
   const [colorPickerVisible, setColorPickerVisible] = useState(false);
+  const [confirmDialog, setConfirmDialog] = useState(null);
   const longPressTriggered = useRef(false);
   const selectionMode = selectedIds.length > 0;
   const selectedNote = notes.find(note => note.id === selectedIds[0]);
@@ -65,9 +67,13 @@ export default function AllNotesScreen() {
         clearSelection();
         await refresh();
       } else if (action === "delete") {
-        Alert.alert("Delete selected notes?", "Move these notes to Trash? You can restore them later.", [
-          { text: "Cancel", style: "cancel" },
-          { text: "Move to Trash", style: "destructive", onPress: async () => {
+        setConfirmDialog({
+          title: "Delete selected notes?",
+          message: "Move these notes to Trash? You can restore them later.",
+          confirmLabel: "Move to Trash",
+          destructive: true,
+          onConfirm: async () => {
+            setConfirmDialog(null);
             try {
               for (const note of selectedNotes) await deleteNote(note.id);
               clearSelection();
@@ -76,8 +82,8 @@ export default function AllNotesScreen() {
               Alert.alert("Couldn't delete notes", "Some selected notes could not be moved to Trash.");
               await refresh();
             }
-          } }
-        ]);
+          },
+        });
       } else if (action === "color") {
         setColorPickerVisible(true);
       } else if (action === "send" || action === "lock") {
@@ -200,13 +206,23 @@ export default function AllNotesScreen() {
           </View>
         </View>
       </Modal>
+      <ConfirmDialog
+        visible={Boolean(confirmDialog)}
+        title={confirmDialog?.title}
+        message={confirmDialog?.message}
+        confirmLabel={confirmDialog?.confirmLabel}
+        destructive={confirmDialog?.destructive}
+        theme={theme}
+        onCancel={() => setConfirmDialog(null)}
+        onConfirm={confirmDialog?.onConfirm}
+      />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  noteList: { paddingTop: 6, marginHorizontal: -4 },
+  noteList: { paddingTop: 0, marginHorizontal: -4 },
   noteRow: { minHeight: 64, marginBottom: 4, borderRadius: 2, overflow: "hidden", flexDirection: "row", alignItems: "stretch", borderWidth: 1.5 },
   colorStrip: { width: 4, flexShrink: 0 },
   noteRowContent: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingVertical: 12 },
