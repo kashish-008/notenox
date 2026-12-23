@@ -19,7 +19,7 @@ export default function MoreScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} backgroundColor={theme.header} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 58, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 20) + 28 }}
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 58, paddingHorizontal: 14, paddingBottom: Math.max(insets.bottom, 20) + 28 }}
         showsVerticalScrollIndicator={false}>
         <PageHeader title="More" theme={theme} onBack={() => router.back()} topInset={insets.top} />
 
@@ -82,7 +82,7 @@ export default function MoreScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  accountPanel: { minHeight: 82, marginTop: 20, paddingHorizontal: 15, paddingVertical: 12, flexDirection: "row", alignItems: "center", borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
+  accountPanel: { minHeight: 82, marginTop: 10, paddingHorizontal: 15, paddingVertical: 12, flexDirection: "row", alignItems: "center", borderRadius: 18, borderWidth: StyleSheet.hairlineWidth },
   accountIcon: { width: 46, height: 46, borderRadius: 15, alignItems: "center", justifyContent: "center" },
   accountCopy: { flex: 1, marginLeft: 13 },
   accountTitle: { fontSize: 16, fontWeight: "600", letterSpacing: -0.2 },
