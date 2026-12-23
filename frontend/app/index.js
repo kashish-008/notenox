@@ -687,7 +687,7 @@ const styles = StyleSheet.create({
     padding: 14,
   },
   colorModal: {
-    borderRadius: 24,
+    borderRadius: 28,
     borderWidth: StyleSheet.hairlineWidth,
     padding: 20,
     paddingBottom: 24,
