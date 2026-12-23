@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowDownAZ, CalendarClock, Check, MoreVertical, RotateCcw, Trash2 } from "lucide-react-native";
 import { getNoteColors } from "../src/theme/tokens.js";
 import { listTrash, restoreNote, permanentlyDeleteNote } from "../src/features/notes/noteRepository.js";
+import { sortTrashNotes } from "../src/features/notes/noteSorting.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader, GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
@@ -32,21 +33,6 @@ export function formatTrashNoteDate(value, now = new Date()) {
   return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
 }
 
-function sortTrashNotes(notes, sortBy) {
-  return [...notes].sort((a, b) => {
-    if (sortBy === "created") {
-      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    }
-    if (sortBy === "alphabetical") {
-      const aTitle = (a.title || "").trim();
-      const bTitle = (b.title || "").trim();
-      if (!aTitle && bTitle) return 1;
-      if (aTitle && !bTitle) return -1;
-      return aTitle.localeCompare(bTitle, undefined, { sensitivity: "base" });
-    }
-    return new Date(b.deletedAt).getTime() - new Date(a.deletedAt).getTime();
-  });
-}
 
 export default function TrashScreen() {
   const router = useRouter();
