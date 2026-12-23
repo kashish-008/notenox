@@ -48,8 +48,10 @@ const SORT_LABELS = {
 };
 
 export function formatNoteDate(value, now = new Date()) {
-  return formatSharedNoteDate(value, now , { emptyWhenMissing: false });
-}export default function NotesScreen() {
+  return formatSharedNoteDate(value, now, { emptyWhenMissing: false });
+}
+
+export default function NotesScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { theme } = useAppTheme();
