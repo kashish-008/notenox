@@ -10,6 +10,7 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useNoteSelection } from "../src/features/notes/useNoteSelection.js";
 import { Check, Search as SearchIcon } from "lucide-react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -85,9 +86,9 @@ export default function NotesScreen() {
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
   const isScreenFocused = useRef(false);
+  const { selectedNotes, selectionMode, toggleSelection: toggleNoteSelection, clearSelection, selectAll: selectAllNotes } = useNoteSelection(notes, selectedNoteIds, setSelectedNoteIds);
 
   const title = activeTab === "notes" ? "Notes" : "Search";
-  const selectionMode = selectedNoteIds.length > 0;
 
   const refreshNotes = useCallback(
     async (sort = sortBy) => {
@@ -137,22 +138,10 @@ export default function NotesScreen() {
     }, []),
   );
 
-  const toggleNoteSelection = useCallback((noteId) => {
-    setSelectedNoteIds((current) =>
-      current.includes(noteId)
-        ? current.filter((id) => id !== noteId)
-        : [...current, noteId],
-    );
-  }, []);
 
-  const clearSelection = useCallback(() => setSelectedNoteIds([]), []);
 
-  const selectAllNotes = useCallback(() => {
-    setSelectedNoteIds(notes.map((note) => note.id));
-  }, [notes]);
 
   const updateSelectedCompletion = useCallback(async () => {
-    const selectedNotes = notes.filter((note) => selectedNoteIds.includes(note.id));
     if (!selectedNotes.length) return;
 
     const shouldComplete = !selectedNotes.every((note) => note.isCompleted);
