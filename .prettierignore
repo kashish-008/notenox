@@ -1,0 +1,22 @@
+# Dependencies and generated output
+**/node_modules/
+**/.expo/
+**/dist/
+**/build/
+**/coverage/
+**/web-build/
+
+# Lockfiles and generated native files
+**/package-lock.json
+**/Pods/
+**/android/
+**/ios/
+
+# Binary/reference assets
+reference/
+**/*.png
+**/*.jpg
+**/*.jpeg
+**/*.webp
+**/*.gif
+**/*.svg
