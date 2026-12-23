@@ -84,6 +84,7 @@ export default function NotesScreen() {
   const [confirmDialog, setConfirmDialog] = useState(null);
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
+  const isScreenFocused = useRef(false);
 
   const title = activeTab === "notes" ? "Notes" : "Search";
   const selectionMode = selectedNoteIds.length > 0;
@@ -92,7 +93,9 @@ export default function NotesScreen() {
     async (sort = sortBy) => {
       const requestId = ++notesLoadRequest.current;
       const items = await listNotes({ sortBy: sort });
-      if (requestId === notesLoadRequest.current) setNotes(items);
+      if (isScreenFocused.current && requestId === notesLoadRequest.current) {
+        setNotes(items);
+      }
     },
     [sortBy],
   );
@@ -100,6 +103,7 @@ export default function NotesScreen() {
   useFocusEffect(
     useCallback(() => {
       let active = true;
+      isScreenFocused.current = true;
       const requestId = ++notesLoadRequest.current;
       (async () => {
         try {
@@ -127,6 +131,7 @@ export default function NotesScreen() {
       })();
       return () => {
         active = false;
+        isScreenFocused.current = false;
         notesLoadRequest.current += 1;
       };
     }, []),
