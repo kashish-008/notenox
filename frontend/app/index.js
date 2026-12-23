@@ -155,7 +155,7 @@ export default function NotesScreen() {
     );
     clearSelection();
     await refreshNotes();
-  }, [clearSelection, notes, refreshNotes, selectedNoteIds]);
+  }, [refreshNotes, updateSelectedCompletion]);
 
   const handleSelectionMenuAction = useCallback(async (action) => {
     if (action === "check") {
@@ -178,7 +178,7 @@ export default function NotesScreen() {
       labels[action] || "Coming soon",
       "This action will be available in a future update.",
     );
-  }, [clearSelection, notes, refreshNotes, selectedNoteIds]);
+  }, [clearSelection, notes, refreshNotes, selectedNoteIds, updateSelectedCompletion]);
 
   const handleSelectionAction = useCallback(async (action) => {
     if (action === "check") {
