@@ -167,10 +167,15 @@ export default function NoteEditorScreen() {
     await persistDraft(latestDraftRef.current);
   }, [persistDraft]);
 
-  const handleBack = useCallback(() => {
-    clearNoteUnlockFor(noteId);
-    router.back();
-  }, [noteId, router]);
+  const handleBack = useCallback(async () => {
+    try {
+      await flushDraft();
+      clearNoteUnlockFor(noteId);
+      router.back();
+    } catch {
+      Alert.alert("Changes not saved", "Your latest changes could not be saved locally. Stay on this note and try again.");
+    }
+  }, [flushDraft, noteId, router]);
 
   useEffect(() => {
     const subscription = AppState.addEventListener("change", state => {
@@ -206,7 +211,7 @@ export default function NoteEditorScreen() {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       (async () => {
         try {
-          if (editing) await flushDraft();
+          await flushDraft();
           clearNoteUnlockFor(noteId);
           router.back();
         } catch {
@@ -410,11 +415,11 @@ export default function NoteEditorScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={enterEditMode} style={styles.toolbarButton}>
               <Pencil size={19} color={headerTextColor} strokeWidth={1.9} />
             </Pressable>
-          ) : editing ? (
+          ) : (
             <Pressable accessibilityRole="button" accessibilityLabel="Change note color" onPress={() => setColorVisible(true)} style={styles.toolbarButton}>
               <Palette size={20} color={headerTextColor} strokeWidth={1.8} />
             </Pressable>
-          ) : <View style={styles.toolbarButton} />}
+          )}
 
           <Pressable accessibilityRole="button" accessibilityLabel="More note actions" onPress={() => setMenuVisible(true)} style={styles.toolbarButton}>
             <Ellipsis size={22} color={headerTextColor} strokeWidth={2} />
