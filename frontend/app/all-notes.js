@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Alert, ScrollView, Share, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, Check, Lock, MoreVertical, Palette, Send, Trash2 } from "lucide-react-native";
@@ -8,7 +8,7 @@ import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
 import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
-import { getNoteColors } from "../src/theme/tokens.js";
+import NoteListRow from "../src/components/notes/NoteListRow.js";
 import { isNoteLocked } from "../src/features/notes/noteLockRepository.js";
 import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
 import NoteColorPicker from "../src/components/notes/NoteColorPicker.js";
@@ -150,32 +150,35 @@ export default function AllNotesScreen() {
         {notes.length ? (
           <View style={styles.noteList}>
             {notes.map(note => {
-              const colors = getNoteColors(note.color, theme.mode);
               const selected = selectedIds.includes(note.id);
-              const archived = Boolean(note.archivedAt);
               return (
-                <Pressable key={note.id} accessibilityRole="button" accessibilityLabel={note.title || "Untitled note"} accessibilityState={{ selected }} delayLongPress={450}
+                <NoteListRow
+                  key={note.id}
+                  note={note}
+                  selected={selected}
+                  selectionMode={selectionMode}
+                  showArchiveIcon={Boolean(note.archivedAt)}
+                  theme={theme}
+                  dateLabel={formatDate(note.updatedAt)}
                   onPressIn={() => { longPressTriggered.current = false; }}
-                  onLongPress={() => { longPressTriggered.current = true; if (!selected) setSelectedIds(current => [...current, note.id]); }}
-                  onPress={() => {
-                    if (longPressTriggered.current) { longPressTriggered.current = false; return; }
-                    if (selectionMode) toggleSelection(note.id);
-                    else router.push({ pathname: "/note/[id]", params: { id: note.id, returnTo: "/all-notes" } });
+                  onLongPress={() => {
+                    longPressTriggered.current = true;
+                    if (!selected) setSelectedIds(current => [...current, note.id]);
                   }}
-                  style={({ pressed }) => [styles.noteRow, { backgroundColor: colors.surface, borderColor: selected ? theme.accent : "rgba(70,70,60,0.08)", opacity: pressed ? 0.78 : 1 }]}>
-                  <View style={[styles.colorStrip, { backgroundColor: colors.accent }]} />
-                  <View style={styles.noteRowContent}>
-                    {archived ? <Archive size={16} color={theme.secondaryText} strokeWidth={1.8} /> : null}
-                    <Text numberOfLines={1} style={[styles.noteTitle, { color: theme.text, textDecorationLine: note.isCompleted ? "line-through" : "none", opacity: note.isCompleted ? 0.55 : 1 }]}>{note.title || "Untitled note"}</Text>
-                  </View>
-                  {selectionMode ? (
-                    <View style={[styles.checkbox, { backgroundColor: selected ? theme.accent : "transparent", borderColor: selected ? theme.accent : theme.secondaryText }]}>
-                      {selected ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
-                    </View>
-                  ) : <Text style={[styles.noteDate, { color: theme.secondaryText }]}>{formatDate(note.updatedAt)}</Text>}
-                </Pressable>
+                  onPress={() => {
+                    if (longPressTriggered.current) {
+                      longPressTriggered.current = false;
+                      return;
+                    }
+                    if (selectionMode) toggleSelection(note.id);
+                    else router.push({
+                      pathname: "/note/[id]",
+                      params: { id: note.id, returnTo: "/all-notes" },
+                    });
+                  }}
+                />
               );
-            })}
+            })}}
           </View>
         ) : (
           <View style={styles.empty}>
@@ -219,12 +222,6 @@ export default function AllNotesScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   noteList: { paddingTop: 0, marginHorizontal: -4 },
-  noteRow: { minHeight: 64, marginBottom: 4, borderRadius: 2, overflow: "hidden", flexDirection: "row", alignItems: "stretch", borderWidth: 1.5 },
-  colorStrip: { width: 4, flexShrink: 0 },
-  noteRowContent: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 10, paddingVertical: 12 },
-  noteTitle: { flex: 1, minWidth: 0, fontSize: 20, fontWeight: "500", letterSpacing: -0.2 },
-  noteDate: { fontSize: 14, flexShrink: 0, alignSelf: "center", paddingRight: 14, paddingLeft: 6 },
-  checkbox: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.4, alignSelf: "center", alignItems: "center", justifyContent: "center", marginRight: 13 },
   empty: { minHeight: 320, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" },
