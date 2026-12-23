@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, Check, Lock, MoreVertical, Send, X } from "lucide-react-native";
 import { deleteNote, getNoteById, listArchive, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
+import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
 import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import { getNoteColors } from "../src/theme/tokens.js";
@@ -84,13 +85,8 @@ export default function ArchiveScreen() {
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
       <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24) }} showsVerticalScrollIndicator={false}>
-        {selectionMode ? (
-          <View style={styles.selectionHeader}>
-            <Pressable accessibilityRole="button" accessibilityLabel="Clear selection" onPress={clearSelection} style={styles.headerButton}><X size={22} color="#242520" strokeWidth={2} /></Pressable>
-            <Pressable accessibilityRole="button" accessibilityLabel="Select all archived notes" onPress={selectAll} style={styles.countButton}><Text style={styles.countText}>{selectedIds.length}/{notes.length}</Text></Pressable>
-          </View>
-        ) : <PageHeader title="Archive" theme={theme} onBack={() => router.back()} />}
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top + (selectionMode ? 64 : 8), paddingHorizontal: 8, paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24) }} showsVerticalScrollIndicator={false}>
+        {!selectionMode ? <PageHeader title="Archive" theme={theme} onBack={() => router.back()} /> : null}
         {notes.length ? (
           <View style={styles.noteList}>
             {notes.map(note => {
@@ -128,6 +124,9 @@ export default function ArchiveScreen() {
           </View>
         )}
       </ScrollView>
+      <NotesHeader topInset={insets.top} theme={theme} selectionMode={selectionMode}
+        selectedCount={selectedIds.length} totalCount={notes.length}
+        onExitSelection={clearSelection} onToggleAll={selectAll} />
       <GlassBottomBar activeTab="notes" onTabChange={() => {}} onCreateNote={() => {}} bottomInset={insets.bottom} theme={theme}
         selectionMode={selectionMode} selectedCount={selectedIds.length} onSelectionAction={handleAction}
         selectionActions={actions} selectionMoreActions={moreActions} />
@@ -144,10 +143,6 @@ const styles = StyleSheet.create({
   noteTitle: { flex: 1, minWidth: 0, fontSize: 20, fontWeight: "500", letterSpacing: -0.2 },
   noteDate: { fontSize: 14, flexShrink: 0, alignSelf: "center", paddingRight: 14, paddingLeft: 6 },
   checkbox: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.4, alignSelf: "center", alignItems: "center", justifyContent: "center", marginRight: 13 },
-  selectionHeader: { minHeight: 54, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(30,31,26,0.08)" },
-  headerButton: { width: 40, height: 44, justifyContent: "center" },
-  countButton: { minWidth: 50, height: 44, justifyContent: "center" },
-  countText: { color: "#242520", fontSize: 17, fontWeight: "700" },
   empty: { minHeight: 340, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" }
