@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AccessibilityInfo, Animated, Pressable, StyleSheet, Text, View } from "react-native";
 import {
-  Archive, ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, Bell, CalendarClock, Cloud,
+  Archive, ArrowDownAZ, ArrowDownWideNarrow, ArrowUpDown, Bell, CalendarClock, Check, Cloud,
   Copy, Grid2X2, List, Lock, MoreVertical, NotebookText, Pin, Plus, Palette, Search, Send,
   MoreHorizontal, Trash2, X
 } from "lucide-react-native";
@@ -130,7 +130,9 @@ function NavigationTab({ label, Icon, active, onPress, theme, reduceMotion }) {
 
 export function GlassBottomBar({
   activeTab, onTabChange, onCreateNote, bottomInset, theme,
-  selectionMode = false, selectedCount = 0, onSelectionAction
+  selectionMode = false, selectedCount = 0, onSelectionAction,
+  selectionActions: customSelectionActions = null,
+  selectionMoreActions: customSelectionMoreActions = null
 }) {
   const createScale = useRef(new Animated.Value(1)).current;
   const [moreMenuVisible, setMoreMenuVisible] = useState(false);
@@ -144,19 +146,21 @@ export function GlassBottomBar({
   }, [selectionMode]);
 
   if (selectionMode) {
-    const actions = [
+    const defaultActions = [
       { id: "archive", label: "Archive", Icon: Archive },
       { id: "delete", label: "Delete", Icon: Trash2, destructive: true },
       { id: "color", label: "Color", Icon: Palette },
       { id: "reminder", label: "Reminder", Icon: Bell, disabled: selectedCount > 2 },
       { id: "more", label: "More", Icon: MoreVertical, isMore: true }
     ];
-    const moreActions = [
+    const actions = customSelectionActions || defaultActions;
+    const defaultMoreActions = [
       { id: "duplicate", label: "Duplicate note", Icon: Copy },
       { id: "pin", label: "Pin", Icon: Pin },
       { id: "send", label: "Send", Icon: Send },
       { id: "lock", label: "Lock", Icon: Lock }
     ];
+    const moreActions = customSelectionMoreActions || defaultMoreActions;
     const dockBottom = Math.max(bottomInset, 10) + 10;
     return (
       <>
@@ -195,7 +199,6 @@ export function GlassBottomBar({
                   accessibilityRole="button"
                   onPress={() => {
                     setMoreMenuVisible(false);
-                    onSelectionAction("more");
                     onSelectionAction(id);
                   }}
                   style={({ pressed }) => [styles.menuItem, { backgroundColor: pressed ? "rgba(35,36,30,0.07)" : "transparent" }]}
