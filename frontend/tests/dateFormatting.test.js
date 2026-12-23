@@ -40,3 +40,17 @@ test("returns an empty label for missing or invalid dates", () => {
   assert.equal(formatNoteDate(null), "");
   assert.equal(formatNoteDate("not-a-date"), "");
 });
+
+test("can format a zero timestamp when missing values are explicitly allowed", () => {
+  const now = new Date(2026, 11, 23);
+  const value = new Date(0);
+
+  assert.equal(
+    formatNoteDate(0, now, { emptyWhenMissing: false }),
+    value.toLocaleDateString(undefined, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+  );
+});
