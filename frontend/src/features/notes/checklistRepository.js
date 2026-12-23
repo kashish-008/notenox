@@ -57,7 +57,6 @@ export async function listChecklistItems(noteId, { accountId = null } = {}) {
       noteId, account
     );
     if (!parent) throw new Error("Checklist note not found or unavailable.");
-    assertChecklistNoteMutable(parent);
     const rows = await database.getAllAsync(
       `SELECT * FROM checklist_items
        WHERE note_id = ? AND deleted_at IS NULL
