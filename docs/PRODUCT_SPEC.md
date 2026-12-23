@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Notenox is a lightweight, reliable personal notes app. Users can create and manage notes without registering. Connecting a Google account is optional and enables cloud synchronization and restore across devices.
+Notenox is a lightweight, reliable personal notes app. Users can create and manage notes without registering. Connecting a Google account is optional and is intended to enable cloud synchronization and restore across devices; account and cloud flows are not implemented yet.
 
 ## Version 1 scope
 
@@ -17,16 +17,17 @@ Notenox is a lightweight, reliable personal notes app. Users can create and mana
 - Checklist item create, edit, complete, reorder, and delete.
 - Eight theme-aware note colors.
 - Recently edited first by default; sort by creation date or alphabetically.
-- Search titles, bodies, and checklist items.
+- Search titles, bodies, and checklist items (planned).
 - Recoverable Trash; keep items until manually permanently deleted.
+- Archive, separate from Trash.
 - Light, Dark, and System appearance.
-- Optional Google account connection and cloud sync/restore.
-- Restorable JSON backup and readable TXT export.
+- Optional Google account connection and cloud sync/restore (planned).
+- Restorable JSON backup and readable TXT export (planned).
 - Settings for appearance, account, sync status, backup/export, and app info.
 
 ## Account behavior
 
-Guest mode provides full local note functionality without account or network. Google identity is used for optional authentication and synchronization; Gmail message access is not needed. Connecting an account must safely merge guest notes with cloud data. Signing out must not silently delete local notes. Switching accounts must preserve account isolation.
+Guest mode provides local note functionality without account or network. Google identity is intended for optional authentication and synchronization; Gmail message access is not needed. Connecting an account must safely merge guest notes with cloud data. Signing out must not silently delete local notes. Switching accounts must preserve account isolation. These account flows remain future implementation work.
 
 ## Reliability
 
