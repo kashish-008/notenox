@@ -154,7 +154,12 @@ export function GlassBottomBar({
       { id: "more", label: "More", Icon: MoreVertical, isMore: true }
     ];
     const actions = customSelectionActions || defaultActions;
-    const selectionDockWidth = Math.min(360, Math.max(176, actions.length * 90 + 16));
+    const trashActionWidths = actions.length === 2
+      ? actions.map(({ label }) => Math.max(76, Math.ceil(label.length * 5.6 + 40)))
+      : null;
+    const selectionDockWidth = trashActionWidths
+      ? Math.min(360, trashActionWidths.reduce((total, width) => total + width, 0) + 24)
+      : Math.min(360, Math.max(176, actions.length * 90 + 16));
     const defaultMoreActions = [
       { id: "duplicate", label: "Duplicate note", Icon: Copy },
       { id: "check", label: "Check", Icon: Check },
@@ -180,10 +185,10 @@ export function GlassBottomBar({
                 accessibilityState={{ disabled: Boolean(disabled), expanded: isMore ? moreMenuVisible : undefined }}
                 disabled={disabled}
                 onPress={() => isMore ? setMoreMenuVisible(value => !value) : onSelectionAction(id)}
-                style={({ pressed }) => [styles.selectionAction, { opacity: disabled ? 0.32 : pressed ? 0.58 : 1 }]}
+                style={({ pressed }) => [styles.selectionAction, trashActionWidths ? { flex: trashActionWidths[index] } : null, { opacity: disabled ? 0.32 : pressed ? 0.58 : 1 }]}
               >
                 <Icon size={19} color={destructive ? "#C35D51" : theme.icon} strokeWidth={1.9} />
-                <Text style={[styles.selectionActionLabel, { color: destructive ? "#C35D51" : theme.text }]}>{label}</Text>
+                <Text numberOfLines={1} style={[styles.selectionActionLabel, { color: destructive ? "#C35D51" : theme.text, textAlign: "center" }]}>{label}</Text>
               </Pressable>
             ))}
           </View>
@@ -250,7 +255,7 @@ const styles = StyleSheet.create({
   selectedMark: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C66E4F" },
   bottomDock: { position: "absolute", alignSelf: "center", width: 258, height: 70, borderRadius: 36, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, shadowColor: "#000", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 5 },
   selectionBottomDock: { height: 72 },
-  selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 5 },
+  selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 5 },\n  twoActionContent: { justifyContent: "center", gap: 4, paddingHorizontal: 10 },
   selectionAction: { flex: 1, minWidth: 0, height: 58, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 18 },
   selectionMoreMenu: { position: "absolute", right: 18, minWidth: 190, paddingVertical: 6, borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
   selectionActionLabel: { fontSize: 10, fontWeight: "600", letterSpacing: -0.1 },
