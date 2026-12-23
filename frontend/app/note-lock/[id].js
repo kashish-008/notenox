@@ -10,6 +10,7 @@ import {
   isNoteLockPinConfigured,
   lockNote,
   markNoteUnlocked,
+  clearNoteUnlockFor,
   setNoteLockPin,
   verifyNoteLockPin
 } from "../../src/features/notes/noteLockRepository.js";
@@ -70,7 +71,8 @@ export default function NoteLockScreen() {
         }
         await setNoteLockPin(pin);
         await lockNote(noteId);
-        router.replace({ pathname: "/note/[id]", params: { id: noteId } });
+        clearNoteUnlockFor(noteId);
+        router.back();
         return;
       }
       const valid = await verifyNoteLockPin(pin);
@@ -83,6 +85,9 @@ export default function NoteLockScreen() {
         markNoteUnlocked(noteId);
       } else {
         await lockNote(noteId);
+        clearNoteUnlockFor(noteId);
+        router.back();
+        return;
       }
       router.replace({ pathname: "/note/[id]", params: { id: noteId } });
     } catch {
