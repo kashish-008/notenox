@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   Alert,
+  AppState,
   BackHandler,
   Share,
   KeyboardAvoidingView,
@@ -28,7 +29,7 @@ import {
   updateChecklistItem
 } from "../../src/features/notes/checklistRepository.js";
 import { getNoteColors, NOTE_COLORS } from "../../src/theme/tokens.js";
-import { isNoteLocked, isNoteUnlockedInSession } from "../../src/features/notes/noteLockRepository.js";
+import { isNoteLocked, isNoteUnlockedInSession, clearNoteUnlockFor } from "../../src/features/notes/noteLockRepository.js";
 
 const DOUBLE_TAP_DELAY = 320;
 const MENU_ACTIONS = [
@@ -73,6 +74,7 @@ export default function NoteEditorScreen() {
   const lastTapRef = useRef(0);
   const titleInputRef = useRef(null);
   const bodyInputRef = useRef(null);
+  const relockOnResumeRef = useRef(false);
 
   const noteColors = useMemo(
     () => getNoteColors(note?.color, isDark ? "dark" : "light"),
@@ -161,14 +163,35 @@ export default function NoteEditorScreen() {
   }, [persistDraft]);
 
   const handleBack = useCallback(() => {
+    clearNoteUnlockFor(noteId);
     router.back();
-  }, [router]);
+  }, [noteId, router]);
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener("change", state => {
+      if (state !== "active" && loadedRef.current) {
+        isNoteLocked(noteId).then(locked => {
+          if (!locked) return;
+          clearNoteUnlockFor(noteId);
+          relockOnResumeRef.current = true;
+          setNote(null);
+          setLoading(true);
+          setEditing(false);
+        });
+      } else if (state === "active" && relockOnResumeRef.current) {
+        relockOnResumeRef.current = false;
+        router.replace({ pathname: "/note-lock/[id]", params: { id: noteId } });
+      }
+    });
+    return () => subscription.remove();
+  }, [noteId, router]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
       (async () => {
         try {
           if (editing) await flushDraft();
+          clearNoteUnlockFor(noteId);
           router.back();
         } catch {
           Alert.alert("Changes not saved", "Your latest changes could not be saved locally. Stay on this note and try again.");
@@ -177,7 +200,7 @@ export default function NoteEditorScreen() {
       return true;
     });
     return () => subscription.remove();
-  }, [editing, flushDraft, router]);
+  }, [editing, flushDraft, noteId, router]);
 
   const enterEditMode = useCallback(async () => {
     if (completed || loading) return;
