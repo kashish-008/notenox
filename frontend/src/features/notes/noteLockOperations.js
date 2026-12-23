@@ -22,7 +22,7 @@ export function createNoteLockRepository(secureStore) {
   }
 
   async function setNoteLockPin(pin) {
-    if (!/^\\d{4,8}$/.test(pin)) throw new Error("PIN must contain 4 to 8 digits.");
+    if (!/^[0-9]{4,8}$/.test(pin)) throw new Error("PIN must contain 4 to 8 digits.");
     await secureStore.setItemAsync(PIN_KEY, pin);
   }
 
