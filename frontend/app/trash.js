@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from "react-native";
+import { useNoteSelection } from "../src/features/notes/useNoteSelection.js";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArrowDownAZ, CalendarClock, Check, MoreVertical, RotateCcw, Trash2 } from "lucide-react-native";
@@ -46,10 +47,9 @@ export default function TrashScreen() {
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
   const isScreenFocused = useRef(false);
-  const selectionMode = selectedIds.length > 0;
+  const { selectedNotes, selectionMode, toggleSelection, clearSelection, selectAll } = useNoteSelection(sortedNotes, selectedIds, setSelectedIds);
 
   const sortedNotes = useMemo(() => sortTrashNotes(notes, sortBy), [notes, sortBy]);
-  const selectedNotes = sortedNotes.filter(note => selectedIds.includes(note.id));
 
   const refresh = useCallback(async () => {
     const requestId = ++notesLoadRequest.current;
@@ -74,13 +74,6 @@ export default function TrashScreen() {
     };
   }, [refresh]));
 
-  const clearSelection = useCallback(() => setSelectedIds([]), []);
-  const toggleSelection = useCallback(id => {
-    setSelectedIds(current => current.includes(id)
-      ? current.filter(item => item !== id)
-      : [...current, id]);
-  }, []);
-  const selectAll = useCallback(() => setSelectedIds(sortedNotes.map(note => note.id)), [sortedNotes]);
 
   const handleRestore = useCallback(async ids => {
     try {
