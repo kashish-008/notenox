@@ -154,6 +154,7 @@ export function GlassBottomBar({
       { id: "more", label: "More", Icon: MoreVertical, isMore: true }
     ];
     const actions = customSelectionActions || defaultActions;
+    const selectionDockWidth = Math.min(360, Math.max(232, actions.length * 124 + 24));
     const defaultMoreActions = [
       { id: "duplicate", label: "Duplicate note", Icon: Copy },
       { id: "check", label: "Check", Icon: Check },
@@ -168,7 +169,7 @@ export function GlassBottomBar({
         <View style={[
           styles.bottomDock,
           styles.selectionBottomDock,
-          { bottom: dockBottom, backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
+          { bottom: dockBottom, width: selectionDockWidth, maxWidth: "94%", backgroundColor: theme.glassSurface, borderColor: theme.glassBorder }
         ]}>
           <View style={styles.selectionBottomContent}>
             {actions.map(({ id, label, Icon, destructive, disabled, isMore }) => (
@@ -241,14 +242,14 @@ const styles = StyleSheet.create({
   brand: { fontSize: 28, fontWeight: "700", letterSpacing: -0.9 },
   menuButton: { width: 36, height: 42, alignItems: "center", justifyContent: "center" },
   headerShade: { height: 1, backgroundColor: "rgba(30,31,26,0.08)" },
-  menu: { position: "absolute", right: 18, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
+  menu: { position: "absolute", right: 18, paddingVertical: 6, borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
   menuBack: { minHeight: 38, justifyContent: "center", paddingHorizontal: 15, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: "rgba(35,36,30,0.10)" },
   menuBackText: { color: "#77786F", fontSize: 12, fontWeight: "600" },
   menuItem: { minHeight: 44, paddingHorizontal: 15, flexDirection: "row", alignItems: "center", gap: 12 },
   menuLabel: { flex: 1, color: "#292A25", fontSize: 14, fontWeight: "500" },
   selectedMark: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#C66E4F" },
   bottomDock: { position: "absolute", alignSelf: "center", width: 258, height: 70, borderRadius: 36, overflow: "hidden", borderWidth: StyleSheet.hairlineWidth, shadowColor: "#000", shadowOffset: { width: 0, height: 5 }, shadowOpacity: 0.08, shadowRadius: 12, elevation: 5 },
-  selectionBottomDock: { width: "94%", maxWidth: 360, height: 72 },
+  selectionBottomDock: { height: 72 },
   selectionBottomContent: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-evenly", paddingHorizontal: 5 },
   selectionAction: { flex: 1, minWidth: 0, height: 58, alignItems: "center", justifyContent: "center", gap: 4, borderRadius: 18 },
   selectionMoreMenu: { position: "absolute", right: 18, minWidth: 190, paddingVertical: 6, borderRadius: 16, borderWidth: StyleSheet.hairlineWidth, overflow: "hidden", elevation: 12, shadowColor: "#000", shadowOffset: { width: 0, height: 7 }, shadowOpacity: 0.13, shadowRadius: 16 },
