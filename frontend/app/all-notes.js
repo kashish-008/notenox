@@ -217,7 +217,7 @@ const styles = StyleSheet.create({
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" },
   colorModalBackdrop: { flex: 1, backgroundColor: "rgba(15,16,13,0.34)", justifyContent: "flex-end", padding: 14 },
-  colorModal: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 20, paddingBottom: 24 },
+  colorModal: { borderRadius: 18, borderWidth: StyleSheet.hairlineWidth, padding: 20, paddingBottom: 24 },
   colorModalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
   colorModalTitle: { fontSize: 18, fontWeight: "700" },
   colorModalDescription: { marginTop: 4, fontSize: 12 },
