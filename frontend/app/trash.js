@@ -3,6 +3,7 @@ import { Alert, Pressable, ScrollView, StatusBar, StyleSheet, Text, View } from 
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { RotateCcw, Trash2 } from "lucide-react-native";
+import { getNoteColors } from "../src/theme/tokens.js";
 import { listTrash, restoreNote, permanentlyDeleteNote } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
@@ -50,11 +51,12 @@ export default function TrashScreen() {
         showsVerticalScrollIndicator={false}>
         <PageHeader title="Trash" theme={theme} onBack={() => router.back()} />
         {notes.length ? notes.map(note => (
-          <View key={note.id} style={[styles.noteRow, { backgroundColor: theme.surface, borderColor: theme.hairline }]}>
+          <View key={note.id} style={[styles.noteRow, { backgroundColor: getNoteColors(note.color, theme.mode).surface, borderColor: "rgba(70,70,60,0.08)" }]}>
+            <View style={[styles.noteColorStrip, { backgroundColor: getNoteColors(note.color, theme.mode).accent }]} />
             <View style={styles.noteCopy}>
               <Text numberOfLines={1} style={[styles.noteTitle, { color: theme.text }]}>{note.title || "Untitled note"}</Text>
-              <Text style={[styles.noteDate, { color: theme.secondaryText }]}>Deleted {new Date(note.deletedAt).toLocaleDateString()}</Text>
             </View>
+            <Text style={[styles.noteDate, { color: theme.secondaryText }]}>Deleted {new Date(note.deletedAt).toLocaleDateString()}</Text>
             <Pressable accessibilityRole="button" accessibilityLabel="Restore note" onPress={() => handleRestore(note.id)} style={styles.action}>
               <RotateCcw size={18} color={theme.icon} />
             </Pressable>
@@ -76,11 +78,12 @@ export default function TrashScreen() {
 
 const styles = StyleSheet.create({
   screen: { flex: 1 },
-  noteRow: { minHeight: 68, marginTop: 10, paddingLeft: 14, flexDirection: "row", alignItems: "center", borderRadius: 15, borderWidth: StyleSheet.hairlineWidth },
-  noteCopy: { flex: 1, paddingVertical: 12 },
-  noteTitle: { fontSize: 14, fontWeight: "600" },
-  noteDate: { marginTop: 4, fontSize: 11 },
-  action: { width: 42, height: 48, alignItems: "center", justifyContent: "center" },
+  noteRow: { minHeight: 64, marginBottom: 4, overflow: "hidden", flexDirection: "row", alignItems: "stretch", borderRadius: 2, borderWidth: 1.5 },
+  noteColorStrip: { width: 4, flexShrink: 0 },
+  noteCopy: { flex: 1, minWidth: 0, justifyContent: "center", paddingHorizontal: 13, paddingVertical: 12 },
+  noteTitle: { fontSize: 20, fontWeight: "500", letterSpacing: -0.2 },
+  noteDate: { fontSize: 12, flexShrink: 0, alignSelf: "center", paddingRight: 6, paddingLeft: 4 },
+  action: { width: 40, minHeight: 48, alignItems: "center", justifyContent: "center" },
   empty: { minHeight: 340, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
   emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" }
