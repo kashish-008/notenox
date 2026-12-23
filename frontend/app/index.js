@@ -237,7 +237,7 @@ export default function NotesScreen() {
       reminder: "Reminders will be available in a future update.",
     };
     Alert.alert("Coming soon", messages[action] || "This action will be available in a future update.");
-  }, [clearSelection, notes, refreshNotes, selectedNoteIds]);
+  }, [clearSelection, notes, refreshNotes, selectedNoteIds, updateSelectedCompletion]);
 
   const applyNoteColor = useCallback(
     async (colorId) => {
