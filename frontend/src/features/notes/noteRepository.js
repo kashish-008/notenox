@@ -254,9 +254,9 @@ export async function archiveNote(noteId, { accountId = null } = {}) {
     if (current.archived_at) return;
     const timestamp = now();
     await database.runAsync(
-      `UPDATE notes SET archived_at = ?, updated_at = ?, revision = revision + 1
+      `UPDATE notes SET archived_at = ?, revision = revision + 1
        WHERE id = ? AND account_id IS ?`,
-      timestamp, timestamp, noteId, account
+      timestamp, noteId, account
     );
     await enqueueNoteSnapshot(database, noteId, account);
   });
@@ -270,9 +270,9 @@ export async function unarchiveNote(noteId, { accountId = null } = {}) {
       throw new Error("Archived note not found.");
     }
     await database.runAsync(
-      `UPDATE notes SET archived_at = NULL, updated_at = ?, revision = revision + 1
+      `UPDATE notes SET archived_at = NULL, revision = revision + 1
        WHERE id = ? AND account_id IS ?`,
-      now(), noteId, account
+      noteId, account
     );
     await enqueueNoteSnapshot(database, noteId, account);
   });
