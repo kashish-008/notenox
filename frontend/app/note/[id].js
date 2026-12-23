@@ -170,21 +170,24 @@ export default function NoteEditorScreen() {
   useEffect(() => {
     const subscription = AppState.addEventListener("change", state => {
       if (state !== "active" && loadedRef.current) {
-        isNoteLocked(noteId).then(locked => {
-          if (!locked) return;
-          clearNoteUnlockFor(noteId);
-          relockOnResumeRef.current = true;
-          setNote(null);
-          setLoading(true);
-          setEditing(false);
-        });
+        clearNoteUnlockFor(noteId);
+        relockOnResumeRef.current = true;
+        setNote(null);
+        setLoading(true);
+        setEditing(false);
       } else if (state === "active" && relockOnResumeRef.current) {
         relockOnResumeRef.current = false;
-        router.replace({ pathname: "/note-lock/[id]", params: { id: noteId } });
+        isNoteLocked(noteId).then(locked => {
+          if (locked) {
+            router.replace({ pathname: "/note-lock/[id]", params: { id: noteId, action: "unlock", returnTo: "/" } });
+          } else {
+            loadNote();
+          }
+        });
       }
     });
     return () => subscription.remove();
-  }, [noteId, router]);
+  }, [loadNote, noteId, router]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
