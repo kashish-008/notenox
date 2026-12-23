@@ -8,8 +8,7 @@ import {
 } from "./noteValidation.js";
 import {
   assertNoteChangesAllowed,
-  setNotesCompletionInDatabase,
-  validateNoteIds
+  setNotesCompletionInDatabase
 } from "./noteOperations.js";
 
 const now = () => new Date().toISOString();
