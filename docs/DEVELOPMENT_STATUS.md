@@ -1,7 +1,7 @@
 # Development Status
 
-**Last updated:** 2026-12-22  
-**Active branch:** `feature/more-page-redesign`
+**Last updated:** 2026-12-23  
+**Active branch:** `chore/code-cleanup`
 
 ## Completed
 
@@ -18,7 +18,8 @@
 - [x] Note editor view/edit mode, autosave, note colors, ruled writing surface, checklist rendering, in-note find count, overflow actions, and Trash action connected.
 - [x] Completed notes show a struck-through title and muted content; editing and checklist mutations are blocked until unchecked.
 - [x] Notes list shows completed-note title styling.
-- [x] Unit and schema tests added; 9 tests passed in the local Node.js test environment.
+- [x] Unit and schema tests added for migrations, note validation, bulk completion atomicity, completed-note edit rules, and autosave queue behavior.
+- [x] Branch cleanup checks: 22 tests passed in an isolated Node.js 22.16 harness using the current branch test and source logic.
 
 ## Pending
 
@@ -41,12 +42,13 @@ The app initializes SQLite before rendering routes. The notes list, note editor,
 
 ## Test status
 
-Executed in a local Node.js 22.16 environment:
+Verification on 2026-12-23:
 
-- Previous baseline: `npm test` — 9 tests passed, 0 failed. The new completion migration test has been added but not yet executed.
-- `node --check` — passed for database initialization, migration, validation, and test modules.
+- 22 tests passed and 0 failed in an isolated Node.js 22.16 harness assembled from the current branch's migration, validation, operation, and test logic.
+- The isolated harness is not a full checkout; the repository's `npm test` command has not been executed against the complete branch.
+- GitHub Actions reports no workflow runs for the branch, and the repository currently has no `.github/workflows` directory.
 
-Not executed for the editor/completion/archive changes: dependency installation, Expo compatibility check, Expo bundling/native compilation, repository integration tests, Android device tests, or iOS builds. GitHub Actions has no workflow runs for this branch. Schema tests use Node's built-in SQLite implementation and do not replace testing against `expo-sqlite` on Android.
+Still required: run `npm test` in the actual frontend checkout, `npx expo install --check`, Expo bundling/native compilation, and Android physical-device verification. In particular, test autosave after rapid edits, immediate Back, swipe-back, background/resume, and save failures. iOS remains unverified. Node's built-in SQLite tests do not replace testing against `expo-sqlite` on Android.
 
 
 ## More page redesign
