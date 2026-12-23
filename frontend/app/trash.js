@@ -160,10 +160,10 @@ export default function TrashScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
+      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} backgroundColor={theme.header} />
       <ScrollView
         contentContainerStyle={{
-          paddingTop: insets.top + (selectionMode ? 64 : 8),
+          paddingTop: insets.top + (selectionMode ? 64 : 0),
           paddingHorizontal: 8,
           paddingBottom: Math.max(insets.bottom, 12) + (selectionMode ? 112 : 24)
         }}
