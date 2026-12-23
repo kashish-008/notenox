@@ -415,11 +415,11 @@ export default function NoteEditorScreen() {
             <Pressable accessibilityRole="button" accessibilityLabel="Edit note" onPress={enterEditMode} style={styles.toolbarButton}>
               <Pencil size={19} color={headerTextColor} strokeWidth={1.9} />
             </Pressable>
-          ) : (
+          ) : completed ? (
             <Pressable accessibilityRole="button" accessibilityLabel="Change note color" onPress={() => setColorVisible(true)} style={styles.toolbarButton}>
               <Palette size={20} color={headerTextColor} strokeWidth={1.8} />
             </Pressable>
-          )}
+          ) : <View style={styles.toolbarButton} />}
 
           <Pressable accessibilityRole="button" accessibilityLabel="More note actions" onPress={() => setMenuVisible(true)} style={styles.toolbarButton}>
             <Ellipsis size={22} color={headerTextColor} strokeWidth={2} />
