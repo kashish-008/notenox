@@ -298,11 +298,6 @@ export async function listTrash({ accountId = null } = {}) {
 }
 
 export async function setNotesCompletion(noteIds, isCompleted, { accountId = null } = {}) {
-  validateNoteIds(noteIds);
-  if (typeof isCompleted !== "boolean") {
-    throw new TypeError("Note completion state must be a boolean.");
-  }
-
   const account = owner(accountId);
   await withDatabaseTransaction((database) =>
     setNotesCompletionInDatabase(
