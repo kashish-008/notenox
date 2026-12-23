@@ -3,8 +3,11 @@ function compareIds(a, b) {
 }
 
 function compareDatesDescending(a, b, field) {
-  const difference = new Date(b[field]).getTime() - new Date(a[field]).getTime();
-  return Number.isNaN(difference) || difference === 0 ? compareIds(a, b) : difference;
+  const difference =
+    new Date(b[field]).getTime() - new Date(a[field]).getTime();
+  return Number.isNaN(difference) || difference === 0
+    ? compareIds(a, b)
+    : difference;
 }
 
 export function sortTrashNotes(notes, sortBy) {

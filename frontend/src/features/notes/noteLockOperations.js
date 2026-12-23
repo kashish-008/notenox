@@ -14,7 +14,9 @@ export function createNoteLockRepository(secureStore) {
   const unlockedIds = new Set();
 
   async function isNoteLocked(noteId) {
-    return (await secureStore.getItemAsync(`${LOCKED_NOTE_PREFIX}${noteId}`)) === "1";
+    return (
+      (await secureStore.getItemAsync(`${LOCKED_NOTE_PREFIX}${noteId}`)) === "1"
+    );
   }
 
   async function isNoteLockPinConfigured() {
@@ -22,7 +24,8 @@ export function createNoteLockRepository(secureStore) {
   }
 
   async function setNoteLockPin(pin) {
-    if (!/^[0-9]{4,8}$/.test(pin)) throw new Error("PIN must contain 4 to 8 digits.");
+    if (!/^[0-9]{4,8}$/.test(pin))
+      throw new Error("PIN must contain 4 to 8 digits.");
     await secureStore.setItemAsync(PIN_KEY, pin);
   }
 
@@ -67,6 +70,6 @@ export function createNoteLockRepository(secureStore) {
     markNoteUnlocked,
     isNoteUnlockedInSession,
     clearNoteUnlockFor,
-    clearNoteUnlockSession
+    clearNoteUnlockSession,
   };
 }

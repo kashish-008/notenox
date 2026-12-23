@@ -7,7 +7,7 @@ import {
   enqueueDraftSave,
   flushScheduledDraft,
   setNotesCompletionInDatabase,
-  validateNoteIds
+  validateNoteIds,
 } from "../src/features/notes/noteOperations.js";
 
 function createDatabase() {
@@ -18,23 +18,32 @@ function createDatabase() {
   const database = {
     getFirstAsync: async (sql, ...params) => native.prepare(sql).get(...params),
     runAsync: async (sql, ...params) => native.prepare(sql).run(...params),
-    getAllAsync: async (sql, ...params) => native.prepare(sql).all(...params)
+    getAllAsync: async (sql, ...params) => native.prepare(sql).all(...params),
   };
 
   const insert = native.prepare(
     `INSERT INTO notes (
       id, account_id, title, body, note_type, created_at, updated_at,
       is_completed, revision
-    ) VALUES (?, ?, ?, '', 'text', ?, ?, ?, 1)`
+    ) VALUES (?, ?, ?, '', 'text', ?, ?, ?, 1)`,
   );
 
   return {
     native,
     database,
     addNote(id, isCompleted = 0, accountId = null, deletedAt = null) {
-      insert.run(id, accountId, id, "2026-12-23T10:00:00.000Z", "2026-12-23T10:00:00.000Z", isCompleted);
+      insert.run(
+        id,
+        accountId,
+        id,
+        "2026-12-23T10:00:00.000Z",
+        "2026-12-23T10:00:00.000Z",
+        isCompleted,
+      );
       if (deletedAt) {
-        native.prepare("UPDATE notes SET deleted_at = ? WHERE id = ?").run(deletedAt, id);
+        native
+          .prepare("UPDATE notes SET deleted_at = ? WHERE id = ?")
+          .run(deletedAt, id);
       }
     },
     getNote(id) {
@@ -42,7 +51,7 @@ function createDatabase() {
     },
     close() {
       native.close();
-    }
+    },
   };
 }
 
@@ -72,8 +81,8 @@ test("bulk completion updates only notes that need a state change", async () => 
       true,
       null,
       async (_database, noteId) => snapshots.push(noteId),
-      "2026-12-23T11:00:00.000Z"
-    )
+      "2026-12-23T11:00:00.000Z",
+    ),
   );
 
   assert.equal(fixture.getNote("completed").revision, 1);
@@ -97,10 +106,10 @@ test("bulk completion validates every selected note before writing", async () =>
         ["available", "deleted"],
         true,
         null,
-        async (_database, noteId) => snapshots.push(noteId)
-      )
+        async (_database, noteId) => snapshots.push(noteId),
+      ),
     ),
-    /unavailable/
+    /unavailable/,
   );
 
   assert.equal(fixture.getNote("available").is_completed, 0);
@@ -122,10 +131,10 @@ test("bulk completion rolls back all updates if snapshot enqueue fails", async (
         null,
         async (_database, noteId) => {
           if (noteId === "note-b") throw new Error("Snapshot queue failed");
-        }
-      )
+        },
+      ),
     ),
-    /Snapshot queue failed/
+    /Snapshot queue failed/,
   );
 
   assert.equal(fixture.getNote("note-a").is_completed, 0);
@@ -143,19 +152,23 @@ test("bulk completion rejects empty, duplicate, and malformed IDs", () => {
 test("completed notes allow color changes but reject content changes", () => {
   const completedNote = { is_completed: 1 };
 
-  assert.doesNotThrow(() => assertNoteChangesAllowed(completedNote, { color: "mint" }));
-  assert.doesNotThrow(() => assertNoteChangesAllowed(completedNote, { isCompleted: false }));
+  assert.doesNotThrow(() =>
+    assertNoteChangesAllowed(completedNote, { color: "mint" }),
+  );
+  assert.doesNotThrow(() =>
+    assertNoteChangesAllowed(completedNote, { isCompleted: false }),
+  );
   assert.throws(
     () => assertNoteChangesAllowed(completedNote, { title: "Changed" }),
-    /unchecked before editing/
+    /unchecked before editing/,
   );
   assert.throws(
     () => assertNoteChangesAllowed(completedNote, { body: "Changed" }),
-    /unchecked before editing/
+    /unchecked before editing/,
   );
   assert.throws(
     () => assertNoteChangesAllowed(completedNote, { isCompleted: true }),
-    /unchecked before editing/
+    /unchecked before editing/,
   );
 });
 
@@ -164,7 +177,9 @@ test("draft save queue serializes writes and persists a reverted draft after an 
   const lastQueuedDraftRef = { current: { title: "Original", body: "" } };
   const writes = [];
   let releaseFirst;
-  const firstWrite = new Promise((resolve) => { releaseFirst = resolve; });
+  const firstWrite = new Promise((resolve) => {
+    releaseFirst = resolve;
+  });
 
   const first = enqueueDraftSave(
     queueRef,
@@ -173,13 +188,13 @@ test("draft save queue serializes writes and persists a reverted draft after an 
     async (draft) => {
       writes.push(draft.title);
       await firstWrite;
-    }
+    },
   );
   const second = enqueueDraftSave(
     queueRef,
     lastQueuedDraftRef,
     { title: "Original", body: "" },
-    async (draft) => writes.push(draft.title)
+    async (draft) => writes.push(draft.title),
   );
 
   assert.equal(first.queued, true);
@@ -196,13 +211,23 @@ test("draft save queue recovers after a failed write and retries the latest draf
   const lastQueuedDraftRef = { current: { title: "Saved", body: "" } };
   const draft = { title: "Retry me", body: "" };
 
-  const failed = enqueueDraftSave(queueRef, lastQueuedDraftRef, draft, async () => {
-    throw new Error("Disk unavailable");
-  });
+  const failed = enqueueDraftSave(
+    queueRef,
+    lastQueuedDraftRef,
+    draft,
+    async () => {
+      throw new Error("Disk unavailable");
+    },
+  );
   await assert.rejects(failed.promise, /Disk unavailable/);
   await Promise.resolve();
 
-  const retry = enqueueDraftSave(queueRef, lastQueuedDraftRef, draft, async (value) => value);
+  const retry = enqueueDraftSave(
+    queueRef,
+    lastQueuedDraftRef,
+    draft,
+    async (value) => value,
+  );
   assert.equal(retry.queued, true);
   assert.deepEqual(await retry.promise, draft);
 });
@@ -217,7 +242,7 @@ test("flush clears the pending timer and persists the latest draft", async () =>
     timerRef,
     latestDraftRef,
     clearTimer: (timer) => cleared.push(timer),
-    persistDraft: async (draft) => saved.push(draft)
+    persistDraft: async (draft) => saved.push(draft),
   });
 
   assert.deepEqual(cleared, [42]);
@@ -225,22 +250,39 @@ test("flush clears the pending timer and persists the latest draft", async () =>
   assert.deepEqual(saved, [{ title: "Latest", body: "Draft" }]);
 });
 
-
 test("bulk completion rejects invalid state, callback, account, and unavailable IDs", async () => {
   const fixture = createDatabase();
   fixture.addNote("account-note", 0, "account-a");
 
   await assert.rejects(
-    setNotesCompletionInDatabase(fixture.database, ["account-note"], "true", "account-a", async () => {}),
-    /must be a boolean/
+    setNotesCompletionInDatabase(
+      fixture.database,
+      ["account-note"],
+      "true",
+      "account-a",
+      async () => {},
+    ),
+    /must be a boolean/,
   );
   await assert.rejects(
-    setNotesCompletionInDatabase(fixture.database, ["account-note"], true, "account-a", null),
-    /snapshot callback is required/
+    setNotesCompletionInDatabase(
+      fixture.database,
+      ["account-note"],
+      true,
+      "account-a",
+      null,
+    ),
+    /snapshot callback is required/,
   );
   await assert.rejects(
-    setNotesCompletionInDatabase(fixture.database, ["account-note"], true, "account-b", async () => {}),
-    /unavailable/
+    setNotesCompletionInDatabase(
+      fixture.database,
+      ["account-note"],
+      true,
+      "account-b",
+      async () => {},
+    ),
+    /unavailable/,
   );
   fixture.close();
 });
@@ -254,38 +296,67 @@ test("draft save queue skips an identical queued draft and validates dependencie
     queueRef,
     lastQueuedDraftRef,
     { title: "Same", body: "Body" },
-    async () => { saveCount += 1; }
+    async () => {
+      saveCount += 1;
+    },
   );
   assert.equal(skipped.queued, false);
   await skipped.promise;
   assert.equal(saveCount, 0);
 
   assert.throws(
-    () => enqueueDraftSave(null, lastQueuedDraftRef, { title: "A", body: "B" }, async () => {}),
-    /dependencies are invalid/
+    () =>
+      enqueueDraftSave(
+        null,
+        lastQueuedDraftRef,
+        { title: "A", body: "B" },
+        async () => {},
+      ),
+    /dependencies are invalid/,
   );
   assert.throws(
-    () => enqueueDraftSave(queueRef, lastQueuedDraftRef, { title: "A" }, async () => {}),
-    /string title and body/
+    () =>
+      enqueueDraftSave(
+        queueRef,
+        lastQueuedDraftRef,
+        { title: "A" },
+        async () => {},
+      ),
+    /string title and body/,
   );
   assert.throws(
-    () => enqueueDraftSave(queueRef, lastQueuedDraftRef, { title: "A", body: "B" }, null),
-    /dependencies are invalid/
+    () =>
+      enqueueDraftSave(
+        queueRef,
+        lastQueuedDraftRef,
+        { title: "A", body: "B" },
+        null,
+      ),
+    /dependencies are invalid/,
   );
 });
 
 test("flush persists the latest draft without a timer and validates dependencies", async () => {
-  const latestDraftRef = { current: { title: "No timer", body: "Still saved" } };
+  const latestDraftRef = {
+    current: { title: "No timer", body: "Still saved" },
+  };
   let persisted;
   await flushScheduledDraft({
     timerRef: { current: null },
     latestDraftRef,
-    persistDraft: async (draft) => { persisted = draft; }
+    persistDraft: async (draft) => {
+      persisted = draft;
+    },
   });
   assert.deepEqual(persisted, latestDraftRef.current);
 
   assert.throws(
-    () => flushScheduledDraft({ timerRef: null, latestDraftRef, persistDraft: async () => {} }),
-    /dependencies are invalid/
+    () =>
+      flushScheduledDraft({
+        timerRef: null,
+        latestDraftRef,
+        persistDraft: async () => {},
+      }),
+    /dependencies are invalid/,
   );
 });

@@ -1,4 +1,8 @@
-export function formatNoteDate(value, now = new Date(), { emptyWhenMissing = true } = {}) {
+export function formatNoteDate(
+  value,
+  now = new Date(),
+  { emptyWhenMissing = true } = {},
+) {
   if (emptyWhenMissing && !value) return "";
 
   const date = new Date(value);

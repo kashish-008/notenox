@@ -8,7 +8,16 @@ test("allows checklist mutations for an active checklist note", () => {
 });
 
 test("rejects checklist mutations for completed or missing notes", () => {
-  assert.throws(() => assertChecklistNoteMutable({ is_completed: 1 }), /unchecked before changing/);
-  assert.throws(() => assertChecklistNoteMutable({ isCompleted: true }), /unchecked before changing/);
-  assert.throws(() => assertChecklistNoteMutable(null), /unchecked before changing/);
+  assert.throws(
+    () => assertChecklistNoteMutable({ is_completed: 1 }),
+    /unchecked before changing/,
+  );
+  assert.throws(
+    () => assertChecklistNoteMutable({ isCompleted: true }),
+    /unchecked before changing/,
+  );
+  assert.throws(
+    () => assertChecklistNoteMutable(null),
+    /unchecked before changing/,
+  );
 });

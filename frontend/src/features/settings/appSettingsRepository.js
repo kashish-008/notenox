@@ -6,7 +6,7 @@ export async function getAppSetting(key, fallback = null) {
   return withDatabase(async (database) => {
     const row = await database.getFirstAsync(
       "SELECT value FROM app_settings WHERE key = ?",
-      key
+      key,
     );
     if (!row) return fallback;
     try {
@@ -28,7 +28,7 @@ export async function setAppSetting(key, value) {
          updated_at = excluded.updated_at`,
       key,
       serialized,
-      now()
+      now(),
     );
   });
 }

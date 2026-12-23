@@ -5,7 +5,7 @@ import {
   Pressable,
   StyleSheet,
   Text,
-  View
+  View,
 } from "react-native";
 import { Stack } from "expo-router";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -31,7 +31,7 @@ export default function RootLayout() {
   }, [initialize]);
 
   useEffect(() => {
-    const subscription = AppState.addEventListener("change", state => {
+    const subscription = AppState.addEventListener("change", (state) => {
       if (state !== "active") clearNoteUnlockSession();
     });
     return () => subscription.remove();
@@ -51,9 +51,14 @@ export default function RootLayout() {
       <View style={styles.stateScreen}>
         <Text style={styles.errorTitle}>Your notes could not be opened</Text>
         <Text style={styles.stateText}>
-          Your local data has not been intentionally changed. Try opening the database again.
+          Your local data has not been intentionally changed. Try opening the
+          database again.
         </Text>
-        <Pressable accessibilityRole="button" onPress={initialize} style={styles.retryButton}>
+        <Pressable
+          accessibilityRole="button"
+          onPress={initialize}
+          style={styles.retryButton}
+        >
           <Text style={styles.retryText}>Try again</Text>
         </Pressable>
       </View>
@@ -75,31 +80,31 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 28,
-    backgroundColor: "#F7F6F2"
+    backgroundColor: "#F7F6F2",
   },
   stateText: {
     marginTop: 12,
     color: "#777872",
     fontSize: 14,
     lineHeight: 21,
-    textAlign: "center"
+    textAlign: "center",
   },
   errorTitle: {
     color: "#20211F",
     fontSize: 18,
     fontWeight: "600",
-    textAlign: "center"
+    textAlign: "center",
   },
   retryButton: {
     marginTop: 20,
     paddingHorizontal: 18,
     paddingVertical: 11,
     borderRadius: 10,
-    backgroundColor: "#E9E7DF"
+    backgroundColor: "#E9E7DF",
   },
   retryText: {
     color: "#20211F",
     fontSize: 14,
-    fontWeight: "600"
-  }
+    fontWeight: "600",
+  },
 });

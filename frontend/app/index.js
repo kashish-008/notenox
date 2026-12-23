@@ -66,7 +66,13 @@ export default function NotesScreen() {
   const longPressTriggered = useRef(false);
   const notesLoadRequest = useRef(0);
   const isScreenFocused = useRef(false);
-  const { selectedNotes, selectionMode, toggleSelection: toggleNoteSelection, clearSelection, selectAll: selectAllNotes } = useNoteSelection(notes, selectedNoteIds, setSelectedNoteIds);
+  const {
+    selectedNotes,
+    selectionMode,
+    toggleSelection: toggleNoteSelection,
+    clearSelection,
+    selectAll: selectAllNotes,
+  } = useNoteSelection(notes, selectedNoteIds, setSelectedNoteIds);
 
   const title = activeTab === "notes" ? "Notes" : "Search";
 
@@ -118,9 +124,6 @@ export default function NotesScreen() {
     }, []),
   );
 
-
-
-
   const updateSelectedCompletion = useCallback(async () => {
     if (!selectedNotes.length) return;
 
@@ -137,82 +140,107 @@ export default function NotesScreen() {
     try {
       await updateSelectedCompletion();
     } catch {
-      Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
+      Alert.alert(
+        "Couldn't update notes",
+        "The selected notes could not be checked. Please try again.",
+      );
       await refreshNotes();
     }
   }, [refreshNotes, updateSelectedCompletion]);
 
-  const handleSelectionMenuAction = useCallback(async (action) => {
-    if (action === "check") {
-      await handleCheckSelectedNotes();
-      return;
-    }
+  const handleSelectionMenuAction = useCallback(
+    async (action) => {
+      if (action === "check") {
+        await handleCheckSelectedNotes();
+        return;
+      }
 
-    const labels = {
-      duplicate: "Duplicate note",
-      pin: "Pin",
-      send: "Send",
-      lock: "Lock",
-    };
-    Alert.alert(
-      labels[action] || "Coming soon",
-      "This action will be available in a future update.",
-    );
-  }, [handleCheckSelectedNotes]);
+      const labels = {
+        duplicate: "Duplicate note",
+        pin: "Pin",
+        send: "Send",
+        lock: "Lock",
+      };
+      Alert.alert(
+        labels[action] || "Coming soon",
+        "This action will be available in a future update.",
+      );
+    },
+    [handleCheckSelectedNotes],
+  );
 
-  const handleSelectionAction = useCallback(async (action) => {
-    if (action === "check") {
-      await handleCheckSelectedNotes();
-      return;
-    }
-    if (action === "color") {
-      setColorPickerVisible(true);
-      return;
-    }
-    if (action === "archive") {
-      setConfirmDialog({
-        title: "Archive selected notes?",
-        message: "These notes will be removed from your main list. You can restore them from Archive.",
-        confirmLabel: "Archive",
-        onConfirm: async () => {
-          setConfirmDialog(null);
-          try {
-            for (const noteId of selectedNoteIds) await archiveNote(noteId);
-            clearSelection();
-            await refreshNotes();
-          } catch {
-            Alert.alert("Couldn't archive notes", "Some selected notes could not be archived. Please try again.");
-            await refreshNotes();
-          }
-        },
-      });
-      return;
-    }
-    if (action === "delete") {
-      setConfirmDialog({
-        title: "Delete selected notes?",
-        message: "Move these notes to Trash? You can restore them later.",
-        confirmLabel: "Move to Trash",
-        destructive: true,
-        onConfirm: async () => {
-          setConfirmDialog(null);
-          try {
-            for (const noteId of selectedNoteIds) await deleteNote(noteId);
-            clearSelection();
-            await refreshNotes();
-          } catch {
-            Alert.alert("Couldn't delete notes", "Some selected notes could not be moved to Trash. Please try again.");
-            await refreshNotes();
-          }
-        },
-      });
-      return;
-    }
-    const messages = {
-      reminder: "Reminders will be available in a future update.",
-    };
-    Alert.alert("Coming soon", messages[action] || "This action will be available in a future update.");
-  }, [clearSelection, notes, refreshNotes, selectedNoteIds, handleCheckSelectedNotes]);
+  const handleSelectionAction = useCallback(
+    async (action) => {
+      if (action === "check") {
+        await handleCheckSelectedNotes();
+        return;
+      }
+      if (action === "color") {
+        setColorPickerVisible(true);
+        return;
+      }
+      if (action === "archive") {
+        setConfirmDialog({
+          title: "Archive selected notes?",
+          message:
+            "These notes will be removed from your main list. You can restore them from Archive.",
+          confirmLabel: "Archive",
+          onConfirm: async () => {
+            setConfirmDialog(null);
+            try {
+              for (const noteId of selectedNoteIds) await archiveNote(noteId);
+              clearSelection();
+              await refreshNotes();
+            } catch {
+              Alert.alert(
+                "Couldn't archive notes",
+                "Some selected notes could not be archived. Please try again.",
+              );
+              await refreshNotes();
+            }
+          },
+        });
+        return;
+      }
+      if (action === "delete") {
+        setConfirmDialog({
+          title: "Delete selected notes?",
+          message: "Move these notes to Trash? You can restore them later.",
+          confirmLabel: "Move to Trash",
+          destructive: true,
+          onConfirm: async () => {
+            setConfirmDialog(null);
+            try {
+              for (const noteId of selectedNoteIds) await deleteNote(noteId);
+              clearSelection();
+              await refreshNotes();
+            } catch {
+              Alert.alert(
+                "Couldn't delete notes",
+                "Some selected notes could not be moved to Trash. Please try again.",
+              );
+              await refreshNotes();
+            }
+          },
+        });
+        return;
+      }
+      const messages = {
+        reminder: "Reminders will be available in a future update.",
+      };
+      Alert.alert(
+        "Coming soon",
+        messages[action] || "This action will be available in a future update.",
+      );
+    },
+    [
+      clearSelection,
+      notes,
+      refreshNotes,
+      selectedNoteIds,
+      handleCheckSelectedNotes,
+    ],
+  );
 
   const applyNoteColor = useCallback(
     async (colorId) => {

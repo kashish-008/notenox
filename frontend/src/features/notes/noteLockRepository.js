@@ -13,5 +13,5 @@ export const {
   markNoteUnlocked,
   isNoteUnlockedInSession,
   clearNoteUnlockFor,
-  clearNoteUnlockSession
+  clearNoteUnlockSession,
 } = noteLockRepository;

@@ -41,29 +41,29 @@ The local SQLite database is the source of truth for guest note-taking. The pers
 
 All commands below were run by the user from `frontend/`:
 
-| Check | Result |
-|---|---|
-| `npm ci` | Completed |
-| `npm test` | 47 passed, 0 failed |
-| `npm run test:coverage` | 47 passed |
-| Line coverage | 99.62% |
-| Branch coverage | 93.29% |
-| Function coverage | 100% |
-| `npx expo-doctor` | 20/20 checks passed |
+| Check                      | Result                  |
+| -------------------------- | ----------------------- |
+| `npm ci`                   | Completed               |
+| `npm test`                 | 47 passed, 0 failed     |
+| `npm run test:coverage`    | 47 passed               |
+| Line coverage              | 99.62%                  |
+| Branch coverage            | 93.29%                  |
+| Function coverage          | 100%                    |
+| `npx expo-doctor`          | 20/20 checks passed     |
 | `npx expo install --check` | Dependencies up to date |
 
 ### Coverage details
 
-| Module | Line | Branch | Functions |
-|---|---:|---:|---:|
-| `migrations.js` | 100.00% | 100.00% | 100.00% |
-| `checklistDatabaseOperations.js` | 100.00% | 75.86% | 100.00% |
-| `checklistOperations.js` | 100.00% | 100.00% | 100.00% |
-| `dateFormatting.js` | 100.00% | 100.00% | 100.00% |
-| `noteLockOperations.js` | 100.00% | 100.00% | 100.00% |
-| `noteOperations.js` | 100.00% | 100.00% | 100.00% |
-| `noteSorting.js` | 100.00% | 84.21% | 100.00% |
-| `noteValidation.js` | 95.56% | 96.00% | 100.00% |
+| Module                           |    Line |  Branch | Functions |
+| -------------------------------- | ------: | ------: | --------: |
+| `migrations.js`                  | 100.00% | 100.00% |   100.00% |
+| `checklistDatabaseOperations.js` | 100.00% |  75.86% |   100.00% |
+| `checklistOperations.js`         | 100.00% | 100.00% |   100.00% |
+| `dateFormatting.js`              | 100.00% | 100.00% |   100.00% |
+| `noteLockOperations.js`          | 100.00% | 100.00% |   100.00% |
+| `noteOperations.js`              | 100.00% | 100.00% |   100.00% |
+| `noteSorting.js`                 | 100.00% |  84.21% |   100.00% |
+| `noteValidation.js`              |  95.56% |  96.00% |   100.00% |
 
 ### Remaining verification and security review
 

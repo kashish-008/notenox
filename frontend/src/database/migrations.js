@@ -64,7 +64,7 @@ export const DATABASE_MIGRATIONS = [
         value TEXT NOT NULL,
         updated_at TEXT NOT NULL
       );
-    `
+    `,
   },
   {
     version: 2,
@@ -73,7 +73,7 @@ export const DATABASE_MIGRATIONS = [
       ALTER TABLE notes
       ADD COLUMN is_completed INTEGER NOT NULL DEFAULT 0
       CHECK (is_completed IN (0, 1));
-    `
+    `,
   },
   {
     version: 3,
@@ -83,6 +83,6 @@ export const DATABASE_MIGRATIONS = [
       ADD COLUMN archived_at TEXT;
       CREATE INDEX notes_account_archive_idx
         ON notes (account_id, archived_at DESC, updated_at DESC);
-    `
-  }
+    `,
+  },
 ];

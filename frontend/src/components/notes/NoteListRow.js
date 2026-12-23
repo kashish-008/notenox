@@ -64,7 +64,9 @@ export default function NoteListRow({
             },
           ]}
         >
-          {selected ? <Check size={13} color="#FFFFFF" strokeWidth={3} /> : null}
+          {selected ? (
+            <Check size={13} color="#FFFFFF" strokeWidth={3} />
+          ) : null}
         </View>
       ) : (
         <Text style={[styles.date, { color: theme.secondaryText }]}>

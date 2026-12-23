@@ -14,7 +14,7 @@ function createSecureStore() {
     },
     async deleteItemAsync(key) {
       values.delete(key);
-    }
+    },
   };
 }
 

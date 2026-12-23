@@ -6,7 +6,7 @@ import {
   normalizeOptionalTitle,
   validateChecklistItemContent,
   validateChecklistOrder,
-  validateTextBody
+  validateTextBody,
 } from "../src/features/notes/noteValidation.js";
 
 test("optional title normalizes blanks and rejects non-strings", () => {
@@ -28,7 +28,11 @@ test("checklist item content cannot be blank", () => {
 });
 
 test("reordering must contain every active item once", () => {
-  assert.deepEqual(validateChecklistOrder(["a", "b", "c"], ["c", "a", "b"]), ["c", "a", "b"]);
+  assert.deepEqual(validateChecklistOrder(["a", "b", "c"], ["c", "a", "b"]), [
+    "c",
+    "a",
+    "b",
+  ]);
   assert.throws(() => validateChecklistOrder(["a", "b"], ["a", "a"]));
   assert.throws(() => validateChecklistOrder(["a", "b"], ["a"]));
   assert.throws(() => validateChecklistOrder(["a", "b"], ["a", "c"]));
@@ -43,9 +47,14 @@ test("sort SQL comes only from a fixed whitelist", () => {
   assert.throws(() => getNoteSortClause("updated_at; DROP TABLE notes"));
 });
 
-
 test("sort clauses keep equal timestamps in a deterministic order", () => {
-  for (const sort of ["recent", "created", "oldestModified", "oldestCreated", "alphabetical"]) {
+  for (const sort of [
+    "recent",
+    "created",
+    "oldestModified",
+    "oldestCreated",
+    "alphabetical",
+  ]) {
     assert.match(getNoteSortClause(sort), /id ASC$/);
   }
 });
@@ -59,7 +68,7 @@ test("alphabetical sorting is case-insensitive and places untitled notes last", 
     updated_at TEXT NOT NULL
   )`);
   const insert = database.prepare(
-    "INSERT INTO notes (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)"
+    "INSERT INTO notes (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)",
   );
   insert.run("z-beta", "beta", "2026-01-01", "2026-02-01");
   insert.run("a-alpha", "Alpha", "2026-01-01", "2026-02-01");
@@ -67,16 +76,19 @@ test("alphabetical sorting is case-insensitive and places untitled notes last", 
   insert.run("untitled-null", null, "2026-01-01", "2026-02-01");
   insert.run("untitled-blank", "   ", "2026-01-01", "2026-02-01");
 
-  const ids = database.prepare(
-    `SELECT id FROM notes ORDER BY ${getNoteSortClause("alphabetical")}`
-  ).all().map((row) => row.id);
+  const ids = database
+    .prepare(
+      `SELECT id FROM notes ORDER BY ${getNoteSortClause("alphabetical")}`,
+    )
+    .all()
+    .map((row) => row.id);
 
   assert.deepEqual(ids, [
     "a-alpha",
     "b-alpha",
     "z-beta",
     "untitled-blank",
-    "untitled-null"
+    "untitled-null",
   ]);
   database.close();
 });
@@ -90,14 +102,15 @@ test("recent sorting uses the note id as a stable final tie-breaker", () => {
     updated_at TEXT NOT NULL
   )`);
   const insert = database.prepare(
-    "INSERT INTO notes (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)"
+    "INSERT INTO notes (id, title, created_at, updated_at) VALUES (?, ?, ?, ?)",
   );
   insert.run("note-b", "B", "2026-01-01", "2026-02-01");
   insert.run("note-a", "A", "2026-01-01", "2026-02-01");
 
-  const ids = database.prepare(
-    `SELECT id FROM notes ORDER BY ${getNoteSortClause("recent")}`
-  ).all().map((row) => row.id);
+  const ids = database
+    .prepare(`SELECT id FROM notes ORDER BY ${getNoteSortClause("recent")}`)
+    .all()
+    .map((row) => row.id);
 
   assert.deepEqual(ids, ["note-a", "note-b"]);
   database.close();

@@ -26,14 +26,14 @@ async function applyMigrations(database) {
   for (const migration of DATABASE_MIGRATIONS) {
     const applied = await database.getFirstAsync(
       "SELECT version FROM schema_migrations WHERE version = ?",
-      migration.version
+      migration.version,
     );
     if (applied) continue;
 
     await database.withTransactionAsync(async () => {
       const alreadyApplied = await database.getFirstAsync(
         "SELECT version FROM schema_migrations WHERE version = ?",
-        migration.version
+        migration.version,
       );
       if (alreadyApplied) return;
 
@@ -42,7 +42,7 @@ async function applyMigrations(database) {
         "INSERT INTO schema_migrations (version, name, applied_at) VALUES (?, ?, ?)",
         migration.version,
         migration.name,
-        new Date().toISOString()
+        new Date().toISOString(),
       );
     });
   }
@@ -77,6 +77,6 @@ export async function withDatabase(callback) {
 export async function withDatabaseTransaction(callback) {
   const database = await initializeDatabase();
   return serialize(() =>
-    database.withTransactionAsync(() => callback(database))
+    database.withTransactionAsync(() => callback(database)),
   );
 }

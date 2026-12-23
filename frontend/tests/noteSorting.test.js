@@ -56,7 +56,10 @@ test("Trash sorting does not mutate the source list", () => {
 
   sortTrashNotes(notes, "deleted");
 
-  assert.deepEqual(notes.map((item) => item.id), originalIds);
+  assert.deepEqual(
+    notes.map((item) => item.id),
+    originalIds,
+  );
 });
 
 test("Trash sorting uses the ID tie-breaker when a date is invalid", () => {

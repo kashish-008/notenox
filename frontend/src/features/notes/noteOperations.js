@@ -1,9 +1,6 @@
 function sameDraft(left, right) {
   return Boolean(
-    left &&
-    right &&
-    left.title === right.title &&
-    left.body === right.body
+    left && right && left.title === right.title && left.body === right.body,
   );
 }
 
@@ -27,7 +24,9 @@ export function assertNoteChangesAllowed(current, changes) {
       Object.hasOwn(changes, "body") ||
       (Object.hasOwn(changes, "isCompleted") && changes.isCompleted !== false))
   ) {
-    throw new Error("Completed notes must be unchecked before editing their content.");
+    throw new Error(
+      "Completed notes must be unchecked before editing their content.",
+    );
   }
 }
 
@@ -37,7 +36,7 @@ export async function setNotesCompletionInDatabase(
   isCompleted,
   accountId,
   enqueueSnapshot,
-  timestamp = new Date().toISOString()
+  timestamp = new Date().toISOString(),
 ) {
   validateNoteIds(noteIds);
   if (typeof isCompleted !== "boolean") {
@@ -52,7 +51,7 @@ export async function setNotesCompletionInDatabase(
     const current = await database.getFirstAsync(
       "SELECT * FROM notes WHERE id = ? AND account_id IS ?",
       noteId,
-      accountId
+      accountId,
     );
     if (!current || current.deleted_at) {
       throw new Error("One or more selected notes are unavailable.");
@@ -69,7 +68,7 @@ export async function setNotesCompletionInDatabase(
       Number(isCompleted),
       timestamp,
       current.id,
-      accountId
+      accountId,
     );
     await enqueueSnapshot(database, current.id, accountId);
   }
@@ -79,7 +78,11 @@ export function enqueueDraftSave(queueRef, lastQueuedDraftRef, draft, save) {
   if (!queueRef?.current || !lastQueuedDraftRef || typeof save !== "function") {
     throw new TypeError("Draft save queue dependencies are invalid.");
   }
-  if (!draft || typeof draft.title !== "string" || typeof draft.body !== "string") {
+  if (
+    !draft ||
+    typeof draft.title !== "string" ||
+    typeof draft.body !== "string"
+  ) {
     throw new TypeError("A draft must contain string title and body values.");
   }
 
@@ -89,7 +92,9 @@ export function enqueueDraftSave(queueRef, lastQueuedDraftRef, draft, save) {
 
   const snapshot = { title: draft.title, body: draft.body };
   lastQueuedDraftRef.current = snapshot;
-  const write = queueRef.current.catch(() => undefined).then(() => save(snapshot));
+  const write = queueRef.current
+    .catch(() => undefined)
+    .then(() => save(snapshot));
   queueRef.current = write;
 
   write.catch(() => {
@@ -105,7 +110,7 @@ export function flushScheduledDraft({
   timerRef,
   latestDraftRef,
   persistDraft,
-  clearTimer = clearTimeout
+  clearTimer = clearTimeout,
 }) {
   if (!timerRef || !latestDraftRef || typeof persistDraft !== "function") {
     throw new TypeError("Draft flush dependencies are invalid.");

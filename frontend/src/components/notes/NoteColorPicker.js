@@ -31,8 +31,11 @@ export default function NoteColorPicker({
               <Text style={[styles.title, { color: theme.text }]}>
                 Note color
               </Text>
-              <Text style={[styles.description, { color: theme.secondaryText }]}>
-                Apply to {selectedCount} {selectedCount === 1 ? "note" : "notes"}
+              <Text
+                style={[styles.description, { color: theme.secondaryText }]}
+              >
+                Apply to {selectedCount}{" "}
+                {selectedCount === 1 ? "note" : "notes"}
               </Text>
             </View>
             <Pressable
@@ -64,10 +67,7 @@ export default function NoteColorPicker({
                   ]}
                 >
                   <View
-                    style={[
-                      styles.swatch,
-                      { backgroundColor: colors.accent },
-                    ]}
+                    style={[styles.swatch, { backgroundColor: colors.accent }]}
                   />
                   <Text style={[styles.optionLabel, { color: theme.text }]}>
                     {color.id.charAt(0).toUpperCase() + color.id.slice(1)}

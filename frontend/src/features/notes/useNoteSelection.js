@@ -6,13 +6,16 @@ export function useNoteSelection(notes, selectedIds, setSelectedIds) {
     [notes, selectedIds],
   );
 
-  const toggleSelection = useCallback((id) => {
-    setSelectedIds((current) =>
-      current.includes(id)
-        ? current.filter((item) => item !== id)
-        : [...current, id],
-    );
-  }, [setSelectedIds]);
+  const toggleSelection = useCallback(
+    (id) => {
+      setSelectedIds((current) =>
+        current.includes(id)
+          ? current.filter((item) => item !== id)
+          : [...current, id],
+      );
+    },
+    [setSelectedIds],
+  );
 
   const clearSelection = useCallback(() => {
     setSelectedIds([]);
