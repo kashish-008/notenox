@@ -21,7 +21,9 @@ const SORT_OPTIONS = [
 
 export function formatTrashNoteDate(value, now = new Date()) {
   return formatSharedNoteDate(value, now);
-}export default function TrashScreen() {
+}
+
+export default function TrashScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { theme } = useAppTheme();
