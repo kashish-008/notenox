@@ -63,13 +63,13 @@ export default function ArchiveScreen() {
           (note.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\n");
         await Share.share({ title: note.title || "Notenox note", message: text || " " });
       } else if (action === "lock") {
-        Alert.alert("Lock note", "PIN protection is not available yet. Note encryption and biometric support are not enabled.");
+        router.push({ pathname: "/note-lock/[id]", params: { id } });
       }
     } catch {
       Alert.alert("Couldn't complete action", "The selected note could not be updated. Please try again.");
       await refresh();
     }
-  }, [clearSelection, refresh, selectedIds, selectedNote]);
+  }, [clearSelection, refresh, router, selectedIds, selectedNote]);
 
   const actions = [
     { id: "check", label: "Check", Icon: Check, disabled: selectedIds.length !== 1 },
