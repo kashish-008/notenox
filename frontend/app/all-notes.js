@@ -55,6 +55,7 @@ export default function AllNotesScreen() {
     refresh(() => active);
     return () => {
       active = false;
+      notesLoadRequest.current += 1;
     };
   }, [refresh]));
   const clearSelection = useCallback(() => setSelectedIds([]), []);
