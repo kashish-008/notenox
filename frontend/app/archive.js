@@ -3,7 +3,7 @@ import { Alert, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View 
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Archive, Check, Lock, MoreVertical, Send, X } from "lucide-react-native";
-import { deleteNote, getNoteById, listArchive, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
+import { getNoteById, listArchive, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
 import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
@@ -129,9 +129,11 @@ export default function ArchiveScreen() {
           selectedCount={selectedIds.length} totalCount={notes.length}
           onExitSelection={clearSelection} onToggleAll={selectAll} />
       ) : null}
-      <GlassBottomBar activeTab="notes" onTabChange={() => {}} onCreateNote={() => {}} bottomInset={insets.bottom} theme={theme}
+      {selectionMode ? (
+        <GlassBottomBar activeTab="notes" onTabChange={() => {}} onCreateNote={() => {}} bottomInset={insets.bottom} theme={theme}
         selectionMode={selectionMode} selectedCount={selectedIds.length} onSelectionAction={handleAction}
         selectionActions={actions} selectionMoreActions={moreActions} />
+      ) : null}
     </View>
   );
 }
