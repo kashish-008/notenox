@@ -13,16 +13,7 @@ import NoteListRow from "../src/components/notes/NoteListRow.js";
 import { isNoteLocked } from "../src/features/notes/noteLockRepository.js";
 import ConfirmDialog from "../src/components/ui/ConfirmDialog.js";
 import NoteColorPicker from "../src/components/notes/NoteColorPicker.js";
-
-function formatArchiveDate(value, now = new Date()) {
-  if (!value) return "";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "";
-  const sameDay = date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth() && date.getDate() === now.getDate();
-  if (sameDay) return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  if (date.getFullYear() === now.getFullYear()) return date.toLocaleDateString(undefined, { day: "numeric", month: "short" });
-  return date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-}
+import { formatNoteDate as formatSharedNoteDate } from "../src/features/notes/dateFormatting.js";
 
 export default function ArchiveScreen() {
   const router = useRouter();
