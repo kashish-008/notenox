@@ -18,8 +18,8 @@ export default function MoreScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: theme.background }]}>
-      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} />
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 20) + 28 }}
+      <StatusBar barStyle={theme.mode === "dark" ? "light-content" : "dark-content"} backgroundColor={theme.header} />
+      <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingHorizontal: 18, paddingBottom: Math.max(insets.bottom, 20) + 28 }}
         showsVerticalScrollIndicator={false}>
         <PageHeader title="More" theme={theme} onBack={() => router.back()} bleed={10} />
 
