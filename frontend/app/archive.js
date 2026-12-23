@@ -9,6 +9,7 @@ import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
 import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import { getNoteColors } from "../src/theme/tokens.js";
+import { isNoteLocked } from "../src/features/notes/noteLockRepository.js";
 
 function formatArchiveDate(value, now = new Date()) {
   if (!value) return "";
@@ -64,7 +65,7 @@ export default function ArchiveScreen() {
         const text = [note.title, note.body || checklistText].filter(Boolean).join("\n\n");
         await Share.share({ title: note.title || "Notenox note", message: text || " " });
       } else if (action === "lock") {
-        router.push({ pathname: "/note-lock/[id]", params: { id, returnTo: "/archive" } });
+        router.push({ pathname: "/note-lock/[id]", params: { id, action: await isNoteLocked(id) ? "unlock" : "lock", returnTo: "/archive" } });
       }
     } catch {
       Alert.alert("Couldn't complete action", "The selected note could not be updated. Please try again.");
