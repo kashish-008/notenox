@@ -117,11 +117,12 @@ export default function NotesScreen() {
           const items = await listNotes({ sortBy: validSort });
           if (active && requestId === notesLoadRequest.current) setNotes(items);
         } catch {
-          if (active)
+          if (active && requestId === notesLoadRequest.current) {
             Alert.alert(
               "Couldn't load notes",
               "Your local notes could not be loaded. Please try again.",
             );
+          }
         }
       })();
       return () => {
@@ -157,14 +158,18 @@ export default function NotesScreen() {
     await refreshNotes();
   }, [clearSelection, notes, refreshNotes, selectedNoteIds]);
 
+  const handleCheckSelectedNotes = useCallback(async () => {
+    try {
+      await updateSelectedCompletion();
+    } catch {
+      Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
+      await refreshNotes();
+    }
+  }, [refreshNotes, updateSelectedCompletion]);
+
   const handleSelectionMenuAction = useCallback(async (action) => {
     if (action === "check") {
-      try {
-        await updateSelectedCompletion();
-      } catch {
-        Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
-        await refreshNotes();
-      }
+      await handleCheckSelectedNotes();
       return;
     }
 
@@ -178,16 +183,11 @@ export default function NotesScreen() {
       labels[action] || "Coming soon",
       "This action will be available in a future update.",
     );
-  }, [refreshNotes, updateSelectedCompletion]);
+  }, [handleCheckSelectedNotes]);
 
   const handleSelectionAction = useCallback(async (action) => {
     if (action === "check") {
-      try {
-        await updateSelectedCompletion();
-      } catch {
-        Alert.alert("Couldn't update notes", "The selected notes could not be checked. Please try again.");
-        await refreshNotes();
-      }
+      await handleCheckSelectedNotes();
       return;
     }
     if (action === "color") {
@@ -237,7 +237,7 @@ export default function NotesScreen() {
       reminder: "Reminders will be available in a future update.",
     };
     Alert.alert("Coming soon", messages[action] || "This action will be available in a future update.");
-  }, [clearSelection, notes, refreshNotes, selectedNoteIds, updateSelectedCompletion]);
+  }, [clearSelection, notes, refreshNotes, selectedNoteIds, handleCheckSelectedNotes]);
 
   const applyNoteColor = useCallback(
     async (colorId) => {
