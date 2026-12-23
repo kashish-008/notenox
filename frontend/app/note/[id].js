@@ -111,7 +111,7 @@ export default function NoteEditorScreen() {
       Alert.alert("Couldn't open note", "The note could not be opened from local storage.");
       router.back();
     }
-  }, [noteId, router]);
+  }, [noteId, returnTo, router]);
 
   const persistDraft = useCallback((draft) => {
     if (!loadedRef.current) return Promise.resolve();
@@ -188,7 +188,7 @@ export default function NoteEditorScreen() {
       }
     });
     return () => subscription.remove();
-  }, [loadNote, noteId, router]);
+  }, [loadNote, noteId, returnTo, router]);
 
   useEffect(() => {
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
@@ -268,6 +268,7 @@ export default function NoteEditorScreen() {
         try {
           await flushDraft();
           await deleteNote(noteId);
+          clearNoteUnlockFor(noteId);
           router.back();
         } catch {
           Alert.alert("Couldn't delete note", "The note could not be moved to Trash.");
@@ -284,6 +285,7 @@ export default function NoteEditorScreen() {
         try {
           await flushDraft();
           await archiveNote(noteId);
+          clearNoteUnlockFor(noteId);
           router.back();
         } catch {
           Alert.alert("Couldn't archive note", "The note could not be moved to Archive. Please try again.");
@@ -292,7 +294,7 @@ export default function NoteEditorScreen() {
     ]);
   }, [flushDraft, noteId, router]);
 
-  const handleMenuAction = useCallback(action => {
+  const handleMenuAction = useCallback(async action => {
     setMenuVisible(false);
     if (action === "check") {
       toggleCompleted();
@@ -303,23 +305,24 @@ export default function NoteEditorScreen() {
     } else if (action === "find") {
       setFindQuery("");
       setFindVisible(true);
-    } else if (action === "lock") {
-      router.push({ pathname: "/note-lock/[id]", params: { id: noteId, action: "lock", returnTo } });
-    } else if (action === "send") {
-      (async () => {
-        try {
+    } else if (action === "lock" || action === "send") {
+      try {
+        await flushDraft();
+        if (action === "lock") {
+          router.push({ pathname: "/note-lock/[id]", params: { id: noteId, action: "lock", returnTo } });
+        } else {
           const value = await getNoteById(noteId);
           const checklistText = (value?.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\\n");
           const message = [value?.title, value?.body || checklistText].filter(Boolean).join("\\n\\n");
           await Share.share({ title: value?.title || "Notenox note", message: message || " " });
-        } catch {
-          Alert.alert("Couldn't share note", "The note could not be shared. Please try again.");
         }
-      })();
+      } catch {
+        Alert.alert(action === "lock" ? "Couldn't lock note" : "Couldn't share note", "Please try again.");
+      }
     } else if (action === "reminder") {
       Alert.alert("Reminder", "Reminders will be available in a future update.");
     }
-  }, [handleArchive, handleDelete, noteId, router, toggleCompleted]);
+  }, [flushDraft, handleArchive, handleDelete, noteId, returnTo, router, toggleCompleted]);
 
   const saveAndReturnToView = useCallback(async () => {
     try {
