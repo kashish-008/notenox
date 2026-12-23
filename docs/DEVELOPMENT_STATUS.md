@@ -19,16 +19,16 @@
 - [x] Completed notes show a struck-through title and muted content; editing and checklist mutations are blocked until unchecked.
 - [x] Notes list shows completed-note title styling.
 - [x] Unit and schema tests added for migrations, note validation, bulk completion atomicity, completed-note edit rules, and autosave queue behavior.
-- [x] Branch cleanup checks: 22 tests passed in an isolated Node.js 22.16 harness using the current branch test and source logic.
+- [x] Full frontend test suite: 22 tests passed, 0 failed (`npm test`, user-verified).
 
 ## Pending
 
-- [ ] Install dependencies and verify with `npx expo install --check`.
-- [ ] Run Expo lint/static checks and app bundle.
-- [ ] Build and test Android development client on user's physical device.
-- [ ] Exercise repository operations against Expo SQLite on Android and verify persistence after app restart.
+- [x] Expo dependency compatibility check: `npx expo install --check` passed.
+- [x] Expo Doctor: 20/20 checks passed. Production bundle/native release build has not been verified.
+- [x] Android development client tested on the user's physical device.
+- [x] Android runtime scenarios passed: autosave/reopen, rapid edit followed by Back, background/resume, completed-note recoloring and edit restrictions, unchecking, and appearance-mode behavior.
 - [ ] Add repository-level integration tests for note and checklist mutations, ownership isolation, outbox coalescing, and Trash lifecycle.
-- [ ] Verify the redesigned note editor on Android and iOS, including keyboard, double-tap, hardware back, and swipe-back behavior.
+- [ ] Verify iOS build and runtime behavior; Android runtime scenarios listed above were user-tested successfully.
 - [ ] Implement local search and sorting UI.
 - [ ] Implement Google authentication and guest-to-account migration.
 - [ ] Implement cloud sync worker, retries, revision checks, and conflict handling.
@@ -44,11 +44,12 @@ The app initializes SQLite before rendering routes. The notes list, note editor,
 
 Verification on 2026-12-23:
 
-- 22 tests passed and 0 failed in an isolated Node.js 22.16 harness assembled from the current branch's migration, validation, operation, and test logic.
-- The isolated harness is not a full checkout; the repository's `npm test` command has not been executed against the complete branch.
-- GitHub Actions reports no workflow runs for the branch, and the repository currently has no `.github/workflows` directory.
-
-Still required: run `npm test` in the actual frontend checkout, `npx expo install --check`, Expo bundling/native compilation, and Android physical-device verification. In particular, test autosave after rapid edits, immediate Back, swipe-back, background/resume, and save failures. iOS remains unverified. Node's built-in SQLite tests do not replace testing against `expo-sqlite` on Android.
+- Full frontend test suite: 22 passed, 0 failed (`npm test`, confirmed by the user).
+- `npx expo install --check`: passed.
+- `npx expo-doctor`: 20/20 checks passed.
+- Android development-client runtime scenarios: passed on the user's physical device, including autosave/reopen, rapid edits followed by Back, background/resume, completed-note color changes and content restrictions, unchecking, and appearance-mode behavior.
+- A production release bundle/build and iOS build/device verification have not been confirmed.
+- GitHub Actions has no workflow runs for this branch; the repository has no `.github/workflows` directory.
 
 
 ## More page redesign
@@ -58,4 +59,4 @@ Still required: run `npm test` in the actual frontend checkout, `npx expo instal
 - [x] Move Cloud sync information out of More; keep account and sync details in Settings.
 - [x] Add Archive shortcut and functional Archive screen.
 - [x] Keep Backup & Export visible as Coming soon.
-- [ ] Run automated tests, Expo bundle checks, and Android device verification for this branch.
+- [x] Run automated tests, Expo compatibility/doctor checks, and Android runtime verification for this branch.
