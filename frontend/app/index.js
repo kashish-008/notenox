@@ -17,6 +17,7 @@ import { useAppTheme } from "../src/theme/ThemeProvider.js";
 import {
   archiveNote,
   createTextNote,
+  deleteNote,
   listNotes,
   updateNote,
 } from "../src/features/notes/noteRepository.js";
