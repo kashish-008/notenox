@@ -13,7 +13,8 @@
     "ios": "expo start --ios",
     "build:development:android": "eas build --profile development --platform android",
     "build:preview:android": "eas build --profile preview --platform android",
-    "test": "node --test"
+    "test": "node --test",
+    "test:coverage": "node --experimental-test-coverage --test"
   },
   "dependencies": {
     "@uginy/react-native-liquid-glass": "^1.2.6",
@@ -34,4 +35,4 @@
     "react-native-screens": "~4.31.0",
     "react-native-svg": "15.16.0"
   }
-}
+}\n
