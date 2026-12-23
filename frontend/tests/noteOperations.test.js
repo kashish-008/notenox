@@ -224,3 +224,68 @@ test("flush clears the pending timer and persists the latest draft", async () =>
   assert.equal(timerRef.current, null);
   assert.deepEqual(saved, [{ title: "Latest", body: "Draft" }]);
 });
+
+
+test("bulk completion rejects invalid state, callback, account, and unavailable IDs", async () => {
+  const fixture = createDatabase();
+  fixture.addNote("account-note", 0, "account-a");
+
+  await assert.rejects(
+    setNotesCompletionInDatabase(fixture.database, ["account-note"], "true", "account-a", async () => {}),
+    /must be a boolean/
+  );
+  await assert.rejects(
+    setNotesCompletionInDatabase(fixture.database, ["account-note"], true, "account-a", null),
+    /snapshot callback is required/
+  );
+  await assert.rejects(
+    setNotesCompletionInDatabase(fixture.database, ["account-note"], true, "account-b", async () => {}),
+    /unavailable/
+  );
+  fixture.close();
+});
+
+test("draft save queue skips an identical queued draft and validates dependencies", async () => {
+  const queueRef = { current: Promise.resolve() };
+  const lastQueuedDraftRef = { current: { title: "Same", body: "Body" } };
+  let saveCount = 0;
+
+  const skipped = enqueueDraftSave(
+    queueRef,
+    lastQueuedDraftRef,
+    { title: "Same", body: "Body" },
+    async () => { saveCount += 1; }
+  );
+  assert.equal(skipped.queued, false);
+  await skipped.promise;
+  assert.equal(saveCount, 0);
+
+  assert.throws(
+    () => enqueueDraftSave(null, lastQueuedDraftRef, { title: "A", body: "B" }, async () => {}),
+    /dependencies are invalid/
+  );
+  assert.throws(
+    () => enqueueDraftSave(queueRef, lastQueuedDraftRef, { title: "A" }, async () => {}),
+    /string title and body/
+  );
+  assert.throws(
+    () => enqueueDraftSave(queueRef, lastQueuedDraftRef, { title: "A", body: "B" }, null),
+    /dependencies are invalid/
+  );
+});
+
+test("flush persists the latest draft without a timer and validates dependencies", async () => {
+  const latestDraftRef = { current: { title: "No timer", body: "Still saved" } };
+  let persisted;
+  await flushScheduledDraft({
+    timerRef: { current: null },
+    latestDraftRef,
+    persistDraft: async (draft) => { persisted = draft; }
+  });
+  assert.deepEqual(persisted, latestDraftRef.current);
+
+  assert.throws(
+    () => flushScheduledDraft({ timerRef: null, latestDraftRef, persistDraft: async () => {} }),
+    /dependencies are invalid/
+  );
+});
