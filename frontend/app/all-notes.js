@@ -1,14 +1,14 @@
 import { useCallback, useRef, useState } from "react";
-import { Alert, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from "react-native";
+import { Alert, Modal, Pressable, ScrollView, Share, StatusBar, StyleSheet, Text, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Archive, Check, Lock, MoreVertical, Send } from "lucide-react-native";
-import { archiveNote, getNoteById, listAllNotes, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
+import { Archive, Check, Lock, MoreVertical, Palette, Send, Trash2 } from "lucide-react-native";
+import { archiveNote, deleteNote, getNoteById, listAllNotes, unarchiveNote, updateNote } from "../src/features/notes/noteRepository.js";
 import { PageHeader } from "../src/components/navigation/PageHeader.js";
 import { NotesHeader } from "../src/components/navigation/NotesNavigation.js";
 import { GlassBottomBar } from "../src/components/navigation/NotesNavigation.js";
 import { useAppTheme } from "../src/theme/ThemeProvider.js";
-import { getNoteColors } from "../src/theme/tokens.js";
+import { NOTE_COLORS, getNoteColors } from "../src/theme/tokens.js";
 import { isNoteLocked } from "../src/features/notes/noteLockRepository.js";
 
 function formatDate(value) {
@@ -28,6 +28,7 @@ export default function AllNotesScreen() {
   const { theme } = useAppTheme();
   const [notes, setNotes] = useState([]);
   const [selectedIds, setSelectedIds] = useState([]);
+  const [colorPickerVisible, setColorPickerVisible] = useState(false);
   const longPressTriggered = useRef(false);
   const selectionMode = selectedIds.length > 0;
   const selectedNote = notes.find(note => note.id === selectedIds[0]);
@@ -47,37 +48,73 @@ export default function AllNotesScreen() {
   const toggleSelection = useCallback(id => setSelectedIds(current => current.includes(id) ? current.filter(item => item !== id) : [...current, id]), []);
   const selectAll = useCallback(() => setSelectedIds(notes.map(note => note.id)), [notes]);
 
+  const selectedNotes = notes.filter(note => selectedIds.includes(note.id));
   const handleAction = useCallback(async action => {
-    if (selectedIds.length !== 1 || !selectedNote) return;
-    const id = selectedNote.id;
+    if (!selectedIds.length) return;
     try {
       if (action === "check") {
-        await updateNote(id, { isCompleted: !selectedNote.isCompleted });
+        const shouldComplete = !selectedNotes.every(note => note.isCompleted);
+        for (const note of selectedNotes) await updateNote(note.id, { isCompleted: shouldComplete });
         clearSelection();
         await refresh();
       } else if (action === "archive") {
-        if (selectedNote.archivedAt) await unarchiveNote(id);
-        else await archiveNote(id);
+        for (const note of selectedNotes) {
+          if (note.archivedAt) await unarchiveNote(note.id);
+          else await archiveNote(note.id);
+        }
         clearSelection();
         await refresh();
-      } else if (action === "send") {
-        const note = await getNoteById(id);
-        if (!note) throw new Error("Note unavailable");
-        const checklistText = (note.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\n");
-        const text = [note.title, note.body || checklistText].filter(Boolean).join("\n\n");
-        await Share.share({ title: note.title || "Notenox note", message: text || " " });
-      } else if (action === "lock") {
-        router.push({ pathname: "/note-lock/[id]", params: { id, action: await isNoteLocked(id) ? "unlock" : "lock", returnTo: "/all-notes" } });
+      } else if (action === "delete") {
+        Alert.alert("Delete selected notes?", "Move these notes to Trash? You can restore them later.", [
+          { text: "Cancel", style: "cancel" },
+          { text: "Move to Trash", style: "destructive", onPress: async () => {
+            try {
+              for (const note of selectedNotes) await deleteNote(note.id);
+              clearSelection();
+              await refresh();
+            } catch {
+              Alert.alert("Couldn't delete notes", "Some selected notes could not be moved to Trash.");
+              await refresh();
+            }
+          } }
+        ]);
+      } else if (action === "color") {
+        setColorPickerVisible(true);
+      } else if (action === "send" || action === "lock") {
+        if (selectedIds.length !== 1 || !selectedNote) return;
+        const id = selectedNote.id;
+        if (action === "send") {
+          const note = await getNoteById(id);
+          if (!note) throw new Error("Note unavailable");
+          const checklistText = (note.checklistItems || []).map(item => `${item.isCompleted ? "☑" : "☐"} ${item.content}`).join("\n");
+          const text = [note.title, note.body || checklistText].filter(Boolean).join("\n\n");
+          await Share.share({ title: note.title || "Notenox note", message: text || " " });
+        } else {
+          router.push({ pathname: "/note-lock/[id]", params: { id, action: await isNoteLocked(id) ? "unlock" : "lock", returnTo: "/all-notes" } });
+        }
       }
     } catch {
-      Alert.alert("Couldn't complete action", "The selected note could not be updated. Please try again.");
+      Alert.alert("Couldn't complete action", "The selected notes could not be updated. Please try again.");
       await refresh();
     }
-  }, [clearSelection, refresh, router, selectedIds, selectedNote]);
+  }, [clearSelection, refresh, router, selectedIds, selectedNote, selectedNotes]);
+
+  const applyNoteColor = useCallback(async colorId => {
+    try {
+      for (const note of selectedNotes) await updateNote(note.id, { color: colorId });
+      setColorPickerVisible(false);
+      clearSelection();
+      await refresh();
+    } catch {
+      Alert.alert("Couldn't update color", "The selected notes could not be recolored. Please try again.");
+    }
+  }, [clearSelection, refresh, selectedNotes]);
 
   const actions = [
-    { id: "check", label: "Check", Icon: Check, disabled: selectedIds.length !== 1 },
-    { id: "archive", label: selectedNote?.archivedAt ? "Unarchive" : "Archive", Icon: Archive, disabled: selectedIds.length !== 1 },
+    { id: "check", label: "Check", Icon: Check },
+    { id: "archive", label: selectedNotes.length && selectedNotes.every(note => note.archivedAt) ? "Unarchive" : "Archive", Icon: Archive },
+    { id: "delete", label: "Delete", Icon: Trash2, destructive: true },
+    { id: "color", label: "Color", Icon: Palette },
     { id: "more", label: "More", Icon: MoreVertical, isMore: true, disabled: selectedIds.length !== 1 }
   ];
   const moreActions = [
@@ -138,6 +175,31 @@ export default function AllNotesScreen() {
         selectionMode={selectionMode} selectedCount={selectedIds.length} onSelectionAction={handleAction}
         selectionActions={actions} selectionMoreActions={moreActions} />
       ) : null}
+      <Modal visible={colorPickerVisible} transparent animationType="fade" onRequestClose={() => setColorPickerVisible(false)}>
+        <View style={styles.colorModalBackdrop}>
+          <Pressable onPress={() => setColorPickerVisible(false)} style={StyleSheet.absoluteFill} />
+          <View style={[styles.colorModal, { backgroundColor: theme.surface, borderColor: theme.glassBorder }]}>
+            <View style={styles.colorModalHeader}>
+              <View>
+                <Text style={[styles.colorModalTitle, { color: theme.text }]}>Note color</Text>
+                <Text style={[styles.colorModalDescription, { color: theme.secondaryText }]}>Apply to {selectedIds.length} {selectedIds.length === 1 ? "note" : "notes"}</Text>
+              </View>
+              <Pressable onPress={() => setColorPickerVisible(false)}><Text style={[styles.colorModalCloseText, { color: theme.secondaryText }]}>×</Text></Pressable>
+            </View>
+            <View style={styles.colorOptions}>
+              {NOTE_COLORS.map(color => {
+                const colors = getNoteColors(color.id, theme.mode);
+                return (
+                  <Pressable key={color.id} onPress={() => applyNoteColor(color.id)} style={[styles.colorOption, { backgroundColor: colors.surface, borderColor: colors.accent }]}>
+                    <View style={[styles.colorOptionSwatch, { backgroundColor: colors.accent }]} />
+                    <Text style={[styles.colorOptionLabel, { color: theme.text }]}>{color.id.charAt(0).toUpperCase() + color.id.slice(1)}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -153,5 +215,15 @@ const styles = StyleSheet.create({
   checkbox: { width: 21, height: 21, borderRadius: 11, borderWidth: 1.4, alignSelf: "center", alignItems: "center", justifyContent: "center", marginRight: 13 },
   empty: { minHeight: 320, alignItems: "center", justifyContent: "center", paddingHorizontal: 28 },
   emptyTitle: { marginTop: 14, fontSize: 17, fontWeight: "600" },
-  emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" }
+  emptyText: { marginTop: 7, fontSize: 13, lineHeight: 19, textAlign: "center" },
+  colorModalBackdrop: { flex: 1, backgroundColor: "rgba(15,16,13,0.34)", justifyContent: "flex-end", padding: 14 },
+  colorModal: { borderRadius: 24, borderWidth: StyleSheet.hairlineWidth, padding: 20, paddingBottom: 24 },
+  colorModalHeader: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 18 },
+  colorModalTitle: { fontSize: 18, fontWeight: "700" },
+  colorModalDescription: { marginTop: 4, fontSize: 12 },
+  colorModalCloseText: { fontSize: 24, lineHeight: 27, fontWeight: "300" },
+  colorOptions: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  colorOption: { width: "48%", minHeight: 54, borderRadius: 14, borderWidth: 1, flexDirection: "row", alignItems: "center", paddingHorizontal: 12, gap: 10 },
+  colorOptionSwatch: { width: 16, height: 16, borderRadius: 8 },
+  colorOptionLabel: { fontSize: 13, fontWeight: "600" }
 });
