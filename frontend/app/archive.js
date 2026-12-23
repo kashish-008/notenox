@@ -124,9 +124,11 @@ export default function ArchiveScreen() {
           </View>
         )}
       </ScrollView>
-      <NotesHeader topInset={insets.top} theme={theme} selectionMode={selectionMode}
-        selectedCount={selectedIds.length} totalCount={notes.length}
-        onExitSelection={clearSelection} onToggleAll={selectAll} />
+      {selectionMode ? (
+        <NotesHeader topInset={insets.top} theme={theme} selectionMode
+          selectedCount={selectedIds.length} totalCount={notes.length}
+          onExitSelection={clearSelection} onToggleAll={selectAll} />
+      ) : null}
       <GlassBottomBar activeTab="notes" onTabChange={() => {}} onCreateNote={() => {}} bottomInset={insets.bottom} theme={theme}
         selectionMode={selectionMode} selectedCount={selectedIds.length} onSelectionAction={handleAction}
         selectionActions={actions} selectionMoreActions={moreActions} />
