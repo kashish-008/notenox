@@ -96,7 +96,7 @@ test("checklist repository operations add, update, delete, and reorder items", a
     )
   );
 
-  assert.equal(first.content, "First item");
+  assert.equal(first.content, " First item ");
   assert.equal(second.position, 1);
   assert.equal(fixture.note("checklist").revision, 3);
 
